@@ -1,0 +1,2 @@
+  ln -s "$(readlink -f "$HARNESS_PY24/Lib")" "$root/PythonLib"
+  rm -f "$root/Lib"; ln -s "$(readlink -f "$HARNESS_PY24/Lib")" "$root/Lib"   

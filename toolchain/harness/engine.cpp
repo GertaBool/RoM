@@ -558,14 +558,35 @@ static bool cameraView(const char* fxn, void* args, long* result)
 	return true;
 }
 
+// HARNESS_PYTHON: the mod's Python runs for real in the harness DLL (HarnessPython.cpp); every call goes there.
+typedef int (*HHPyCall)(const char*, const char*, PyObject*, int, void*, int*);
+typedef PyObject* (*HHPyArgs)(void**, int);
+typedef int (*HHPyActive)();
+static bool realPython()
+{
+	static const HHPyActive pfn = (HHPyActive)harnessDllProc("HH_pyActive");
+	return pfn != NULL && pfn() != 0;
+}
+static bool realCall(const char* szModule, const char* fxn, void* pArgs, int iKind, void* pOut, int* piSize)
+{
+	countPyCall(fxn);
+	static const HHPyCall pfn = (HHPyCall)harnessDllProc("HH_pyCall");
+	return pfn != NULL && pfn(szModule, fxn, (PyObject*)pArgs, iKind, pOut, piSize) != 0;
+}
+
 class PythonIFace : public S_CvDLLPythonIFaceBase
 {
 public:
-	bool isInitialized() { return false; }
+	bool isInitialized() { return realPython(); }
 	const char* getMapScriptModule() { return "harness"; }
 	bool pythonUsingDefaultImpl() { return true; }
 	PyObject* MakeFunctionArgs(void** args, int argc)
 	{
+		if (realPython())
+		{
+			static const HHPyArgs pfn = (HHPyArgs)harnessDllProc("HH_pyMakeArgs");
+			return pfn(args, argc);
+		}
 		// The DLL never frees argument tuples (the game's Python releases them
 		// after the call), and the harness reads them right away: reuse a ring.
 		static HarnessArgs s_aRing[256];
@@ -574,15 +595,28 @@ public:
 		a->items.assign((PyObject**)args, (PyObject**)args + std::max(0, argc));
 		return (PyObject*)a;
 	}
-	bool callFunction(const char*, const char* fxn, void*) { countPyCall(fxn); return false; }
-	bool callFunction(const char*, const char* fxn, void* arg, long* result) { if (cameraView(fxn, arg, result)) return true; if (result) *result = pythonDefault(fxn, arg); return false; }
-	bool callFunction(const char*, const char* fxn, void*, CvString* result) { countPyCall(fxn); if (result) *result = ""; return false; }
-	bool callFunction(const char*, const char* fxn, void*, CvWString* result) { countPyCall(fxn); if (result) *result = L""; return false; }
-	bool callFunction(const char*, const char* fxn, void*, std::vector<byte>* pList) { countPyCall(fxn); if (pList) pList->clear(); return false; }
-	bool callFunction(const char*, const char* fxn, void*, std::vector<int>* pList) { countPyCall(fxn); if (pList) pList->clear(); return false; }
-	bool callFunction(const char*, const char* fxn, void*, int*, int* piSize) { countPyCall(fxn); if (piSize) *piSize = 0; return false; }
-	bool callFunction(const char*, const char* fxn, void*, std::vector<float>* pList) { countPyCall(fxn); if (pList) pList->clear(); return false; }
-	bool callPythonFunction(const char*, const char* fxn, int iArg, long* result) { if (result) *result = pythonDefault(fxn, NULL); (void)iArg; return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg) { if (realPython()) return realCall(m, fxn, arg, 0, NULL, NULL); countPyCall(fxn); return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg, long* result) { if (realPython()) return realCall(m, fxn, arg, 1, result, NULL); if (cameraView(fxn, arg, result)) return true; if (result) *result = pythonDefault(fxn, arg); return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg, CvString* result) { if (realPython()) return realCall(m, fxn, arg, 2, result, NULL); countPyCall(fxn); if (result) *result = ""; return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg, CvWString* result) { if (realPython()) return realCall(m, fxn, arg, 3, result, NULL); countPyCall(fxn); if (result) *result = L""; return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg, std::vector<byte>* pList) { if (realPython()) return realCall(m, fxn, arg, 4, pList, NULL); countPyCall(fxn); if (pList) pList->clear(); return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg, std::vector<int>* pList) { if (realPython()) return realCall(m, fxn, arg, 5, pList, NULL); countPyCall(fxn); if (pList) pList->clear(); return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg, int* pList, int* piSize) { if (realPython()) return realCall(m, fxn, arg, 6, pList, piSize); countPyCall(fxn); if (piSize) *piSize = 0; return false; }
+	bool callFunction(const char* m, const char* fxn, void* arg, std::vector<float>* pList) { if (realPython()) return realCall(m, fxn, arg, 7, pList, NULL); countPyCall(fxn); if (pList) pList->clear(); return false; }
+	bool callPythonFunction(const char* m, const char* fxn, int iArg, long* result)
+	{
+		if (realPython())
+		{
+			// one int argument, wrapped as the executable does
+			PyObject* pInt = NULL;
+			typedef PyObject* (*IntFn)(long);
+			static const IntFn pfnInt = (IntFn)GetProcAddress(GetModuleHandleA("python24.dll"), "PyInt_FromLong");
+			if (pfnInt != NULL) pInt = pfnInt(iArg);
+			void* aArgs[1] = { pInt };
+			return realCall(m, fxn, pInt ? MakeFunctionArgs(aArgs, 1) : NULL, 1, result, NULL);
+		}
+		if (result) *result = pythonDefault(fxn, NULL); (void)iArg; return false;
+	}
 };
 
 // Entities: with HARNESS_GRAPHICS the DLL creates and sets up unit and city entities as with the

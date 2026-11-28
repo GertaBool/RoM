@@ -87,6 +87,14 @@ extern "C" __declspec(dllexport) int HH_loadScenario(const char* szPath, const c
 	kInit.setMapRandSeed(uiSeed);
 	for (int i = 0; i < MAX_CIV_PLAYERS; ++i) kInit.setSlotStatus((PlayerTypes)i, SS_CLOSED);
 	for (int i = 0; i < GC.getNumVictoryInfos(); ++i) kInit.setVictory((VictoryTypes)i, false);
+	// Game options exactly as the scenario lists them: CvWBDesc.py writes every option that is on, so an
+	// option it does not list was off in the game that saved it, whatever the XML default
+	// (RoM's CIV4GameOptionInfos.xml has GAMEOPTION_NO_REVOLUTION on by default). HARNESS_OPTION_DEFAULTS=1
+	// keeps the XML defaults under the listed options, as harness builds before this did.
+	if (getenv("HARNESS_OPTION_DEFAULTS") == NULL)
+	{
+		for (int i = 0; i < NUM_GAMEOPTION_TYPES; ++i) kInit.setOption((GameOptionTypes)i, false);
+	}
 
 	int iW = 0, iH = 0, iTop = 90, iBottom = -90, iStartYear = 0, iGameTurn = 0, iMaxTurns = 0, iPlayers = 0;
 	bool bWrapX = false, bWrapY = false;
@@ -629,6 +637,15 @@ extern "C" __declspec(dllexport) int HH_telemetry(char* szBuf, int iSize, int iD
 				const int iGov = static_cast<CvCityAI*>(pCity)->AI_getGovernorType();
 				++aiGov[(iGov >= 0 && iGov < 9) ? iGov : 9];
 			}
+			// Revolution: the cities' revolution indices (CvCity::getRevolutionIndex), summed and largest. The
+			// mod's Revolution Python changes them each turn; with Python inert they stay where the game set them.
+			int iRevSum = 0, iRevMax = 0, iRevLoop;
+			for (CvCity* pCity = k.firstCity(&iRevLoop); pCity != NULL; pCity = k.nextCity(&iRevLoop))
+			{
+				iRevSum += pCity->getRevolutionIndex();
+				iRevMax = std::max(iRevMax, pCity->getRevolutionIndex());
+			}
+			o << ",\"rev\":[" << iRevSum << "," << iRevMax << "]";
 			o << ",\"gov\":[";
 			for (int g = 0; g < 10; ++g) o << (g ? "," : "") << aiGov[g];
 			o << "]";

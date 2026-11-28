@@ -46,7 +46,7 @@ effects, and Enhanced Tech Conquest's research points for a conquered city.
 RoM also loads the Revolution components (`Assets/Config/init.xml`): Revolution,
 BarbarianCiv, TechDiffusion and others run in Python unless the game options
 `NO_REVOLUTION`, `NO_BARBARIAN_CIV` and `NO_TECH_DIFFUSION` switch them off. The
-harness does not run them. The Mediterranean scenario, for one, sets the last two
+harness runs them only with `HARNESS_PYTHON=1` (below). The Mediterranean scenario, for one, sets the last two
 but not `NO_REVOLUTION`.
 In the scripted islands mode only one player is on the map and barbarians, huts
 and events are off. Results show what the DLL's code does; they do not prove
@@ -145,6 +145,43 @@ Diagnostics in the state files, off by default because they run extra searches:
 | `HARNESS_DEFENCE_DIAG=1` | per AI city, `def`: its land defenders, the defenders it wants (`AI_neededDefenders`), the staged-force forecast of `AI_STAGED_FORECAST` (`CvCityAI::AI_stagedForecast`, per mille) with all defenders and with the weakest left out, the danger flag (`AI_isDanger`), and the owner's threshold. On a source without change S2, the two forecasts are -1 (`HARNESS_STAGED_FORECAST` off) |
 | `HARNESS_WAR_DIAG=1` | per AI team (on its leader's entry), `war`: the gates of `CvTeamAI::AI_doWar` at that moment. Whether it considers a new war (no war plan, or enemy power percent below 45), its war plans, the overall check, the handicap's declare-war probability, its power as the war tests use it, the per-mille chance of trying a total, limited or dogpile war this turn, and its leader's war ratios. Then per team it has met, `targets`: attitude, no-war probability, the per-mille chance that each path's no-war roll passes, whether war can be declared, land target, vassal, `AI_startWarVal`, and both sides of each power test (total near and far, limited, dogpile with the target's other enemies, and the dogpile reach test). Also the hegemon the team sees (`AI_balanceHegemon`, -1 for none); the no-war probability is `AI_balanceNoWarProb`. On a source without the balance change (GitLab main, for one), `build_dll.sh` leaves `HARNESS_BALANCE` off: the hegemon is -1 and the no-war probability is `AI_noWarAttitudeProb`, the one `AI_doWar` uses there Reads only; the protected ratio functions are reproduced from the leader fields |
 | `HARNESS_HISTORY_DIAG=1` | what the save remembers: each player's per-turn score, economy, industry, agriculture, power and culture history from turn 0, research progress and queue, cost terms, every unit (type, role, experience, position), the AI's value of every civic it may adopt; for the game, the replay messages (city foundings, civic adoptions, wars, first techs) and the number of units of each type created |
+
+## The mod's Python (`HARNESS_PYTHON=1`)
+
+With `HARNESS_PYTHON=1` the harness runs the mod's Python for real instead of the inert stand-in, doing
+what the game executable does for Python:
+
+- `mkroot.sh <root> <build> <mod> python` lays out the folder with the real `python24.dll` and
+  `msvcr71.dll` (`HARNESS_PY24`: a Python 2.4.1 install, with `Lib`), the SDK's real
+  `boost_python-vc71-mt-1_32.dll`, `harness_boot.py`, and the base game's Python folders as
+  `BTS\Assets\Python` and `Civ4\Assets\Python` (`HARNESS_BASE_PYTHON="<BTS Python>:<Civ4 Python>"`).
+- After the XML, `HH_pyInit` (`HarnessPython.cpp`, built into the harness DLL) starts the interpreter,
+  creates `CvPythonExtensions` and calls the DLL's `DLLPublishToPython` in it, then runs `harness_boot.py`:
+  - the module path, as the game builds it: every folder under the mod's Python, then Beyond the Sword's,
+    then Civilization IV's (with the standard library in `System`), then Python 2.4's `Lib`;
+  - `PYTHONCASEOK`, so imports match files whatever their case, as on Windows;
+  - stand-ins for the names only the executable defines (interface, screens, popups, camera, audio,
+    user profile), plus lowercase `true` and `false`;
+  - `CyTranslator.getText` from the `<TEXT>` records of the mod's and the base game's XML;
+  - `CvAppInterface.init()`, then an import of each entry point, which stops the boot with its traceback
+    if one fails.
+- After the scenario, `HH_pyGameStart` gives the game an active player (`HARNESS_ACTIVE`, default 0; the
+  executable always has one, and BUG's handlers read it), runs `CvAppInterface.preGameStart()` and
+  reports the game start event.
+- Every `callFunction` of the DLL then calls the mod's function with the argument tuple, as the
+  executable does, and converts the result. The C++ mirrors of RoM's Python (`HarnessRoM.cpp`) stay off.
+- Python's output and errors go to `python.log`. `HARNESS_PY_PROBE=<file>` runs that file at the end of
+  the boot (for diagnostics: wrap mod functions, count events).
+
+The telemetry adds `rev` per player: the cities' revolution indices, summed and largest.
+
+## Game options of a scenario
+
+A scenario's game options are exactly those it lists. `CvWBDesc.py` writes every option that is on, so
+an option it does not list was off in the game that saved it, whatever the XML default. RoM's
+`CIV4GameOptionInfos.xml` has `GAMEOPTION_NO_REVOLUTION` on by default, so harness builds before this
+change ran the Mediterranean scenario with Revolution off (and Dynamic Civ Names on, which the scenario
+lists anyway). `HARNESS_OPTION_DEFAULTS=1` restores that behaviour.
 
 ## WorldBuilder scenarios
 

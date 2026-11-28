@@ -245,6 +245,13 @@ static void scenarioRun(const char* szScn, const char* szSpeed, const char* szHa
 	const int iPlayers = HH_loadScenario(szScn, szSpeed, szHandicap, uiSeed, log, sizeof(log));
 	harnessLog("scenario %s: %d players, seed %u\n%s", szScn, iPlayers, uiSeed, log);
 	if (iPlayers <= 0) return;
+	if (getenv("HARNESS_PYTHON") != NULL)
+	{
+		typedef int (*StartFn)();
+		HMODULE hDll = GetModuleHandleA("CvGameCoreDLL.dll");
+		const StartFn pfn = hDll != NULL ? (StartFn)GetProcAddress(hDll, "HH_pyGameStart") : NULL;
+		harnessLog("python: preGameStart %s, game start reported\n", (pfn != NULL && pfn() == 1) ? "ran" : "failed");
+	}
 	// HARNESS_GRAPHICS=1: graphics set up as in save runs (below); with all seats AI, HARNESS_ACTIVE=<player>
 	// gives the game the active player the executable always has (HarnessHooks.cpp).
 	const bool bGraphics = getenv("HARNESS_GRAPHICS") != NULL;
@@ -391,6 +398,17 @@ int main(int argc, char** argv)
 	CvGlobals::getInstance().setDLLIFace(harnessEngine(cfg));
 	GC.init();
 	if (!loadXml()) harnessLog("continuing despite XML errors\n");
+	// HARNESS_PYTHON=1: run the mod's Python (HarnessPython.cpp, harness_boot.py in the run folder).
+	if (getenv("HARNESS_PYTHON") != NULL)
+	{
+		typedef int (*InitFn)(const char*, const char*);
+		HMODULE hDll = GetModuleHandleA("CvGameCoreDLL.dll");
+		const InitFn pfn = hDll != NULL ? (InitFn)GetProcAddress(hDll, "HH_pyInit") : NULL;
+		const std::string szBoot = root + "\\harness_boot.py", szLog = root + "\\python.log";
+		const int iOk = pfn != NULL ? pfn(szBoot.c_str(), szLog.c_str()) : -1;
+		harnessLog("python: %s\n", iOk == 1 ? "running the mod's Python" : (iOk < 0 ? "this DLL has no HH_pyInit" : "boot failed, see python.log"));
+		if (iOk != 1) return 3;
+	}
 	if (argc > 1 && strcmp(argv[1], "scenario") == 0)
 	{
 		// harness.exe scenario <file.scn> <GAMESPEED_...|-> <HANDICAP_...> <seed> <turns> <out.jsonl> [detail every N turns]

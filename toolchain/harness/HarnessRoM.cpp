@@ -209,9 +209,13 @@ extern "C" __declspec(dllexport) int HH_pyUnitCostMod(int ePlayer, int eUnit)
 	return -1;
 }
 
+// With the real Python running (HarnessPython.cpp), the mod's own event handlers do this: the mirrors stay off.
+extern "C" int HH_pyActive();
+
 // Called from CvEventReporter::buildingBuilt in harness builds (build_dll.sh).
 void HH_buildingBuilt(CvCity* pCity, BuildingTypes eBuilding)
 {
+	if (HH_pyActive()) return;
 	if (pCity == NULL || eBuilding == NO_BUILDING) return;
 	RoMRules& r = rules();
 	CvPlayer& kOwner = GET_PLAYER(pCity->getOwnerINLINE());
@@ -245,6 +249,7 @@ void HH_buildingBuilt(CvCity* pCity, BuildingTypes eBuilding)
 // Called from CvEventReporter::beginPlayerTurn in harness builds (build_dll.sh).
 void HH_beginPlayerTurn(int iGameTurn, PlayerTypes ePlayer)
 {
+	if (HH_pyActive()) return;
 	if (ePlayer == NO_PLAYER) return;
 	RoMRules& r = rules();
 	CvPlayer& kPlayer = GET_PLAYER(ePlayer);
