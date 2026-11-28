@@ -750,5 +750,32 @@
    "min_n": 10,
    "seat": 0
   }
+ },
+ {
+  "id": "H11",
+  "type": "hypothesis",
+  "line": "harness-python",
+  "text": "The harness runs the DLL with Python inert: Python reports itself uninitialized, so the DLL skips every Python event and callback, and the parts of RoM's Python that change the game are either mirrored in C++ (building upgrade lines, a few callbacks) or missing (Revolution, BarbarianCiv, TechDiffusion, the event manager's handlers, BUG). So harness outcomes are not the game's outcomes wherever that Python acts, for one the AI's civic choice under Revolution. The real python24.dll (Python 2.4.1) and the SDK's boost_python-vc71-mt-1_32.dll can be loaded instead of the stubs; the harness can do what the executable does for Python: initialise the interpreter, create CvPythonExtensions and call DLLPublishToPython in it, set the module path to the mod's, Beyond the Sword's and Civilization IV's Python, stand in for the classes only the executable defines, and answer the DLL's callFunction with the real call."
+ },
+ {
+  "id": "P20",
+  "type": "prediction",
+  "line": "harness-python",
+  "hypotheses": [
+   "H11"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The harness with the mod's Python running (real python24.dll and boost_python DLL, CvPythonExtensions published by the DLL, the mod's, BTS's and Civ4's Python on the path, stand-ins for the executable-only classes, the C++ mirrors of RoM's Python off) against the same harness with Python inert. Arm a: Python on; arm b: Python off; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 350 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
