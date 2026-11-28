@@ -108,6 +108,32 @@ its own copy of the mod, on P18's seeds, ten games each.
 
 {{table:var_pop}}
 
+## What the civic switch of economy bit `2` changes in play
+
+P18's seeds were played again under `c08a472`, `main`, and `main` with economy bit `2` off, saving the game at
+three turns and loading each save to read every civilization's civics. {{replays_same}} replays end exactly as
+the original games, so these are the same games.
+
+**Civics held,** per thousand civilizations alive:
+
+{{table:civics_250}}
+
+{{table:civics_349}}
+
+The civics counted, as their XML records set them:
+
+{{effects:civics_250}}
+
+{{effects:civics_349}}
+
+**Economy,** summed over the civilizations, median over the games:
+
+{{table:rate_gr}}
+
+{{table:rate_prod}}
+
+{{table:rate_rr}}
+
 ## Readings
 
 **`main` founds far fewer cities, and its civilizations end smaller and with lower scores.**
@@ -116,6 +142,18 @@ its own copy of the mod, on P18's seeds, ten games each.
   switch covers are not the cause. Switching off economy bit `2` (civic evaluation) alone recovers most
   of the cities; each other single switch recovers little. The cunning bits matter only together.
 - *Would contradict it:* the same loss with economy bit `2` off on other seeds or another map.
+
+**Under bit `2`, nearly every AI runs Peasantry instead of Slavery, and earns much less gold.**
+- *Facts:* the civics tables; the gold row. Bit `2` adds to `AI_civicValue` (`CvPlayerAI.cpp`, the block under
+  `AI_ECONOMY_CIVIC_COEVAL`) a penalty of the civic's Revolution indices times the number of cities, a credit
+  for potential cottage plots, and a credit for Peasantry among four civics that unlock buildings. Slavery
+  has positive Revolution indices and gold and production modifiers; Peasantry has a negative local index
+  and cottage-line yields.
+- *Limit:* the harness does not run Revolution (Python is inert), so here Slavery costs nothing in
+  stability while the AI values it as if it did. In the game, with Revolution on, part of that penalty is
+  real. Whether Peasantry is the worse choice in the game is open.
+- *Would contradict it as the cause of the lost cities:* Slavery held by most civilizations on `main` with
+  the cities still lost.
 
 
 **The passes do not slow the AI here; `main` is faster.**

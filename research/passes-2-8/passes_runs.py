@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """The figures of the P18 and P19 harness runs: c08a472 (before pass 2) against ede81881b7de (GitLab main).
 
-usage: passes_runs.py <registry.fig.json> <runs root>
+usage: passes_runs.py <registry.fig.json> <runs root> [civics root] [records.json]
+  records.json: xmlread.py of GitLab main's Assets (the civics XML is the same at c08a472), for the civics' XML effects.
+  civics root: <root>/{c08a472,main,eco_no2}/s<seed>, P18's seeds replayed with HARNESS_SNAPSHOT=175,250,349
+  and each snapshot loaded in save mode (st<turn>.jsonl.state0.json holds every player's civics).
   The switch variants (if present): <root>/VAR/<variant>/s<seed>, GitLab main's DLL with the mod's
   AI_CUNNING_FLAGS or AI_ECONOMY_FLAGS changed (VARIANTS below), on P18's seeds.
   runs root: <root>/P18/{a,b}/s<seed> and <root>/P19/{a,b}/s<seed>, each with run.jsonl and run.log
@@ -61,7 +64,8 @@ def main():
     out, root = sys.argv[1], sys.argv[2]
     dirs = {c: sorted(d for p, a in arms for d in glob.glob(os.path.join(root, p, a, 's*'))) for c, arms in COMMITS.items()}
     inputs = [os.path.join(d, f) for ds in dirs.values() for d in ds for f in ('run.jsonl', 'run.log')]
-    R = Registry(out, inputs)
+    recs = sys.argv[4] if len(sys.argv) > 4 else None
+    R = Registry(out, inputs + ([recs] if recs else []), records=json.load(open(recs)) if recs else None)
     src = 'toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py'
     S = {}
     for c, ds in dirs.items():
@@ -166,6 +170,51 @@ def main():
                            over=names, n=len(names) * len(seeds))
         inputs_extra = [os.path.join(root, 'VAR', v, s, f) for v, _ in VARIANTS for s in seeds for f in ('run.jsonl', 'run.log')]
         for p in inputs_extra: R.inputs[os.path.abspath(p)] = __import__('figlib').sha(p)
+
+    # Civics and economy, from the replays with snapshots (same games: the replays reproduce them exactly)
+    if len(sys.argv) > 3:
+        croot = sys.argv[3]
+        carms = ['c08a472', 'main', 'eco_no2']
+        cdirs = {a: sorted(glob.glob(os.path.join(croot, a, 's*'))) for a in carms}
+        same = 0
+        refs = {'c08a472': os.path.join(root, 'P18', 'a'), 'main': os.path.join(root, 'P18', 'b'), 'eco_no2': os.path.join(root, 'VAR', 'eco_no2')}
+        fin = lambda d: [(q['cities'], q['score']) for q in turn_records(d)[-1]['p']]
+        for a in carms:
+            for d in cdirs[a]:
+                same += int(fin(d) == fin(os.path.join(refs[a], os.path.basename(d))))
+                for f in ('run.jsonl', 'st250.jsonl.state0.json', 'st349.jsonl.state0.json'):
+                    R.inputs[os.path.abspath(os.path.join(d, f))] = __import__('figlib').sha(os.path.join(d, f))
+        R.fig('replays_same', same, 'runs', WHO, END, src + ': replays whose last turn matches the original game, every civilization\'s cities and score', n=sum(len(v) for v in cdirs.values()))
+        for t in (250, 349):
+            share = {}
+            for a in carms:
+                cnt, tot = {}, 0
+                for d in cdirs[a]:
+                    for pl in json.load(open(os.path.join(d, f'st{t}.jsonl.state0.json')))['players']:
+                        if 'civics' not in pl: continue
+                        tot += 1
+                        for c in pl['civics']: cnt[c] = cnt.get(c, 0) + 1
+                share[a] = (cnt, tot)
+            civs = ['CIVIC_SLAVERY', 'CIVIC_PEASANTRY', 'CIVIC_COASTAL', 'CIVIC_PASTORAL', 'CIVIC_AGRICULTURAL']
+            rows = [[c] + [round(1000.0 * share[a][0].get(c, 0) / max(1, share[a][1]), 1) for a in carms] for c in civs]
+            R.result_table(f'civics_{t}', ['civic', 'c08a472', 'main', 'main, economy bit 2 off'], rows, 'per mille',
+                           'every civilization alive', f'turn {t}, Marathon',
+                           src + ': per mille of civilizations holding the civic (save-mode state dump of the snapshot)', over=civs,
+                           n=sum(share[a][1] for a in carms), xml='CivicInfo', xml_vals=civs)
+        for key, label in (('gr', 'gold per turn'), ('prod', 'production per turn'), ('rr', 'research per turn')):
+            rows = []
+            for t in (200, 250, 300, 349):
+                row = [f'turn {t}']
+                for a in carms:
+                    vals = []
+                    for d in cdirs[a]:
+                        x = next(r for r in turn_records(d) if r['t'] == t)
+                        vals.append(sum(q[key] for q in x['p']))
+                    row.append(statistics.median(vals))
+                rows.append(row)
+            R.result_table(f'rate_{key}', ['turn', 'c08a472', 'main', 'main, economy bit 2 off'], rows, 'yield per turn', WHO,
+                           'turns 200, 250, 300, 349', src + f': {label} summed over the civilizations, median over the games',
+                           over=[f'turn {t}' for t in (200, 250, 300, 349)], n=sum(len(v) for v in cdirs.values()))
     R.save()
 
 

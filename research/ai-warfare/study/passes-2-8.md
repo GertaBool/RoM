@@ -452,6 +452,85 @@ its own copy of the mod, on P18's seeds, ten games each.
 
 *citizens; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 120; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: population at the last turn, summed over the civilizations; P18 seeds, ten games per arm. Every value counted (12).*
 
+## What the civic switch of economy bit `2` changes in play
+
+P18's seeds were played again under `c08a472`, `main`, and `main` with economy bit `2` off, saving the game at
+three turns and loading each save to read every civilization's civics. 30 replays end exactly as
+the original games, so these are the same games.
+
+**Civics held,** per thousand civilizations alive:
+
+| civic | c08a472 | main | main, economy bit 2 off |
+|---|---|---|---|
+| CIVIC_SLAVERY | 760.0 | 20.0 | 727.3 |
+| CIVIC_PEASANTRY | 240.0 | 980.0 | 272.7 |
+| CIVIC_COASTAL | 400.0 | 690.0 | 393.9 |
+| CIVIC_PASTORAL | 430.0 | 170.0 | 393.9 |
+| CIVIC_AGRICULTURAL | 170.0 | 130.0 | 212.1 |
+
+*per mille; who: every civilization alive; turn: turn 250, Marathon; rows counted: 299; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot). Every value counted (5).*
+
+| civic | c08a472 | main | main, economy bit 2 off |
+|---|---|---|---|
+| CIVIC_SLAVERY | 703.0 | 20.0 | 686.9 |
+| CIVIC_PEASANTRY | 247.5 | 980.0 | 252.5 |
+| CIVIC_COASTAL | 376.2 | 720.0 | 393.9 |
+| CIVIC_PASTORAL | 524.8 | 240.0 | 454.5 |
+| CIVIC_AGRICULTURAL | 89.1 | 10.0 | 151.5 |
+
+*per mille; who: every civilization alive; turn: turn 349, Marathon; rows counted: 300; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot). Every value counted (5).*
+
+The civics counted, as their XML records set them:
+
+| CivicInfo | Fields set (records.json) |
+|---|---|
+| CIVIC_AGRICULTURAL | `CivicOptionType` CIVICOPTION_ECONOMY; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_FARM","ImprovementYields":[0,0,1]},{"ImprovementType":"IMPROVEMENT_OLIVE_FARM","ImprovementYields":[0,0,1]},{"ImprovementType":"IMPROVEMENT_WINERY","ImprovementYields":[0,0,1]},{"ImprovementType":"IMPROVEMENT_APPLE_FARM","ImprovementYields":[0,0,1]}]; `TechPrereq` TECH_AGRICULTURE; `TradeYieldModifiers` [0,0,-30]; `Upkeep` UPKEEP_LOW; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0.5; `iAnarchyLength` 1; `iGreatPeopleRateModifier` -25; `iRevEnvironmentalProtection` -5; `iRevIdxDistanceModifier` 30; `iRevIdxLocal` 1; `iRevIdxSwitchTo` 20 |
+| CIVIC_COASTAL | `CivicOptionType` CIVICOPTION_ECONOMY; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_FISHING_BOATS","ImprovementYields":[0,1,1]}]; `TechPrereq` TECH_FISHING; `TradeYieldModifiers` [0,0,-30]; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0; `iAnarchyLength` 1; `iRevEnvironmentalProtection` -2; `iRevIdxSwitchTo` 20 |
+| CIVIC_PASTORAL | `CivicOptionType` CIVICOPTION_ECONOMY; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_PASTURE","ImprovementYields":[1,0,1]}]; `TechPrereq` TECH_ANIMAL_HUSBANDRY; `TradeYieldModifiers` [0,0,-30]; `Upkeep` UPKEEP_LOW; `bNoCorporations` True; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0; `iAnarchyLength` 1; `iRevEnvironmentalProtection` 5; `iRevIdxDistanceModifier` 50; `iRevIdxLocal` -3; `iRevIdxNational` 3; `iRevIdxSwitchTo` 20 |
+| CIVIC_PEASANTRY | `BuildingHappinessChanges` [{"BuildingType":"BUILDINGCLASS_MANOR","iHappinessChange":3}]; `CivicOptionType` CIVICOPTION_EMPLOYMENT; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_COTTAGE","ImprovementYields":[1,1,-1]},{"ImprovementType":"IMPROVEMENT_HAMLET","ImprovementYields":[2,2,-1]},{"ImprovementType":"IMPROVEMENT_VILLAGE","ImprovementYields":[2,3,-2]},{"ImprovementType":"IMPROVEMENT_TOWN","ImprovementYields":[2,4,-2]}]; `TechPrereq` TECH_AGRICULTURE; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0.5; `iAnarchyLength` 1; `iImprovementUpgradeRateModifier` 50; `iRevIdxDistanceModifier` 30; `iRevIdxLocal` -3; `iRevIdxSwitchTo` 20 |
+| CIVIC_SLAVERY | `CivicOptionType` CIVICOPTION_EMPLOYMENT; `CommerceModifiers` [25,0,0]; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_FARM","ImprovementYields":[1,0,0]},{"ImprovementType":"IMPROVEMENT_OLIVE_FARM","ImprovementYields":[1,0,1]},{"ImprovementType":"IMPROVEMENT_WINERY","ImprovementYields":[1,0,1]},{"ImprovementType":"IMPROVEMENT_APPLE_FARM","ImprovementYields":[1,0,1]},{"ImprovementType":"IMPROVEMENT_PLANTATION","ImprovementYields":[0,0,2]},{"ImprovementType":"IMPROVEMENT_LATIFUNDIUM1","ImprovementYields":[2,1,1]},{"ImprovementType":"IMPROVEMENT_LATIFUNDIUM2","ImprovementYields":[1,1,0]},{"ImprovementType":"IMPROVEMENT_LATIFUNDIUM3","ImprovementYields":[0,1,0]},{"ImprovementType":"IMPROVEMENT_MINE","ImprovementYields":[0,1,0]}]; `TechPrereq` TECH_SLAVERY; `Upkeep` UPKEEP_HIGH; `YieldModifiers` [0,10,0]; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 1; `iAnarchyLength` 1; `iDistanceMaintenanceModifier` 25; `iRevIdxDistanceModifier` 30; `iRevIdxLocal` 3; `iRevIdxNational` 3; `iRevIdxSwitchTo` 20; `iRevLaborFreedom` -5; `iWarWearinessModifier` 50 |
+
+*Yield arrays are food, production, commerce; commerce arrays gold, research, culture, espionage.*
+
+| CivicInfo | Fields set (records.json) |
+|---|---|
+| CIVIC_AGRICULTURAL | `CivicOptionType` CIVICOPTION_ECONOMY; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_FARM","ImprovementYields":[0,0,1]},{"ImprovementType":"IMPROVEMENT_OLIVE_FARM","ImprovementYields":[0,0,1]},{"ImprovementType":"IMPROVEMENT_WINERY","ImprovementYields":[0,0,1]},{"ImprovementType":"IMPROVEMENT_APPLE_FARM","ImprovementYields":[0,0,1]}]; `TechPrereq` TECH_AGRICULTURE; `TradeYieldModifiers` [0,0,-30]; `Upkeep` UPKEEP_LOW; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0.5; `iAnarchyLength` 1; `iGreatPeopleRateModifier` -25; `iRevEnvironmentalProtection` -5; `iRevIdxDistanceModifier` 30; `iRevIdxLocal` 1; `iRevIdxSwitchTo` 20 |
+| CIVIC_COASTAL | `CivicOptionType` CIVICOPTION_ECONOMY; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_FISHING_BOATS","ImprovementYields":[0,1,1]}]; `TechPrereq` TECH_FISHING; `TradeYieldModifiers` [0,0,-30]; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0; `iAnarchyLength` 1; `iRevEnvironmentalProtection` -2; `iRevIdxSwitchTo` 20 |
+| CIVIC_PASTORAL | `CivicOptionType` CIVICOPTION_ECONOMY; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_PASTURE","ImprovementYields":[1,0,1]}]; `TechPrereq` TECH_ANIMAL_HUSBANDRY; `TradeYieldModifiers` [0,0,-30]; `Upkeep` UPKEEP_LOW; `bNoCorporations` True; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0; `iAnarchyLength` 1; `iRevEnvironmentalProtection` 5; `iRevIdxDistanceModifier` 50; `iRevIdxLocal` -3; `iRevIdxNational` 3; `iRevIdxSwitchTo` 20 |
+| CIVIC_PEASANTRY | `BuildingHappinessChanges` [{"BuildingType":"BUILDINGCLASS_MANOR","iHappinessChange":3}]; `CivicOptionType` CIVICOPTION_EMPLOYMENT; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_COTTAGE","ImprovementYields":[1,1,-1]},{"ImprovementType":"IMPROVEMENT_HAMLET","ImprovementYields":[2,2,-1]},{"ImprovementType":"IMPROVEMENT_VILLAGE","ImprovementYields":[2,3,-2]},{"ImprovementType":"IMPROVEMENT_TOWN","ImprovementYields":[2,4,-2]}]; `TechPrereq` TECH_AGRICULTURE; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 0.5; `iAnarchyLength` 1; `iImprovementUpgradeRateModifier` 50; `iRevIdxDistanceModifier` 30; `iRevIdxLocal` -3; `iRevIdxSwitchTo` 20 |
+| CIVIC_SLAVERY | `CivicOptionType` CIVICOPTION_EMPLOYMENT; `CommerceModifiers` [25,0,0]; `ImprovementYieldChanges` [{"ImprovementType":"IMPROVEMENT_FARM","ImprovementYields":[1,0,0]},{"ImprovementType":"IMPROVEMENT_OLIVE_FARM","ImprovementYields":[1,0,1]},{"ImprovementType":"IMPROVEMENT_WINERY","ImprovementYields":[1,0,1]},{"ImprovementType":"IMPROVEMENT_APPLE_FARM","ImprovementYields":[1,0,1]},{"ImprovementType":"IMPROVEMENT_PLANTATION","ImprovementYields":[0,0,2]},{"ImprovementType":"IMPROVEMENT_LATIFUNDIUM1","ImprovementYields":[2,1,1]},{"ImprovementType":"IMPROVEMENT_LATIFUNDIUM2","ImprovementYields":[1,1,0]},{"ImprovementType":"IMPROVEMENT_LATIFUNDIUM3","ImprovementYields":[0,1,0]},{"ImprovementType":"IMPROVEMENT_MINE","ImprovementYields":[0,1,0]}]; `TechPrereq` TECH_SLAVERY; `Upkeep` UPKEEP_HIGH; `YieldModifiers` [0,10,0]; `fRevIdxBadReligionMod` 0; `fRevIdxGoodReligionMod` 0; `fRevIdxNationalityMod` 0; `fRevViolentMod` 1; `iAnarchyLength` 1; `iDistanceMaintenanceModifier` 25; `iRevIdxDistanceModifier` 30; `iRevIdxLocal` 3; `iRevIdxNational` 3; `iRevIdxSwitchTo` 20; `iRevLaborFreedom` -5; `iWarWearinessModifier` 50 |
+
+*Yield arrays are food, production, commerce; commerce arrays gold, research, culture, espionage.*
+
+**Economy,** summed over the civilizations, median over the games:
+
+| turn | c08a472 | main | main, economy bit 2 off |
+|---|---|---|---|
+| turn 200 | 37.0 | 30.0 | 34.0 |
+| turn 250 | 234.5 | 156.0 | 162.5 |
+| turn 300 | 666.0 | 386.5 | 567.5 |
+| turn 349 | 1203.0 | 832.0 | 1146.5 |
+
+*yield per turn; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turns 200, 250, 300, 349; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: gold per turn summed over the civilizations, median over the games. Every value counted (4).*
+
+| turn | c08a472 | main | main, economy bit 2 off |
+|---|---|---|---|
+| turn 200 | 213.5 | 192.5 | 196.5 |
+| turn 250 | 450.0 | 436.0 | 438.5 |
+| turn 300 | 1086.0 | 1059.5 | 1102.5 |
+| turn 349 | 2104.5 | 1981.5 | 2306.0 |
+
+*yield per turn; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turns 200, 250, 300, 349; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: production per turn summed over the civilizations, median over the games. Every value counted (4).*
+
+| turn | c08a472 | main | main, economy bit 2 off |
+|---|---|---|---|
+| turn 200 | 240.5 | 219.0 | 259.5 |
+| turn 250 | 335.0 | 333.0 | 346.5 |
+| turn 300 | 671.0 | 653.5 | 628.5 |
+| turn 349 | 1233.5 | 1160.0 | 1274.5 |
+
+*yield per turn; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turns 200, 250, 300, 349; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: research per turn summed over the civilizations, median over the games. Every value counted (4).*
+
 ## Readings
 
 **`main` founds far fewer cities, and its civilizations end smaller and with lower scores.**
@@ -460,6 +539,18 @@ its own copy of the mod, on P18's seeds, ten games each.
   switch covers are not the cause. Switching off economy bit `2` (civic evaluation) alone recovers most
   of the cities; each other single switch recovers little. The cunning bits matter only together.
 - *Would contradict it:* the same loss with economy bit `2` off on other seeds or another map.
+
+**Under bit `2`, nearly every AI runs Peasantry instead of Slavery, and earns much less gold.**
+- *Facts:* the civics tables; the gold row. Bit `2` adds to `AI_civicValue` (`CvPlayerAI.cpp`, the block under
+  `AI_ECONOMY_CIVIC_COEVAL`) a penalty of the civic's Revolution indices times the number of cities, a credit
+  for potential cottage plots, and a credit for Peasantry among four civics that unlock buildings. Slavery
+  has positive Revolution indices and gold and production modifiers; Peasantry has a negative local index
+  and cottage-line yields.
+- *Limit:* the harness does not run Revolution (Python is inert), so here Slavery costs nothing in
+  stability while the AI values it as if it did. In the game, with Revolution on, part of that penalty is
+  real. Whether Peasantry is the worse choice in the game is open.
+- *Would contradict it as the cause of the lost cities:* Slavery held by most civilizations on `main` with
+  the cities still lost.
 
 
 **The passes do not slow the AI here; `main` is faster.**
@@ -546,3 +637,9 @@ call it).
 | `var_cities` | table, 12 values | cities | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 120 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities at the last turn, summed over the civilizations; P18 seeds, ten games per arm |
 | `var_score` | table, 12 values | game score | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 120 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: score at the last turn, summed over the civilizations; P18 seeds, ten games per arm |
 | `var_pop` | table, 12 values | citizens | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 120 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: population at the last turn, summed over the civilizations; P18 seeds, ten games per arm |
+| `replays_same` | 30 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: replays whose last turn matches the original game, every civilization's cities and score |
+| `civics_250` | table, 5 values | per mille | every civilization alive | turn 250, Marathon | 299 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot) |
+| `civics_349` | table, 5 values | per mille | every civilization alive | turn 349, Marathon | 300 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot) |
+| `rate_gr` | table, 4 values | yield per turn | every AI player of the Mediterranean scenario (10 players, all AI) | turns 200, 250, 300, 349 | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: gold per turn summed over the civilizations, median over the games |
+| `rate_prod` | table, 4 values | yield per turn | every AI player of the Mediterranean scenario (10 players, all AI) | turns 200, 250, 300, 349 | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: production per turn summed over the civilizations, median over the games |
+| `rate_rr` | table, 4 values | yield per turn | every AI player of the Mediterranean scenario (10 players, all AI) | turns 200, 250, 300, 349 | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: research per turn summed over the civilizations, median over the games |

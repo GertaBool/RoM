@@ -2,7 +2,9 @@
  "command": [
   "@repo/research/passes-2-8/passes_runs.py",
   "@repo/research/ai-warfare/study/passes-2-8.fig.json",
-  "/root/p1819"
+  "/root/p1819",
+  "/root/civ",
+  "/tmp/claude-0/-home-user-RoM/89bb2071-b90b-5ed4-881d-7f614df3a996/scratchpad/rec-main/records.json"
  ],
  "inputs": {
   "/root/p1819/P18/a/s1089266792/run.jsonl": "50420b6ec077a3cd7c22434ed9cca7ea1fa88ee618de2c466232cf025ad08636",
@@ -85,6 +87,7 @@
   "/root/p1819/P19/a/s795833243/run.log": "2392191db9ab2928f9e3b833ea216f18843b9462dde14db6b081daaba69ab711",
   "/root/p1819/P19/a/s949787639/run.jsonl": "4e76ab03c5ec50ebb4de5c7c1714ec6d9443cfd53bdb1297ff1280a46848eb21",
   "/root/p1819/P19/a/s949787639/run.log": "0004820e564f17c37761ca4326d42a92dda9d2ab7452d32d4d917eab7df3357b",
+  "/tmp/claude-0/-home-user-RoM/89bb2071-b90b-5ed4-881d-7f614df3a996/scratchpad/rec-main/records.json": "ff1596a7483bca3dd8211decc0ffef684cec9d346d908a8d68434582ddfa83b9",
   "/root/p1819/VAR/both/s1089266792/run.jsonl": "8ead76f92ff50a272364eec34962b34928a81f7dc602d3f6030955c666b7be73",
   "/root/p1819/VAR/both/s1089266792/run.log": "8a11c25d8f5a3a5ceef688322ae3a7de1a6a317bf0af8c5102d3a238c924bd7e",
   "/root/p1819/VAR/both/s1169990382/run.jsonl": "2454d5b6a810dd2346e31fa8485f2899b9cb5bbed821ee4a27c2a983a5a06a63",
@@ -284,7 +287,97 @@
   "/root/p1819/VAR/eco_no8/s901500501/run.jsonl": "fbc281ed687598a762783177d6bc6ef39811aa7cdf41fb6330cad3b1ebc9b2a8",
   "/root/p1819/VAR/eco_no8/s901500501/run.log": "5aa4f1ab7d3fa48d1cb146a3782471d859aaea9b60a52e18e3dc5af83bbe325b",
   "/root/p1819/VAR/eco_no8/s938352262/run.jsonl": "7870ea2a47210a76557174360b2e5251aec7fa631895ac592f75468e3cd1aab7",
-  "/root/p1819/VAR/eco_no8/s938352262/run.log": "069a375310d228dcd8141aba050d78e0827108b4d242993fef4d80f2f1f382f5"
+  "/root/p1819/VAR/eco_no8/s938352262/run.log": "069a375310d228dcd8141aba050d78e0827108b4d242993fef4d80f2f1f382f5",
+  "/root/civ/c08a472/s1089266792/run.jsonl": "bbfdc64d66a39ef97c7e59a20a501eb8f6ba01227ee17042af88cc812ad0b680",
+  "/root/civ/c08a472/s1089266792/st250.jsonl.state0.json": "9c99fd78a2eb7db7e51aac218e49c54e77d9cff76dbb28b71c3dd736caad8c01",
+  "/root/civ/c08a472/s1089266792/st349.jsonl.state0.json": "8dfac7b9d4a29d658c17591828dce147a7b9f7a87684117b2a5a012428d18cad",
+  "/root/civ/c08a472/s1169990382/run.jsonl": "188e22e136604e5e400441bfd0b097a9178ea361669aae3950326a42b439ca0d",
+  "/root/civ/c08a472/s1169990382/st250.jsonl.state0.json": "de8196aeca8806096f228db5362cf2be87d59cc8d92b844c4e7aa0b8ab0c7c8a",
+  "/root/civ/c08a472/s1169990382/st349.jsonl.state0.json": "99af3d7587dce1deeca252ac874c1f6e73637b567c440a889eaa3097020d1cce",
+  "/root/civ/c08a472/s1193677748/run.jsonl": "a1abb5f573832aed656263c692da238c315cb50ee591efd46d1df045c3dae38a",
+  "/root/civ/c08a472/s1193677748/st250.jsonl.state0.json": "08789489dc3573bbb4611ba49c546951d7a4783f5ed6953ab1000de29adddb3f",
+  "/root/civ/c08a472/s1193677748/st349.jsonl.state0.json": "cd96f9c9e69792f82b502fd9a843104983ca0df308b5edfde61ec57f32a137d3",
+  "/root/civ/c08a472/s1734786699/run.jsonl": "72a45c22b4ed44866a467f2ab07c6a4c68fb5a3f26a47b8d241e354056b57eba",
+  "/root/civ/c08a472/s1734786699/st250.jsonl.state0.json": "6c829307540916106f0f7334541256c01e5e53c0e78887b430b1b80226f76dee",
+  "/root/civ/c08a472/s1734786699/st349.jsonl.state0.json": "58d66471ba87c09921137a66694c844d2aaf96fa3baa159e2f9b2e1bb778f13b",
+  "/root/civ/c08a472/s329039567/run.jsonl": "c5e74891448c5c9af43beca2485023daf6493b46f2a7f289394d95121b9dab48",
+  "/root/civ/c08a472/s329039567/st250.jsonl.state0.json": "ff177ed86eccd69369ba460e4fed994802866874c5a9e67deda2107ec6bc1515",
+  "/root/civ/c08a472/s329039567/st349.jsonl.state0.json": "c1746bb9e62ae8cf223664bd7aa3e4efc3988ef74042ecae267490755dfeae02",
+  "/root/civ/c08a472/s337839419/run.jsonl": "fc7ec9e2c24bd1f2f00cfafbf0337ab9e65d1de8384c019a92ad05d6e98c70bf",
+  "/root/civ/c08a472/s337839419/st250.jsonl.state0.json": "a894f3f34f6518da697d7a03419d8955f00a8c049a1a9cf9f8bafe875797be23",
+  "/root/civ/c08a472/s337839419/st349.jsonl.state0.json": "e73e3d05ba42bfeac35039e299eaf938fab07440818d47624eb13f896bc10461",
+  "/root/civ/c08a472/s602330348/run.jsonl": "ab64417766b66d8acad9653db9ace8420530b4c5d4e3d828f18940a5a7af7e73",
+  "/root/civ/c08a472/s602330348/st250.jsonl.state0.json": "31f370a2a20b9f702b815ad7a599ecd968e3bf9054abcaade52488f53263c28b",
+  "/root/civ/c08a472/s602330348/st349.jsonl.state0.json": "2d81e5e8ebc70317163c8f493e8539ed54f9656b5a94f917deab0ad6443cb581",
+  "/root/civ/c08a472/s696162495/run.jsonl": "830dd75cf582fc4ad6f15692966257866df9c9805ba2e25040999e3b891a8206",
+  "/root/civ/c08a472/s696162495/st250.jsonl.state0.json": "509b7eed366ee5cfaaef46d6fde05debb93c5bc8fde1638194add7049cf5a732",
+  "/root/civ/c08a472/s696162495/st349.jsonl.state0.json": "5489387e92380f8c74e0d8159d214a98d77ee3d247943f0d0fc8b4cb8f8722da",
+  "/root/civ/c08a472/s901500501/run.jsonl": "eda2dcd434bbf1b36af1bddbadec6cfdd015ff4b487871d3c3415998d9760120",
+  "/root/civ/c08a472/s901500501/st250.jsonl.state0.json": "651c6e69b5b5ae689ee45bd53f4807ef2168d36cd51e71b19eff2dc4845753de",
+  "/root/civ/c08a472/s901500501/st349.jsonl.state0.json": "1fe69186454fe57dcd0d8d2d2a9bd6bdcc2c2c7799fcf7f0dbc983aaf9878a98",
+  "/root/civ/c08a472/s938352262/run.jsonl": "c798ecbb884ea46bfebf8ce5a2af1744ab29959289b49f5d8c00ed4b9d09b6b2",
+  "/root/civ/c08a472/s938352262/st250.jsonl.state0.json": "a51cf481a735e64b400578ce261e6911be297aaee3124fa77cad20a71c926572",
+  "/root/civ/c08a472/s938352262/st349.jsonl.state0.json": "a0ada77d803aabdeb95af408fa042c608a7494d91b9b49f7545b01d62a19fa9a",
+  "/root/civ/main/s1089266792/run.jsonl": "4ac2e87f652fe97add7b7a81cbde4c0870674085ac58c575021b6a46580a1e46",
+  "/root/civ/main/s1089266792/st250.jsonl.state0.json": "882ee8d4b471ceb3ed3439ac509a3b70c47c2350f964f3c93db0de3750989823",
+  "/root/civ/main/s1089266792/st349.jsonl.state0.json": "5eab094c79fd4b1b25313094e2ea96a22e0d67f96477e7c63171fdddd747dbf9",
+  "/root/civ/main/s1169990382/run.jsonl": "4e7b6e55a6d81104fdaf6b68cf5ab6e275b98a661c7d1c9dee662db58e4581e5",
+  "/root/civ/main/s1169990382/st250.jsonl.state0.json": "4a7bbd6018fc048078c06d6fb6d8c431ef34edef0d5b55e21c69f31bd2547f15",
+  "/root/civ/main/s1169990382/st349.jsonl.state0.json": "e945a8e75879de6183e0697d2bc4fe6ac91fbfbd28aaede5ba477fdbc5bcee31",
+  "/root/civ/main/s1193677748/run.jsonl": "b87fac39787573f2b54605a9e9c6b9339be0ba87dd8c65be18291d11ddff420f",
+  "/root/civ/main/s1193677748/st250.jsonl.state0.json": "ba53255d1c990fe312d32e19352954f45991b5e5d15fb25b086438860dd1aab2",
+  "/root/civ/main/s1193677748/st349.jsonl.state0.json": "a1c15b30783e3d6e526c59c565921870c48683f0b036c924fd2815f38103f792",
+  "/root/civ/main/s1734786699/run.jsonl": "0b21b87621dbc954f4d885f439428bb91fa81b3eb09638850bce1b89bcb1fb11",
+  "/root/civ/main/s1734786699/st250.jsonl.state0.json": "f0ce96b34e6c3e714c05ab0bfa8c46b6255a2795d5828c7e13e32bf6f1a447d6",
+  "/root/civ/main/s1734786699/st349.jsonl.state0.json": "c148b6ae9d8c635c8edb9be7ba9e1c84b67995dcbb2b0a735e966cd9b7057af0",
+  "/root/civ/main/s329039567/run.jsonl": "7531f4b481df715185a241cb6d1a5abf72acb7319b27996e5f873919d28ac5cd",
+  "/root/civ/main/s329039567/st250.jsonl.state0.json": "1f35858656ae2944afc799882f85d3cef77e968cd90927ad046c742b100fd48c",
+  "/root/civ/main/s329039567/st349.jsonl.state0.json": "ff99c766ae81e39ec530ce959a0686aed171f3f999efe1b02d01522d456c3256",
+  "/root/civ/main/s337839419/run.jsonl": "41815d6bea9e56e15a4a918a96115ad15c8d2d63cb7c68aa7a17e025cc9abb5e",
+  "/root/civ/main/s337839419/st250.jsonl.state0.json": "250e8148a72a9d717131e5885e2e36b8ac1363b116d4ad42b024766ff2956bf8",
+  "/root/civ/main/s337839419/st349.jsonl.state0.json": "ee9e4e7a238bc98f71849acb2a8902332b6df1d61e9da0bd7f742c3055853c5a",
+  "/root/civ/main/s602330348/run.jsonl": "5b66a6151af28cfcf133dcda2d396890dfbc66ca54be601db285b619f25cfa72",
+  "/root/civ/main/s602330348/st250.jsonl.state0.json": "af06a3da35e4b29bd8c67806d90490d2dcd9d51e21ed1277387c885ee1d5f22d",
+  "/root/civ/main/s602330348/st349.jsonl.state0.json": "1727c458044abe0c9257bb5bf4aaa537d30d9b453d5892f16916d13385446258",
+  "/root/civ/main/s696162495/run.jsonl": "57c5f03adcded86dfadab8e93a352a1d7bf91be25e432c718fbd46b5fdc2ca3a",
+  "/root/civ/main/s696162495/st250.jsonl.state0.json": "ee450935c6b7c2dde319020be74bd5175fdb155587388400da69f79382059f98",
+  "/root/civ/main/s696162495/st349.jsonl.state0.json": "98ce1cd6bb3fa650f6fffaca103044c247812e1941c3e514b57d11886b3d7d2e",
+  "/root/civ/main/s901500501/run.jsonl": "02c388578e79f17e901a392122ce68e8ae206bca4bb2036b055119f4f2592318",
+  "/root/civ/main/s901500501/st250.jsonl.state0.json": "f233359429b5abc815122277cced8d1cbb9b8bafe36808db24e3e9eabdf95faa",
+  "/root/civ/main/s901500501/st349.jsonl.state0.json": "430252776fb580132de9d85e17ad4605ce48ca3d8c1f65719625e5205213b681",
+  "/root/civ/main/s938352262/run.jsonl": "88c732d8fa3085bb1bb9e302413192ea47ac8045001f0573032b723c38eee455",
+  "/root/civ/main/s938352262/st250.jsonl.state0.json": "280aee0a275a4344e0c600a367184afb1cf68a67f646cc56e07f1fe5ffef1666",
+  "/root/civ/main/s938352262/st349.jsonl.state0.json": "cf1a606d16538241756d3a2bbdee7ad4a54a2c31162b347a1d13d94664914d53",
+  "/root/civ/eco_no2/s1089266792/run.jsonl": "ddc5b09c3e8da49b4411bdaa331fd0a8cdfc57096f723368b2fec7868e427540",
+  "/root/civ/eco_no2/s1089266792/st250.jsonl.state0.json": "6327d876d786af36e5794157681c1f6c62e8374077b018ded56e11105df6ce72",
+  "/root/civ/eco_no2/s1089266792/st349.jsonl.state0.json": "96cf206ac0cdf8b9e2b236fc3948c50d6ba7faf6865cffa670daec2e665cfd8b",
+  "/root/civ/eco_no2/s1169990382/run.jsonl": "7c7c989db6f3a637dc6703be2fb7f978444526bbb98b2227e01931cc9c33aac3",
+  "/root/civ/eco_no2/s1169990382/st250.jsonl.state0.json": "24507fa500d6592746b4269b46d1c4147249aa323659f4c618c1b95b81cb1e13",
+  "/root/civ/eco_no2/s1169990382/st349.jsonl.state0.json": "f61d4b2a2ed2fd23be6aa89cdd3ffc1040265166dc316a223d38ea92d67ff465",
+  "/root/civ/eco_no2/s1193677748/run.jsonl": "02c6f8521479d77399e2fd5f2bff048cde71379499a87e208641e35778129dff",
+  "/root/civ/eco_no2/s1193677748/st250.jsonl.state0.json": "b6efd82db1c88e5c19319e286d526c2f96179f938920c157b20b1936d655f872",
+  "/root/civ/eco_no2/s1193677748/st349.jsonl.state0.json": "3df8e2d34ec35093ff3b337f073f71ecc2549ce07b6e6529c2ee9eb7a99155ef",
+  "/root/civ/eco_no2/s1734786699/run.jsonl": "594760c1a27c410a97ece0379e28b430940fc81c089182fd7265608fef8b9a28",
+  "/root/civ/eco_no2/s1734786699/st250.jsonl.state0.json": "72add3685ca2b1da2242acdd7287cc4e03b06d09c769f822c15c53ce5e7eacf7",
+  "/root/civ/eco_no2/s1734786699/st349.jsonl.state0.json": "d8139cf98a2b6e7ed6038c1c4cdabc2280addf8a18d92b10c712840c874b7777",
+  "/root/civ/eco_no2/s329039567/run.jsonl": "bf32b50d3a251792aa40579c588f424d2fa79a1b7c48e55103bd25457f7fa329",
+  "/root/civ/eco_no2/s329039567/st250.jsonl.state0.json": "6f001010dfe7b2a0d4d261cdab7f1adff91363286f4bc8041126f42234c51197",
+  "/root/civ/eco_no2/s329039567/st349.jsonl.state0.json": "391a7cc8a95a1fd860ab3546649297f20adc81a7eb48105bba7d82e6b6a97fee",
+  "/root/civ/eco_no2/s337839419/run.jsonl": "a2a3ac0b33ce9fa858343bdcee8f2a12a49f279347cb1498889d832980d2bd02",
+  "/root/civ/eco_no2/s337839419/st250.jsonl.state0.json": "cae8732809d9da5fdc6c1fb3e81a35f7def28065ce85316cfc10091042b0f482",
+  "/root/civ/eco_no2/s337839419/st349.jsonl.state0.json": "91a6de87563e5cb550bf87cdd72e5107c6ba42538cf581696800c78fa4046cd8",
+  "/root/civ/eco_no2/s602330348/run.jsonl": "1398551e93c29da50e7c46cd253265cae4c936ad385033594a5c8e1211df593d",
+  "/root/civ/eco_no2/s602330348/st250.jsonl.state0.json": "5559aa95bdc375e185e469f2bcd1d24076c195b8d5fe49576d5e762a810e3c03",
+  "/root/civ/eco_no2/s602330348/st349.jsonl.state0.json": "edb9337e4d6f4bacb78b2b6ce0c24939a81c505d0041dbf682d8699fb5650deb",
+  "/root/civ/eco_no2/s696162495/run.jsonl": "5de07d81bfddc5c413e8e3ebb5bc2f9338c695df039570f0a83cf383908da392",
+  "/root/civ/eco_no2/s696162495/st250.jsonl.state0.json": "9543598569fa442c6ab3df977cf37f2d4e0ce5af82a30b690227eab091dc4bf6",
+  "/root/civ/eco_no2/s696162495/st349.jsonl.state0.json": "519220c4683d9429dd4cdd65df501da2924e1372bf43bf42eb8a2e292a84559c",
+  "/root/civ/eco_no2/s901500501/run.jsonl": "ddb268f048f2d309ccc9a3c97410f1afb6d7c2d2f3f7f9c76ac0bf47a6d1a150",
+  "/root/civ/eco_no2/s901500501/st250.jsonl.state0.json": "3247a110d13588863158212fa5b34deffddcac2423ce5fc4f35dd0c7ef24f7b9",
+  "/root/civ/eco_no2/s901500501/st349.jsonl.state0.json": "113168f0d16eb10cf970d075cb792fc71195fd03b0c76cd79ef216cd6dbd59ab",
+  "/root/civ/eco_no2/s938352262/run.jsonl": "4fe940ac1a5bdf3ffc00868c3273fdea32d7d094c8353cca444967fe5c7e7412",
+  "/root/civ/eco_no2/s938352262/st250.jsonl.state0.json": "bc2ebc031a3e96e3f84941859708d100f9a4cc25b033b80b716878f952c2dac4",
+  "/root/civ/eco_no2/s938352262/st349.jsonl.state0.json": "2cf203b94d02646e1b92234ed3f2f2019de6e2aa390d47e61bac32938b322fef"
  },
  "figures": {
   "runs_c08a472": {
@@ -3052,7 +3145,985 @@
    ],
    "stat": "result",
    "xml_values": null
+  },
+  "replays_same": {
+   "kind": "value",
+   "value": 30,
+   "unit": "runs",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: replays whose last turn matches the original game, every civilization's cities and score",
+   "n": 30
+  },
+  "civics_250": {
+   "kind": "table",
+   "head": [
+    "civic",
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "rows": [
+    [
+     "CIVIC_SLAVERY",
+     760.0,
+     20.0,
+     727.3
+    ],
+    [
+     "CIVIC_PEASANTRY",
+     240.0,
+     980.0,
+     272.7
+    ],
+    [
+     "CIVIC_COASTAL",
+     400.0,
+     690.0,
+     393.9
+    ],
+    [
+     "CIVIC_PASTORAL",
+     430.0,
+     170.0,
+     393.9
+    ],
+    [
+     "CIVIC_AGRICULTURAL",
+     170.0,
+     130.0,
+     212.1
+    ]
+   ],
+   "unit": "per mille",
+   "who": "every civilization alive",
+   "turn": "turn 250, Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot)",
+   "n": 299,
+   "values_total": 5,
+   "values_shown": 5,
+   "reason": null,
+   "left_out": [],
+   "xml": "CivicInfo",
+   "values": [
+    "CIVIC_SLAVERY",
+    "CIVIC_PEASANTRY",
+    "CIVIC_COASTAL",
+    "CIVIC_PASTORAL",
+    "CIVIC_AGRICULTURAL"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "CIVIC_AGRICULTURAL",
+    "CIVIC_COASTAL",
+    "CIVIC_PASTORAL",
+    "CIVIC_PEASANTRY",
+    "CIVIC_SLAVERY"
+   ]
+  },
+  "civics_349": {
+   "kind": "table",
+   "head": [
+    "civic",
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "rows": [
+    [
+     "CIVIC_SLAVERY",
+     703.0,
+     20.0,
+     686.9
+    ],
+    [
+     "CIVIC_PEASANTRY",
+     247.5,
+     980.0,
+     252.5
+    ],
+    [
+     "CIVIC_COASTAL",
+     376.2,
+     720.0,
+     393.9
+    ],
+    [
+     "CIVIC_PASTORAL",
+     524.8,
+     240.0,
+     454.5
+    ],
+    [
+     "CIVIC_AGRICULTURAL",
+     89.1,
+     10.0,
+     151.5
+    ]
+   ],
+   "unit": "per mille",
+   "who": "every civilization alive",
+   "turn": "turn 349, Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot)",
+   "n": 300,
+   "values_total": 5,
+   "values_shown": 5,
+   "reason": null,
+   "left_out": [],
+   "xml": "CivicInfo",
+   "values": [
+    "CIVIC_SLAVERY",
+    "CIVIC_PEASANTRY",
+    "CIVIC_COASTAL",
+    "CIVIC_PASTORAL",
+    "CIVIC_AGRICULTURAL"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "CIVIC_AGRICULTURAL",
+    "CIVIC_COASTAL",
+    "CIVIC_PASTORAL",
+    "CIVIC_PEASANTRY",
+    "CIVIC_SLAVERY"
+   ]
+  },
+  "rate_gr": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "rows": [
+    [
+     "turn 200",
+     37.0,
+     30.0,
+     34.0
+    ],
+    [
+     "turn 250",
+     234.5,
+     156.0,
+     162.5
+    ],
+    [
+     "turn 300",
+     666.0,
+     386.5,
+     567.5
+    ],
+    [
+     "turn 349",
+     1203.0,
+     832.0,
+     1146.5
+    ]
+   ],
+   "unit": "yield per turn",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turns 200, 250, 300, 349",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: gold per turn summed over the civilizations, median over the games",
+   "n": 30,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "turn 200",
+    "turn 250",
+    "turn 300",
+    "turn 349"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "rate_prod": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "rows": [
+    [
+     "turn 200",
+     213.5,
+     192.5,
+     196.5
+    ],
+    [
+     "turn 250",
+     450.0,
+     436.0,
+     438.5
+    ],
+    [
+     "turn 300",
+     1086.0,
+     1059.5,
+     1102.5
+    ],
+    [
+     "turn 349",
+     2104.5,
+     1981.5,
+     2306.0
+    ]
+   ],
+   "unit": "yield per turn",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turns 200, 250, 300, 349",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: production per turn summed over the civilizations, median over the games",
+   "n": 30,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "turn 200",
+    "turn 250",
+    "turn 300",
+    "turn 349"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "rate_rr": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "rows": [
+    [
+     "turn 200",
+     240.5,
+     219.0,
+     259.5
+    ],
+    [
+     "turn 250",
+     335.0,
+     333.0,
+     346.5
+    ],
+    [
+     "turn 300",
+     671.0,
+     653.5,
+     628.5
+    ],
+    [
+     "turn 349",
+     1233.5,
+     1160.0,
+     1274.5
+    ]
+   ],
+   "unit": "yield per turn",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turns 200, 250, 300, 349",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: research per turn summed over the civilizations, median over the games",
+   "n": 30,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "turn 200",
+    "turn 250",
+    "turn 300",
+    "turn 349"
+   ],
+   "stat": "result",
+   "xml_values": null
   }
  },
- "xml": {}
+ "xml": {
+  "CivicInfo": {
+   "CIVIC_SLAVERY": {
+    "AndDependencyTypes": null,
+    "BuildingHappinessChanges": "",
+    "BuildingHealthChanges": "",
+    "Button": ",Art/Interface/Buttons/Civics/Slavery.dds,Art/Interface/Buttons/RoM_Civic_Atlas.dds,1,11",
+    "CapitalCommerceModifiers": "",
+    "CapitalYieldModifiers": "",
+    "CivicOptionType": "CIVICOPTION_EMPLOYMENT",
+    "Civilopedia": "TXT_KEY_CIVIC_SLAVERY_PEDIA",
+    "CommerceModifiers": [
+     25,
+     0,
+     0
+    ],
+    "Description": "TXT_KEY_CIVIC_SLAVERY",
+    "FeatureHappinessChanges": "",
+    "Help": null,
+    "Hurrys": "",
+    "ImprovementYieldChanges": [
+     {
+      "ImprovementType": "IMPROVEMENT_FARM",
+      "ImprovementYields": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_OLIVE_FARM",
+      "ImprovementYields": [
+       1,
+       0,
+       1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_WINERY",
+      "ImprovementYields": [
+       1,
+       0,
+       1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_APPLE_FARM",
+      "ImprovementYields": [
+       1,
+       0,
+       1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_PLANTATION",
+      "ImprovementYields": [
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_LATIFUNDIUM1",
+      "ImprovementYields": [
+       2,
+       1,
+       1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_LATIFUNDIUM2",
+      "ImprovementYields": [
+       1,
+       1,
+       0
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_LATIFUNDIUM3",
+      "ImprovementYields": [
+       0,
+       1,
+       0
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_MINE",
+      "ImprovementYields": [
+       0,
+       1,
+       0
+      ]
+     }
+    ],
+    "OrDependencyTypes": null,
+    "SpecialBuildingNotRequireds": "",
+    "SpecialistExtraCommerces": "",
+    "SpecialistValids": "",
+    "Strategy": "TXT_KEY_CIVIC_SLAVERY_STRATEGY",
+    "TechPrereq": "TECH_SLAVERY",
+    "TradeYieldModifiers": [
+     0,
+     0,
+     0
+    ],
+    "Type": "CIVIC_SLAVERY",
+    "Upkeep": "UPKEEP_HIGH",
+    "WeLoveTheKing": "",
+    "YieldModifiers": [
+     0,
+     10,
+     0
+    ],
+    "_index": 39,
+    "_sources": [
+     "XML/GameInfo/CIV4CivicInfos.xml"
+    ],
+    "bAllowInquisitions": null,
+    "bBuildingOnlyHealthy": false,
+    "bCanDoElection": false,
+    "bCommunism": false,
+    "bDisallowInquisitions": null,
+    "bFreeSpeech": false,
+    "bMilitaryFoodProduction": false,
+    "bNoCorporations": false,
+    "bNoForeignCorporations": false,
+    "bNoForeignTrade": false,
+    "bNoNonStateReligionSpread": false,
+    "bNoUnhealthyPopulation": false,
+    "bStateReligion": false,
+    "bTypeDependency": null,
+    "bUpgradeAnywhere": null,
+    "fRevIdxBadReligionMod": "0",
+    "fRevIdxGoodReligionMod": "0",
+    "fRevIdxNationalityMod": "0",
+    "fRevViolentMod": "1",
+    "iAIWeight": 0,
+    "iAnarchyLength": 1,
+    "iBaseFreeMilitaryUnits": 0,
+    "iBaseFreeUnits": 0,
+    "iCivicPercentAnger": 0,
+    "iCorporationMaintenanceModifier": 0,
+    "iDistanceMaintenanceModifier": 25,
+    "iDomesticGreatGeneralRateModifier": 0,
+    "iExpInBorderModifier": 0,
+    "iExtraHealth": 0,
+    "iFreeExperience": 0,
+    "iFreeMilitaryUnitsPopulationPercent": 0,
+    "iFreeSpecialist": 0,
+    "iFreeUnitsPopulationPercent": 0,
+    "iGoldPerMilitaryUnit": 0,
+    "iGoldPerUnit": 0,
+    "iGreatGeneralRateModifier": 0,
+    "iGreatPeopleRateModifier": 0,
+    "iHappyPerMilitaryUnit": 0,
+    "iImprovementUpgradeRateModifier": 0,
+    "iLargestCityHappiness": 0,
+    "iMaxConscript": 0,
+    "iMilitaryProductionModifier": 0,
+    "iNonStateReligionHappiness": 0,
+    "iNumCitiesMaintenanceModifier": 0,
+    "iRevDemocracyLevel": 0,
+    "iRevEnvironmentalProtection": 0,
+    "iRevIdxDistanceModifier": 30,
+    "iRevIdxHolyCityBad": 0,
+    "iRevIdxHolyCityGood": 0,
+    "iRevIdxLocal": 3,
+    "iRevIdxNational": 3,
+    "iRevIdxSwitchTo": 20,
+    "iRevLaborFreedom": -5,
+    "iRevReligiousFreedom": 0,
+    "iStateReligionBuildingProductionModifier": 0,
+    "iStateReligionFreeExperience": 0,
+    "iStateReligionGreatPeopleRateModifier": 0,
+    "iStateReligionHappiness": 0,
+    "iStateReligionUnitProductionModifier": 0,
+    "iTradeRoutes": 0,
+    "iWarWearinessModifier": 50,
+    "iWorkerSpeedModifier": 0
+   },
+   "CIVIC_PEASANTRY": {
+    "AndDependencyTypes": null,
+    "BuildingHappinessChanges": [
+     {
+      "BuildingType": "BUILDINGCLASS_MANOR",
+      "iHappinessChange": 3
+     }
+    ],
+    "BuildingHealthChanges": "",
+    "Button": ",Art/Interface/Buttons/Civics/Feudal.dds,Art/Interface/Buttons/RoM_Civic_Atlas.dds,3,3",
+    "CapitalCommerceModifiers": "",
+    "CapitalYieldModifiers": "",
+    "CivicOptionType": "CIVICOPTION_EMPLOYMENT",
+    "Civilopedia": "TXT_KEY_CIVIC_PEASANTRY_PEDIA",
+    "CommerceModifiers": [
+     0,
+     0,
+     0
+    ],
+    "Description": "TXT_KEY_CIVIC_PEASANTRY",
+    "FeatureHappinessChanges": "",
+    "Help": null,
+    "Hurrys": "",
+    "ImprovementYieldChanges": [
+     {
+      "ImprovementType": "IMPROVEMENT_COTTAGE",
+      "ImprovementYields": [
+       1,
+       1,
+       -1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_HAMLET",
+      "ImprovementYields": [
+       2,
+       2,
+       -1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_VILLAGE",
+      "ImprovementYields": [
+       2,
+       3,
+       -2
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_TOWN",
+      "ImprovementYields": [
+       2,
+       4,
+       -2
+      ]
+     }
+    ],
+    "OrDependencyTypes": null,
+    "SpecialBuildingNotRequireds": "",
+    "SpecialistExtraCommerces": "",
+    "SpecialistValids": "",
+    "Strategy": "TXT_KEY_CIVIC_PEASANTRY_STRATEGY",
+    "TechPrereq": "TECH_AGRICULTURE",
+    "TradeYieldModifiers": [
+     0,
+     0,
+     0
+    ],
+    "Type": "CIVIC_PEASANTRY",
+    "Upkeep": "NONE",
+    "WeLoveTheKing": "",
+    "YieldModifiers": [
+     0,
+     0,
+     0
+    ],
+    "_index": 38,
+    "_sources": [
+     "XML/GameInfo/CIV4CivicInfos.xml"
+    ],
+    "bAllowInquisitions": null,
+    "bBuildingOnlyHealthy": false,
+    "bCanDoElection": false,
+    "bCommunism": false,
+    "bDisallowInquisitions": null,
+    "bFreeSpeech": false,
+    "bMilitaryFoodProduction": false,
+    "bNoCorporations": false,
+    "bNoForeignCorporations": false,
+    "bNoForeignTrade": false,
+    "bNoNonStateReligionSpread": false,
+    "bNoUnhealthyPopulation": false,
+    "bStateReligion": false,
+    "bTypeDependency": null,
+    "bUpgradeAnywhere": null,
+    "fRevIdxBadReligionMod": "0",
+    "fRevIdxGoodReligionMod": "0",
+    "fRevIdxNationalityMod": "0",
+    "fRevViolentMod": "0.5",
+    "iAIWeight": 0,
+    "iAnarchyLength": 1,
+    "iBaseFreeMilitaryUnits": 0,
+    "iBaseFreeUnits": 0,
+    "iCivicPercentAnger": 0,
+    "iCorporationMaintenanceModifier": 0,
+    "iDistanceMaintenanceModifier": 0,
+    "iDomesticGreatGeneralRateModifier": 0,
+    "iExpInBorderModifier": 0,
+    "iExtraHealth": 0,
+    "iFreeExperience": 0,
+    "iFreeMilitaryUnitsPopulationPercent": 0,
+    "iFreeSpecialist": 0,
+    "iFreeUnitsPopulationPercent": 0,
+    "iGoldPerMilitaryUnit": 0,
+    "iGoldPerUnit": 0,
+    "iGreatGeneralRateModifier": 0,
+    "iGreatPeopleRateModifier": 0,
+    "iHappyPerMilitaryUnit": 0,
+    "iImprovementUpgradeRateModifier": 50,
+    "iLargestCityHappiness": 0,
+    "iMaxConscript": 0,
+    "iMilitaryProductionModifier": 0,
+    "iNonStateReligionHappiness": 0,
+    "iNumCitiesMaintenanceModifier": 0,
+    "iRevDemocracyLevel": 0,
+    "iRevEnvironmentalProtection": 0,
+    "iRevIdxDistanceModifier": 30,
+    "iRevIdxHolyCityBad": 0,
+    "iRevIdxHolyCityGood": 0,
+    "iRevIdxLocal": -3,
+    "iRevIdxNational": 0,
+    "iRevIdxSwitchTo": 20,
+    "iRevLaborFreedom": 0,
+    "iRevReligiousFreedom": 0,
+    "iStateReligionBuildingProductionModifier": 0,
+    "iStateReligionFreeExperience": 0,
+    "iStateReligionGreatPeopleRateModifier": 0,
+    "iStateReligionHappiness": 0,
+    "iStateReligionUnitProductionModifier": 0,
+    "iTradeRoutes": 0,
+    "iWarWearinessModifier": 0,
+    "iWorkerSpeedModifier": 0
+   },
+   "CIVIC_COASTAL": {
+    "AndDependencyTypes": null,
+    "BuildingHappinessChanges": "",
+    "BuildingHealthChanges": "",
+    "Button": "art/Interface/Buttons/Civics/tech_konservierung.dds",
+    "CapitalCommerceModifiers": "",
+    "CapitalYieldModifiers": "",
+    "CivicOptionType": "CIVICOPTION_ECONOMY",
+    "Civilopedia": "TXT_KEY_CIVIC_COASTAL_PEDIA",
+    "CommerceModifiers": "",
+    "Description": "TXT_KEY_CIVIC_COASTAL",
+    "FeatureHappinessChanges": "",
+    "Help": null,
+    "Hurrys": "",
+    "ImprovementYieldChanges": [
+     {
+      "ImprovementType": "IMPROVEMENT_FISHING_BOATS",
+      "ImprovementYields": [
+       0,
+       1,
+       1
+      ]
+     }
+    ],
+    "OrDependencyTypes": null,
+    "SpecialBuildingNotRequireds": "",
+    "SpecialistExtraCommerces": "",
+    "SpecialistValids": "",
+    "Strategy": "TXT_KEY_CIVIC_COASTAL_STRATEGY",
+    "TechPrereq": "TECH_FISHING",
+    "TradeYieldModifiers": [
+     0,
+     0,
+     -30
+    ],
+    "Type": "CIVIC_COASTAL",
+    "Upkeep": "NONE",
+    "WeLoveTheKing": "",
+    "YieldModifiers": [
+     0,
+     0,
+     0
+    ],
+    "_index": 26,
+    "_sources": [
+     "XML/GameInfo/CIV4CivicInfos.xml"
+    ],
+    "bAllowInquisitions": null,
+    "bBuildingOnlyHealthy": false,
+    "bCanDoElection": false,
+    "bCommunism": false,
+    "bDisallowInquisitions": null,
+    "bFreeSpeech": false,
+    "bMilitaryFoodProduction": false,
+    "bNoCorporations": false,
+    "bNoForeignCorporations": false,
+    "bNoForeignTrade": false,
+    "bNoNonStateReligionSpread": false,
+    "bNoUnhealthyPopulation": false,
+    "bStateReligion": false,
+    "bTypeDependency": null,
+    "bUpgradeAnywhere": null,
+    "fRevIdxBadReligionMod": "0",
+    "fRevIdxGoodReligionMod": "0",
+    "fRevIdxNationalityMod": "0",
+    "fRevViolentMod": "0",
+    "iAIWeight": 0,
+    "iAnarchyLength": 1,
+    "iBaseFreeMilitaryUnits": 0,
+    "iBaseFreeUnits": 0,
+    "iCivicPercentAnger": 0,
+    "iCorporationMaintenanceModifier": 0,
+    "iDistanceMaintenanceModifier": 0,
+    "iDomesticGreatGeneralRateModifier": 0,
+    "iExpInBorderModifier": 0,
+    "iExtraHealth": 0,
+    "iFreeExperience": 0,
+    "iFreeMilitaryUnitsPopulationPercent": 0,
+    "iFreeSpecialist": 0,
+    "iFreeUnitsPopulationPercent": 0,
+    "iGoldPerMilitaryUnit": 0,
+    "iGoldPerUnit": 0,
+    "iGreatGeneralRateModifier": 0,
+    "iGreatPeopleRateModifier": 0,
+    "iHappyPerMilitaryUnit": 0,
+    "iImprovementUpgradeRateModifier": 0,
+    "iLargestCityHappiness": 0,
+    "iMaxConscript": 0,
+    "iMilitaryProductionModifier": 0,
+    "iNonStateReligionHappiness": 0,
+    "iNumCitiesMaintenanceModifier": 0,
+    "iRevDemocracyLevel": 0,
+    "iRevEnvironmentalProtection": -2,
+    "iRevIdxDistanceModifier": 0,
+    "iRevIdxHolyCityBad": 0,
+    "iRevIdxHolyCityGood": 0,
+    "iRevIdxLocal": 0,
+    "iRevIdxNational": 0,
+    "iRevIdxSwitchTo": 20,
+    "iRevLaborFreedom": 0,
+    "iRevReligiousFreedom": 0,
+    "iStateReligionBuildingProductionModifier": 0,
+    "iStateReligionFreeExperience": 0,
+    "iStateReligionGreatPeopleRateModifier": 0,
+    "iStateReligionHappiness": 0,
+    "iStateReligionUnitProductionModifier": 0,
+    "iTradeRoutes": 0,
+    "iWarWearinessModifier": 0,
+    "iWorkerSpeedModifier": 0
+   },
+   "CIVIC_PASTORAL": {
+    "AndDependencyTypes": null,
+    "BuildingHappinessChanges": "",
+    "BuildingHealthChanges": "",
+    "Button": ",Art/Interface/Buttons/TechTree/Animal Husbandry.dds,Art/Interface/Buttons/TechTree_Atlas.dds,3,1",
+    "CapitalCommerceModifiers": "",
+    "CapitalYieldModifiers": "",
+    "CivicOptionType": "CIVICOPTION_ECONOMY",
+    "Civilopedia": "TXT_KEY_CIVIC_PASTORAL_PEDIA",
+    "CommerceModifiers": "",
+    "Description": "TXT_KEY_CIVIC_PASTORAL",
+    "FeatureHappinessChanges": "",
+    "Help": null,
+    "Hurrys": "",
+    "ImprovementYieldChanges": [
+     {
+      "ImprovementType": "IMPROVEMENT_PASTURE",
+      "ImprovementYields": [
+       1,
+       0,
+       1
+      ]
+     }
+    ],
+    "OrDependencyTypes": null,
+    "SpecialBuildingNotRequireds": "",
+    "SpecialistExtraCommerces": "",
+    "SpecialistValids": "",
+    "Strategy": "TXT_KEY_CIVIC_PASTORAL_STRATEGY",
+    "TechPrereq": "TECH_ANIMAL_HUSBANDRY",
+    "TradeYieldModifiers": [
+     0,
+     0,
+     -30
+    ],
+    "Type": "CIVIC_PASTORAL",
+    "Upkeep": "UPKEEP_LOW",
+    "WeLoveTheKing": "",
+    "YieldModifiers": [
+     0,
+     0,
+     0
+    ],
+    "_index": 25,
+    "_sources": [
+     "XML/GameInfo/CIV4CivicInfos.xml"
+    ],
+    "bAllowInquisitions": null,
+    "bBuildingOnlyHealthy": false,
+    "bCanDoElection": false,
+    "bCommunism": false,
+    "bDisallowInquisitions": null,
+    "bFreeSpeech": false,
+    "bMilitaryFoodProduction": false,
+    "bNoCorporations": true,
+    "bNoForeignCorporations": false,
+    "bNoForeignTrade": false,
+    "bNoNonStateReligionSpread": false,
+    "bNoUnhealthyPopulation": false,
+    "bStateReligion": false,
+    "bTypeDependency": null,
+    "bUpgradeAnywhere": null,
+    "fRevIdxBadReligionMod": "0",
+    "fRevIdxGoodReligionMod": "0",
+    "fRevIdxNationalityMod": "0",
+    "fRevViolentMod": "0",
+    "iAIWeight": 0,
+    "iAnarchyLength": 1,
+    "iBaseFreeMilitaryUnits": 0,
+    "iBaseFreeUnits": 0,
+    "iCivicPercentAnger": 0,
+    "iCorporationMaintenanceModifier": 0,
+    "iDistanceMaintenanceModifier": 0,
+    "iDomesticGreatGeneralRateModifier": 0,
+    "iExpInBorderModifier": 0,
+    "iExtraHealth": 0,
+    "iFreeExperience": 0,
+    "iFreeMilitaryUnitsPopulationPercent": 0,
+    "iFreeSpecialist": 0,
+    "iFreeUnitsPopulationPercent": 0,
+    "iGoldPerMilitaryUnit": 0,
+    "iGoldPerUnit": 0,
+    "iGreatGeneralRateModifier": 0,
+    "iGreatPeopleRateModifier": 0,
+    "iHappyPerMilitaryUnit": 0,
+    "iImprovementUpgradeRateModifier": 0,
+    "iLargestCityHappiness": 0,
+    "iMaxConscript": 0,
+    "iMilitaryProductionModifier": 0,
+    "iNonStateReligionHappiness": 0,
+    "iNumCitiesMaintenanceModifier": 0,
+    "iRevDemocracyLevel": 0,
+    "iRevEnvironmentalProtection": 5,
+    "iRevIdxDistanceModifier": 50,
+    "iRevIdxHolyCityBad": 0,
+    "iRevIdxHolyCityGood": 0,
+    "iRevIdxLocal": -3,
+    "iRevIdxNational": 3,
+    "iRevIdxSwitchTo": 20,
+    "iRevLaborFreedom": 0,
+    "iRevReligiousFreedom": 0,
+    "iStateReligionBuildingProductionModifier": 0,
+    "iStateReligionFreeExperience": 0,
+    "iStateReligionGreatPeopleRateModifier": 0,
+    "iStateReligionHappiness": 0,
+    "iStateReligionUnitProductionModifier": 0,
+    "iTradeRoutes": 0,
+    "iWarWearinessModifier": 0,
+    "iWorkerSpeedModifier": 0
+   },
+   "CIVIC_AGRICULTURAL": {
+    "AndDependencyTypes": null,
+    "BuildingHappinessChanges": "",
+    "BuildingHealthChanges": "",
+    "Button": "art/Interface/Buttons/Civics/button_landwirtschaft.dds",
+    "CapitalCommerceModifiers": "",
+    "CapitalYieldModifiers": "",
+    "CivicOptionType": "CIVICOPTION_ECONOMY",
+    "Civilopedia": "TXT_KEY_CIVIC_AGRICULTURAL_PEDIA",
+    "CommerceModifiers": "",
+    "Description": "TXT_KEY_CIVIC_AGRICULTURAL",
+    "FeatureHappinessChanges": "",
+    "Help": null,
+    "Hurrys": "",
+    "ImprovementYieldChanges": [
+     {
+      "ImprovementType": "IMPROVEMENT_FARM",
+      "ImprovementYields": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_OLIVE_FARM",
+      "ImprovementYields": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_WINERY",
+      "ImprovementYields": [
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "ImprovementType": "IMPROVEMENT_APPLE_FARM",
+      "ImprovementYields": [
+       0,
+       0,
+       1
+      ]
+     }
+    ],
+    "OrDependencyTypes": null,
+    "SpecialBuildingNotRequireds": "",
+    "SpecialistExtraCommerces": "",
+    "SpecialistValids": "",
+    "Strategy": "TXT_KEY_CIVIC_AGRICULTURAL_STRATEGY",
+    "TechPrereq": "TECH_AGRICULTURE",
+    "TradeYieldModifiers": [
+     0,
+     0,
+     -30
+    ],
+    "Type": "CIVIC_AGRICULTURAL",
+    "Upkeep": "UPKEEP_LOW",
+    "WeLoveTheKing": "",
+    "YieldModifiers": [
+     0,
+     0,
+     0
+    ],
+    "_index": 24,
+    "_sources": [
+     "XML/GameInfo/CIV4CivicInfos.xml"
+    ],
+    "bAllowInquisitions": null,
+    "bBuildingOnlyHealthy": false,
+    "bCanDoElection": false,
+    "bCommunism": false,
+    "bDisallowInquisitions": null,
+    "bFreeSpeech": false,
+    "bMilitaryFoodProduction": false,
+    "bNoCorporations": false,
+    "bNoForeignCorporations": false,
+    "bNoForeignTrade": false,
+    "bNoNonStateReligionSpread": false,
+    "bNoUnhealthyPopulation": false,
+    "bStateReligion": false,
+    "bTypeDependency": null,
+    "bUpgradeAnywhere": null,
+    "fRevIdxBadReligionMod": "0",
+    "fRevIdxGoodReligionMod": "0",
+    "fRevIdxNationalityMod": "0",
+    "fRevViolentMod": "0.5",
+    "iAIWeight": 0,
+    "iAnarchyLength": 1,
+    "iBaseFreeMilitaryUnits": 0,
+    "iBaseFreeUnits": 0,
+    "iCivicPercentAnger": 0,
+    "iCorporationMaintenanceModifier": 0,
+    "iDistanceMaintenanceModifier": 0,
+    "iDomesticGreatGeneralRateModifier": 0,
+    "iExpInBorderModifier": 0,
+    "iExtraHealth": 0,
+    "iFreeExperience": 0,
+    "iFreeMilitaryUnitsPopulationPercent": 0,
+    "iFreeSpecialist": 0,
+    "iFreeUnitsPopulationPercent": 0,
+    "iGoldPerMilitaryUnit": 0,
+    "iGoldPerUnit": 0,
+    "iGreatGeneralRateModifier": 0,
+    "iGreatPeopleRateModifier": -25,
+    "iHappyPerMilitaryUnit": 0,
+    "iImprovementUpgradeRateModifier": 0,
+    "iLargestCityHappiness": 0,
+    "iMaxConscript": 0,
+    "iMilitaryProductionModifier": 0,
+    "iNonStateReligionHappiness": 0,
+    "iNumCitiesMaintenanceModifier": 0,
+    "iRevDemocracyLevel": 0,
+    "iRevEnvironmentalProtection": -5,
+    "iRevIdxDistanceModifier": 30,
+    "iRevIdxHolyCityBad": 0,
+    "iRevIdxHolyCityGood": 0,
+    "iRevIdxLocal": 1,
+    "iRevIdxNational": 0,
+    "iRevIdxSwitchTo": 20,
+    "iRevLaborFreedom": 0,
+    "iRevReligiousFreedom": 0,
+    "iStateReligionBuildingProductionModifier": 0,
+    "iStateReligionFreeExperience": 0,
+    "iStateReligionGreatPeopleRateModifier": 0,
+    "iStateReligionHappiness": 0,
+    "iStateReligionUnitProductionModifier": 0,
+    "iTradeRoutes": 0,
+    "iWarWearinessModifier": 0,
+    "iWorkerSpeedModifier": 0
+   }
+  }
+ }
 }
