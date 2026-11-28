@@ -134,9 +134,33 @@ The civics counted, as their XML records set them:
 
 {{table:rate_rr}}
 
+## The same games with the mod's Python running
+
+The harness can now run the mod's Python as the game does, and it takes the scenario's options exactly as
+listed, so Revolution is on (`toolchain/harness/README.md`; the harness change was judged by P20). P18's
+seeds were played again under `c08a472`, `main`, and `main` with economy bit `2` off. Of {{py_runs}}
+games, {{py_done}} reached their result line, with {{py_errors}} failed Python calls in all their logs.
+Totals now count every player alive at the end, including those revolutions created.
+
+{{table:py_cities}}
+
+{{table:py_score}}
+
+{{table:py_techs}}
+
+{{table:py_war}}
+
+{{table:py_capture}}
+
+{{table:py_alive}}
+
+{{table:py_gold}}
+
 ## Readings
 
 **`main` founds far fewer cities, and its civilizations end smaller and with lower scores.**
+- *With the mod's Python and Revolution on* (the tables just above): the same, in every game: fewer cities,
+  lower score and less gold; in nine of ten fewer techs, wars, captures and players created by revolution.
 - *Facts:* the outcome tables: every seed, the same direction.
 - *Cause, by experiment:* with every switch off, `main` matches `c08a472`; pass two and the changes no
   switch covers are not the cause. Switching off economy bit `2` (civic evaluation) alone recovers most

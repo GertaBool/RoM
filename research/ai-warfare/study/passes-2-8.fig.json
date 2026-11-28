@@ -4,7 +4,8 @@
   "@repo/research/ai-warfare/study/passes-2-8.fig.json",
   "/root/p1819",
   "/root/civ",
-  "/tmp/claude-0/-home-user-RoM/89bb2071-b90b-5ed4-881d-7f614df3a996/scratchpad/rec-main/records.json"
+  "/tmp/claude-0/-home-user-RoM/89bb2071-b90b-5ed4-881d-7f614df3a996/scratchpad/rec-main/records.json",
+  "/root/pyout"
  ],
  "inputs": {
   "/root/p1819/P18/a/s1089266792/run.jsonl": "50420b6ec077a3cd7c22434ed9cca7ea1fa88ee618de2c466232cf025ad08636",
@@ -377,7 +378,97 @@
   "/root/civ/eco_no2/s901500501/st349.jsonl.state0.json": "113168f0d16eb10cf970d075cb792fc71195fd03b0c76cd79ef216cd6dbd59ab",
   "/root/civ/eco_no2/s938352262/run.jsonl": "4fe940ac1a5bdf3ffc00868c3273fdea32d7d094c8353cca444967fe5c7e7412",
   "/root/civ/eco_no2/s938352262/st250.jsonl.state0.json": "bc2ebc031a3e96e3f84941859708d100f9a4cc25b033b80b716878f952c2dac4",
-  "/root/civ/eco_no2/s938352262/st349.jsonl.state0.json": "2cf203b94d02646e1b92234ed3f2f2019de6e2aa390d47e61bac32938b322fef"
+  "/root/civ/eco_no2/s938352262/st349.jsonl.state0.json": "2cf203b94d02646e1b92234ed3f2f2019de6e2aa390d47e61bac32938b322fef",
+  "/root/pyout/c08a472/s1089266792/run.jsonl": "49ce0ebe7358334d009b5d1720890ce6900de691a25b953666438ef2039a46f1",
+  "/root/pyout/c08a472/s1089266792/run.log": "15cfc48e6ba7dc8fff23dee1292f55a5740eeae7eccf8036cfd4b2407435dc19",
+  "/root/pyout/c08a472/s1089266792/python.log": "6aa1a2b401e099794fd27f7374090d1c1bcb23514064fb0eaae1d7bfd20c58bb",
+  "/root/pyout/c08a472/s1169990382/run.jsonl": "6119f5d28c814b5dd4edef0cc2d1bb0f5b62cfdedd614df810718e114df069a7",
+  "/root/pyout/c08a472/s1169990382/run.log": "f2ab7e898b8152580efafa3b069e8d295986523eb4636777272da7c8a67ba580",
+  "/root/pyout/c08a472/s1169990382/python.log": "bc17990b091d314f60ce3dbfc53c9b16810f4a54edf6515fca54c0565f4ac1c7",
+  "/root/pyout/c08a472/s1193677748/run.jsonl": "872a7f0cfa21e5163e552e56ad543dc6a491282d6ecfb9c524e0a0a7b89f6dfe",
+  "/root/pyout/c08a472/s1193677748/run.log": "c947f135e25c29b4e131bd9e5bc84e50233075c1557392ef50cf648f7e9cc857",
+  "/root/pyout/c08a472/s1193677748/python.log": "eddc2612f3725bb1b4252eb4fdb1cb88782987ddc9c6c6dba7ccd47d012e4602",
+  "/root/pyout/c08a472/s1734786699/run.jsonl": "903aad6a85a8fb4968d84fce2e71c55d8d1a2690f601be5c6c31c920d5ad2b9d",
+  "/root/pyout/c08a472/s1734786699/run.log": "3ac52e883f8a1f281aa4476b755bbf2ce9ab028b399a4d963eb0b102f1857a0e",
+  "/root/pyout/c08a472/s1734786699/python.log": "40ef02240343c6a3bbe6e3a63227ff4df1b5350a590ef3f19cf1f084d7bc54ea",
+  "/root/pyout/c08a472/s329039567/run.jsonl": "ea59f74fe582a8c72a181f6c642adb96c1ac6579e9451bbcd57afa8468c5b807",
+  "/root/pyout/c08a472/s329039567/run.log": "df2f4b91e1a831d1dd2088f0c03e90961f08aa6427bc16c25aaedbbdc5391a85",
+  "/root/pyout/c08a472/s329039567/python.log": "71d4b4857336a07a46e16cc68b2d3c39fed82a863bcc25867e27825c3f601c91",
+  "/root/pyout/c08a472/s337839419/run.jsonl": "36cd98e88f773b5dd494b917b7dea8b277354504c0394a6c7b1bc55f6b912eca",
+  "/root/pyout/c08a472/s337839419/run.log": "70706b2a18574455eb9ae4fb37902703f7280a1e19ae74578f8e00c03268497c",
+  "/root/pyout/c08a472/s337839419/python.log": "86a9309ff2889bdbc2ede6a1ef3238ce1880a326dfbfeac959b492c17663e370",
+  "/root/pyout/c08a472/s602330348/run.jsonl": "4702f7b3dfcc4494f998f24c52996a2b981d4f2aeee98f73b4723dee7e1f2a75",
+  "/root/pyout/c08a472/s602330348/run.log": "11978e2177e4516061f95027ee44b3c86f4c6a76a41e677e6d29ed1f699f73f1",
+  "/root/pyout/c08a472/s602330348/python.log": "5834ca1e1707763f2b4c6b178bf79343f396c795726d33ab05fb6c008093bb1e",
+  "/root/pyout/c08a472/s696162495/run.jsonl": "04037ef43da03981956427a12670febe1de6f03e00aea0a9abba529d07f39bca",
+  "/root/pyout/c08a472/s696162495/run.log": "8ed4dfd89b6dbe00b2bee43022c9cdc9bc0b04e62c5e9c262284112ab1c936de",
+  "/root/pyout/c08a472/s696162495/python.log": "f05f33074ee039bbbd134dde278e995c0a6496d24399c91550600d558d4307f7",
+  "/root/pyout/c08a472/s901500501/run.jsonl": "aec192d66964f3f63ce67a2f07cd677012c159de24c05a21ee14b52f4193f150",
+  "/root/pyout/c08a472/s901500501/run.log": "0994c92cb427bd91d128dc003b8df5e77a061f435f4548623976c3029fe84fe2",
+  "/root/pyout/c08a472/s901500501/python.log": "33b9f8d4bbba64411c79d3b41d44c4ec674c279b42933b1e8b1a426119783ccf",
+  "/root/pyout/c08a472/s938352262/run.jsonl": "f9b2ecab1614c450531830b36913938b9fc4b93bd3e19d4c7d157ff3d7c58d8d",
+  "/root/pyout/c08a472/s938352262/run.log": "a2fb7f94b680be2140191e096c326997db9d88d99f7b597a548fe5aed4c13f54",
+  "/root/pyout/c08a472/s938352262/python.log": "53739e846d60432ccd4ff923760cc9290ef395f57c63e798fd112dbbeaa95bca",
+  "/root/pyout/main/s1089266792/run.jsonl": "4b6aaba81a91abdf0139efdae937c525ea571e2584ae05ed0f0bc8c798e1fe8c",
+  "/root/pyout/main/s1089266792/run.log": "15cfc48e6ba7dc8fff23dee1292f55a5740eeae7eccf8036cfd4b2407435dc19",
+  "/root/pyout/main/s1089266792/python.log": "9e1a38f48a0e0752f28b44de620a5b0daa08d6e792aa998bdc30fb1b4bda9012",
+  "/root/pyout/main/s1169990382/run.jsonl": "401b67d99dcc3cf3307dcc46025da1743921ccea06bcc928637686b03c7c67dc",
+  "/root/pyout/main/s1169990382/run.log": "f2ab7e898b8152580efafa3b069e8d295986523eb4636777272da7c8a67ba580",
+  "/root/pyout/main/s1169990382/python.log": "985cde212479d283522b50b040cfe2f4ea3de2773a340d281c7668d6b7186fff",
+  "/root/pyout/main/s1193677748/run.jsonl": "801ce445bbb65a9118f4a650cd1e084338c37803e488090a7a9b4ae1c6f91d58",
+  "/root/pyout/main/s1193677748/run.log": "c947f135e25c29b4e131bd9e5bc84e50233075c1557392ef50cf648f7e9cc857",
+  "/root/pyout/main/s1193677748/python.log": "cf16d581a7bebf848534888bc33d3b802ac175c437e2008f32105d8143ce185f",
+  "/root/pyout/main/s1734786699/run.jsonl": "a4d3f734aa72ca830de3620fd44c7efbc83f846ea9f96ed74d43efb1a76b8072",
+  "/root/pyout/main/s1734786699/run.log": "3ac52e883f8a1f281aa4476b755bbf2ce9ab028b399a4d963eb0b102f1857a0e",
+  "/root/pyout/main/s1734786699/python.log": "42eb8267318588aef00699ac71f61560396525cb965764d86620924fc669b848",
+  "/root/pyout/main/s329039567/run.jsonl": "b8f178a1dff5f4855f509b55abefd252fc0460281058ed58d6901d7eb333fd54",
+  "/root/pyout/main/s329039567/run.log": "df2f4b91e1a831d1dd2088f0c03e90961f08aa6427bc16c25aaedbbdc5391a85",
+  "/root/pyout/main/s329039567/python.log": "0376b1fa3cb22e9738ad26449bd85e0553b79692ee32a7697a50d4cdef04c3f1",
+  "/root/pyout/main/s337839419/run.jsonl": "e4b7f4aed641b2ff7c2ab1b7e8b6e8497b3589f6acddb10d0afde96fac7cb38d",
+  "/root/pyout/main/s337839419/run.log": "70706b2a18574455eb9ae4fb37902703f7280a1e19ae74578f8e00c03268497c",
+  "/root/pyout/main/s337839419/python.log": "1cfca3e9b495a48fdf5e09075580ee1485f3f1fbb9fb330240c212c4df031e54",
+  "/root/pyout/main/s602330348/run.jsonl": "24d4fc280e36a2863999628e4b96e144b031532c369a98a9d232bbc30da4f2df",
+  "/root/pyout/main/s602330348/run.log": "11978e2177e4516061f95027ee44b3c86f4c6a76a41e677e6d29ed1f699f73f1",
+  "/root/pyout/main/s602330348/python.log": "b3af4e989e9c4ec93520528229efdfe5043cffaef138bac6fba4eb22720b45c4",
+  "/root/pyout/main/s696162495/run.jsonl": "3b05193933ed33481f33394ff7f425bd7a7134230503d73d49ef2fb80ed0ca98",
+  "/root/pyout/main/s696162495/run.log": "8ed4dfd89b6dbe00b2bee43022c9cdc9bc0b04e62c5e9c262284112ab1c936de",
+  "/root/pyout/main/s696162495/python.log": "f90726965a3682e02977574971aa1a68b0fe9371b1e0ae9da2c903ac51b8596f",
+  "/root/pyout/main/s901500501/run.jsonl": "017832e44e983abd8d88c7b30fb929511de52be9a16d9850bf80cf48945c9d05",
+  "/root/pyout/main/s901500501/run.log": "0994c92cb427bd91d128dc003b8df5e77a061f435f4548623976c3029fe84fe2",
+  "/root/pyout/main/s901500501/python.log": "97231dd803d00790cfb0b248a529154ed64dc02c4040a3633df1a2ef346c190d",
+  "/root/pyout/main/s938352262/run.jsonl": "7f99850152daf807f1a7f77f3cfd4a7ad703847cba5172b0e01b15b2136219ef",
+  "/root/pyout/main/s938352262/run.log": "a2fb7f94b680be2140191e096c326997db9d88d99f7b597a548fe5aed4c13f54",
+  "/root/pyout/main/s938352262/python.log": "8d529f4c1f1c5d58866c65f6c5244bb19f0d2ba23634301e9bbe46a7634c2800",
+  "/root/pyout/eco_no2/s1089266792/run.jsonl": "f02c08aa05590f521e197367c79c28b3a5c4035995655c9872fb2811d4c91995",
+  "/root/pyout/eco_no2/s1089266792/run.log": "15cfc48e6ba7dc8fff23dee1292f55a5740eeae7eccf8036cfd4b2407435dc19",
+  "/root/pyout/eco_no2/s1089266792/python.log": "a4b7a1d9c14a2baa08eb32c2738397016a534eb72b9ad7e474a4ec5f5afc9738",
+  "/root/pyout/eco_no2/s1169990382/run.jsonl": "f8ed444ee901aa5a455a6aa3f1cfb92a8eecc5b198e7d3bebb8c22ef2c731ff3",
+  "/root/pyout/eco_no2/s1169990382/run.log": "f2ab7e898b8152580efafa3b069e8d295986523eb4636777272da7c8a67ba580",
+  "/root/pyout/eco_no2/s1169990382/python.log": "231e41f67dd5a7faadee23fedc040d225c61e42799cf8dbb0818f9c15d07e9e5",
+  "/root/pyout/eco_no2/s1193677748/run.jsonl": "6ac039c2376b8c6b5c7b72ab785a5eda27a5da27501424e3de581aa71cce787b",
+  "/root/pyout/eco_no2/s1193677748/run.log": "c947f135e25c29b4e131bd9e5bc84e50233075c1557392ef50cf648f7e9cc857",
+  "/root/pyout/eco_no2/s1193677748/python.log": "306daac8d1d7c941899d3f778142f8dd26461d80afeee521e82dd249645f0a45",
+  "/root/pyout/eco_no2/s1734786699/run.jsonl": "8f40d05db203c1ec2f15981956933b48fa3b4617e3c029049add03265e7604a3",
+  "/root/pyout/eco_no2/s1734786699/run.log": "3ac52e883f8a1f281aa4476b755bbf2ce9ab028b399a4d963eb0b102f1857a0e",
+  "/root/pyout/eco_no2/s1734786699/python.log": "cc73403016fb3a49ca5eea42e29604afd8fe4257c4d48b3f66a6faa22d7011f2",
+  "/root/pyout/eco_no2/s329039567/run.jsonl": "7b41694e25a70e1b861d06bf38b453776e5910b5befc04f19e76ade9a6c3fd61",
+  "/root/pyout/eco_no2/s329039567/run.log": "df2f4b91e1a831d1dd2088f0c03e90961f08aa6427bc16c25aaedbbdc5391a85",
+  "/root/pyout/eco_no2/s329039567/python.log": "19f3cc401aa267e7bcde5590266da09019295497f2bc5d12f7973b0ca7128bf0",
+  "/root/pyout/eco_no2/s337839419/run.jsonl": "3ffce44a8ca14ae3894dd20d6f487feddf792b0f23aaaeb3ef23e8484be4e305",
+  "/root/pyout/eco_no2/s337839419/run.log": "70706b2a18574455eb9ae4fb37902703f7280a1e19ae74578f8e00c03268497c",
+  "/root/pyout/eco_no2/s337839419/python.log": "3807e3236d8c880a1baa2e3b11a983fb3195612f22dbeb15aac41563c7f2655d",
+  "/root/pyout/eco_no2/s602330348/run.jsonl": "d87caa8b4f8a5e96012601cc73960a4a9134849a49b151dcb8cdeaf0f7af74e5",
+  "/root/pyout/eco_no2/s602330348/run.log": "11978e2177e4516061f95027ee44b3c86f4c6a76a41e677e6d29ed1f699f73f1",
+  "/root/pyout/eco_no2/s602330348/python.log": "0eb22f8369e444b81d4232d2453cb65af36dec455ddbc8d4f1cd8eef622e5ee6",
+  "/root/pyout/eco_no2/s696162495/run.jsonl": "088bd6fc904e5572d0f60105c2edf9a1a7a2ce51de59c3f94f341226c46957a0",
+  "/root/pyout/eco_no2/s696162495/run.log": "8ed4dfd89b6dbe00b2bee43022c9cdc9bc0b04e62c5e9c262284112ab1c936de",
+  "/root/pyout/eco_no2/s696162495/python.log": "825017923a64c06298f3d588b4643f1444749676fd1ffba03bf5d04380eb2086",
+  "/root/pyout/eco_no2/s901500501/run.jsonl": "e8c21ca01ee8ca81df0855dc41ed09078b725f7361237fb5dbff73a359187019",
+  "/root/pyout/eco_no2/s901500501/run.log": "0994c92cb427bd91d128dc003b8df5e77a061f435f4548623976c3029fe84fe2",
+  "/root/pyout/eco_no2/s901500501/python.log": "4f9eab84c5f66ecbb1fd8bc2b6e96133fb3144aca43f7db8808109ef2327685f",
+  "/root/pyout/eco_no2/s938352262/run.jsonl": "51cae8aea4a99ff45a883c416b135128068a05c11ab784fb05c3dbecd74fe085",
+  "/root/pyout/eco_no2/s938352262/run.log": "a2fb7f94b680be2140191e096c326997db9d88d99f7b597a548fe5aed4c13f54",
+  "/root/pyout/eco_no2/s938352262/python.log": "68661c0389675179aef49c5eb5bdbb33ec2f874f97116c88bc89d02d21a52319"
  },
  "figures": {
   "runs_c08a472": {
@@ -679,7 +770,7 @@
   },
   "allalive_c08a472": {
    "kind": "value",
-   "value": 20,
+   "value": 19,
    "unit": "runs",
    "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
    "turn": "turn 350 (400 AD), Marathon",
@@ -804,7 +895,7 @@
     ],
     [
      "s938352262 P18",
-     90,
+     96,
      74
     ],
     [
@@ -1164,7 +1255,7 @@
     ],
     [
      "s938352262 P18",
-     594,
+     615,
      461
     ],
     [
@@ -1228,7 +1319,7 @@
   },
   "med_pop_c08a472": {
    "kind": "value",
-   "value": 596.5,
+   "value": 605.5,
    "unit": "citizens",
    "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
    "turn": "turn 350 (400 AD), Marathon",
@@ -1344,7 +1435,7 @@
     ],
     [
      "s938352262 P18",
-     883,
+     918,
      771
     ],
     [
@@ -1524,7 +1615,7 @@
     ],
     [
      "s938352262 P18",
-     4864,
+     4963,
      3866
     ],
     [
@@ -1704,7 +1795,7 @@
     ],
     [
      "s938352262 P18",
-     271,
+     294,
      215
     ],
     [
@@ -2856,7 +2947,7 @@
      "eco0",
      "economy 0: bits 1, 2, 4 and 8 off",
      92.5,
-     6
+     7
     ],
     [
      "cun_no128",
@@ -2868,7 +2959,7 @@
      "cun_no256",
      "cunning 767: bit 256 off (coalition)",
      77.5,
-     9
+     10
     ],
     [
      "cun_no512",
@@ -2886,7 +2977,7 @@
      "eco_no2",
      "economy 13: bit 2 off (civics)",
      97.0,
-     8
+     9
     ],
     [
      "eco_no4",
@@ -2940,7 +3031,7 @@
     [
      "c08a472",
      "the commit before pass 2, its own XML",
-     4857.5,
+     4878.0,
      0
     ],
     [
@@ -3049,7 +3140,7 @@
     [
      "c08a472",
      "the commit before pass 2, its own XML",
-     604.0,
+     614.5,
      0
     ],
     [
@@ -3431,6 +3522,422 @@
    "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
    "turn": "turns 200, 250, 300, 349",
    "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: research per turn summed over the civilizations, median over the games",
+   "n": 30,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "turn 200",
+    "turn 250",
+    "turn 300",
+    "turn 349"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_runs": {
+   "kind": "value",
+   "value": 30,
+   "unit": "runs",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: games played with the mod's Python",
+   "n": null
+  },
+  "py_done": {
+   "kind": "value",
+   "value": 30,
+   "unit": "runs",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: of them, games that reached their result line",
+   "n": null
+  },
+  "py_errors": {
+   "kind": "value",
+   "value": 0,
+   "unit": "runs",
+   "who": "the harness run",
+   "turn": "turns 1 to 350, Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: \"python error\" lines in the python.log of every game (each is one failed call)",
+   "n": null
+  },
+  "py_cities": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "cities (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     99.5,
+     0
+    ],
+    [
+     "main",
+     73.0,
+     10
+    ],
+    [
+     "main, economy bit 2 off",
+     95.5,
+     6
+    ]
+   ],
+   "unit": "cities",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_found": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "cities founded (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     102.0,
+     0
+    ],
+    [
+     "main",
+     74.5,
+     10
+    ],
+    [
+     "main, economy bit 2 off",
+     97.0,
+     8
+    ]
+   ],
+   "unit": "cities",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities founded at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_pop": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "population (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     569.0,
+     0
+    ],
+    [
+     "main",
+     429.0,
+     10
+    ],
+    [
+     "main, economy bit 2 off",
+     504.5,
+     9
+    ]
+   ],
+   "unit": "citizens",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: population at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_score": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "score (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     4743.5,
+     0
+    ],
+    [
+     "main",
+     3627.0,
+     10
+    ],
+    [
+     "main, economy bit 2 off",
+     4311.5,
+     9
+    ]
+   ],
+   "unit": "game score",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: score at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_techs": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "techs known (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     288.0,
+     0
+    ],
+    [
+     "main",
+     213.0,
+     9
+    ],
+    [
+     "main, economy bit 2 off",
+     265.0,
+     7
+    ]
+   ],
+   "unit": "techs",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: techs known at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_war": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "war declarations (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     16.0,
+     0
+    ],
+    [
+     "main",
+     7.0,
+     9
+    ],
+    [
+     "main, economy bit 2 off",
+     12.0,
+     8
+    ]
+   ],
+   "unit": "war declarations",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: war declarations at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_capture": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "cities captured (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     13.0,
+     0
+    ],
+    [
+     "main",
+     3.0,
+     9
+    ],
+    [
+     "main, economy bit 2 off",
+     8.0,
+     8
+    ]
+   ],
+   "unit": "cities",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities captured at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_alive": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "players holding a city (median)",
+    "games below c08a472"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     14.0,
+     0
+    ],
+    [
+     "main",
+     10.0,
+     9
+    ],
+    [
+     "main, economy bit 2 off",
+     13.0,
+     6
+    ]
+   ],
+   "unit": "runs",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turn 350 (400 AD), Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: players holding a city at the last turn (revolutions can add players); P18 seeds",
+   "n": 30,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "py_gold": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "c08a472",
+    "main",
+    "main, economy bit 2 off"
+   ],
+   "rows": [
+    [
+     "turn 200",
+     33.5,
+     26.5,
+     26.5
+    ],
+    [
+     "turn 250",
+     161.0,
+     104.5,
+     141.0
+    ],
+    [
+     "turn 300",
+     537.0,
+     270.0,
+     426.5
+    ],
+    [
+     "turn 349",
+     1077.0,
+     673.0,
+     1002.5
+    ]
+   ],
+   "unit": "yield per turn",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turns 200, 250, 300, 349",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: gold per turn summed over the players, median over the games; mod's Python running",
    "n": 30,
    "values_total": 4,
    "values_shown": 4,

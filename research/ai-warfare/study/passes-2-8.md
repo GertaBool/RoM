@@ -72,7 +72,7 @@ P18, on its own runs: rank Welch test p 0.0041, A 0.86 (the probability that a r
 ## Outcomes of every game
 
 No game had a winner at its last turn: 20 of `c08a472`'s games and 20 of `main`'s
-end with none (the last turn is early in a Marathon game). All ten civilizations still hold a city in 20
+end with none (the last turn is early in a Marathon game). All ten civilizations still hold a city in 19
 games of `c08a472` and 19 of `main`. The outcome of a game here is therefore the state of its
 civilizations at that turn. Each row below is one seed, played once under each commit from the same start.
 
@@ -99,7 +99,7 @@ civilizations at that turn. Each row below is one seed, played once under each c
 | s696162495 P18 | 102 | 67 |
 | s795833243 P19 | 85 | 65 |
 | s901500501 P18 | 94 | 70 |
-| s938352262 P18 | 90 | 74 |
+| s938352262 P18 | 96 | 74 |
 | s949787639 P19 | 88 | 60 |
 
 *cities; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 40; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: last turn record, summed over the ten civilizations; events counted over the game: cities. Every value counted (20).*
@@ -153,7 +153,7 @@ civilizations at that turn. Each row below is one seed, played once under each c
 | s696162495 P18 | 581 | 484 |
 | s795833243 P19 | 487 | 393 |
 | s901500501 P18 | 572 | 446 |
-| s938352262 P18 | 594 | 461 |
+| s938352262 P18 | 615 | 461 |
 | s949787639 P19 | 551 | 379 |
 
 *citizens; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 40; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: last turn record, summed over the ten civilizations; events counted over the game: population. Every value counted (20).*
@@ -180,7 +180,7 @@ civilizations at that turn. Each row below is one seed, played once under each c
 | s696162495 P18 | 953 | 784 |
 | s795833243 P19 | 845 | 698 |
 | s901500501 P18 | 915 | 733 |
-| s938352262 P18 | 883 | 771 |
+| s938352262 P18 | 918 | 771 |
 | s949787639 P19 | 919 | 662 |
 
 *distinct plots; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 40; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: last turn record, summed over the ten civilizations; events counted over the game: land plots. Every value counted (20).*
@@ -207,7 +207,7 @@ civilizations at that turn. Each row below is one seed, played once under each c
 | s696162495 P18 | 4712 | 3964 |
 | s795833243 P19 | 3989 | 3401 |
 | s901500501 P18 | 4612 | 3745 |
-| s938352262 P18 | 4864 | 3866 |
+| s938352262 P18 | 4963 | 3866 |
 | s949787639 P19 | 4548 | 3167 |
 
 *game score; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 40; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: last turn record, summed over the ten civilizations; events counted over the game: score. Every value counted (20).*
@@ -234,7 +234,7 @@ civilizations at that turn. Each row below is one seed, played once under each c
 | s696162495 P18 | 227 | 202 |
 | s795833243 P19 | 213 | 202 |
 | s901500501 P18 | 212 | 204 |
-| s938352262 P18 | 271 | 215 |
+| s938352262 P18 | 294 | 215 |
 | s949787639 P19 | 237 | 173 |
 
 *techs; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 40; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: last turn record, summed over the ten civilizations; events counted over the game: techs known. Every value counted (20).*
@@ -407,12 +407,12 @@ its own copy of the mod, on P18's seeds, ten games each.
 | main | GitLab main, its own XML (cunning 1023, economy 15) | 70.5 | 10 |
 | both | cunning 127, economy 0: every switch of passes 3 to 8 off | 105.0 | 4 |
 | cun127 | cunning 127: bits 128, 256 and 512 off | 79.0 | 10 |
-| eco0 | economy 0: bits 1, 2, 4 and 8 off | 92.5 | 6 |
+| eco0 | economy 0: bits 1, 2, 4 and 8 off | 92.5 | 7 |
 | cun_no128 | cunning 895: bit 128 off (staged threat) | 74.0 | 10 |
-| cun_no256 | cunning 767: bit 256 off (coalition) | 77.5 | 9 |
+| cun_no256 | cunning 767: bit 256 off (coalition) | 77.5 | 10 |
 | cun_no512 | cunning 511: bit 512 off (tactical) | 72.0 | 10 |
 | eco_no1 | economy 14: bit 1 off (building lines) | 73.0 | 10 |
-| eco_no2 | economy 13: bit 2 off (civics) | 97.0 | 8 |
+| eco_no2 | economy 13: bit 2 off (civics) | 97.0 | 9 |
 | eco_no4 | economy 11: bit 4 off (governor specialisation) | 76.5 | 10 |
 | eco_no8 | economy 7: bit 8 off (technology and corporations) | 74.0 | 10 |
 
@@ -420,7 +420,7 @@ its own copy of the mod, on P18's seeds, ten games each.
 
 | arm | what it is | score (median) | games below c08a472 |
 |---|---|---|---|
-| c08a472 | the commit before pass 2, its own XML | 4857.5 | 0 |
+| c08a472 | the commit before pass 2, its own XML | 4878.0 | 0 |
 | main | GitLab main, its own XML (cunning 1023, economy 15) | 3860.0 | 10 |
 | both | cunning 127, economy 0: every switch of passes 3 to 8 off | 5039.0 | 4 |
 | cun127 | cunning 127: bits 128, 256 and 512 off | 4218.5 | 10 |
@@ -437,7 +437,7 @@ its own copy of the mod, on P18's seeds, ten games each.
 
 | arm | what it is | population (median) | games below c08a472 |
 |---|---|---|---|
-| c08a472 | the commit before pass 2, its own XML | 604.0 | 0 |
+| c08a472 | the commit before pass 2, its own XML | 614.5 | 0 |
 | main | GitLab main, its own XML (cunning 1023, economy 15) | 459.5 | 10 |
 | both | cunning 127, economy 0: every switch of passes 3 to 8 off | 624.0 | 4 |
 | cun127 | cunning 127: bits 128, 256 and 512 off | 516.0 | 10 |
@@ -531,9 +531,76 @@ The civics counted, as their XML records set them:
 
 *yield per turn; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turns 200, 250, 300, 349; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: research per turn summed over the civilizations, median over the games. Every value counted (4).*
 
+## The same games with the mod's Python running
+
+The harness can now run the mod's Python as the game does, and it takes the scenario's options exactly as
+listed, so Revolution is on (`toolchain/harness/README.md`; the harness change was judged by P20). P18's
+seeds were played again under `c08a472`, `main`, and `main` with economy bit `2` off. Of 30
+games, 30 reached their result line, with 0 failed Python calls in all their logs.
+Totals now count every player alive at the end, including those revolutions created.
+
+| arm | cities (median) | games below c08a472 |
+|---|---|---|
+| c08a472 | 99.5 | 0 |
+| main | 73.0 | 10 |
+| main, economy bit 2 off | 95.5 | 6 |
+
+*cities; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds. Every value counted (3).*
+
+| arm | score (median) | games below c08a472 |
+|---|---|---|
+| c08a472 | 4743.5 | 0 |
+| main | 3627.0 | 10 |
+| main, economy bit 2 off | 4311.5 | 9 |
+
+*game score; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: score at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds. Every value counted (3).*
+
+| arm | techs known (median) | games below c08a472 |
+|---|---|---|
+| c08a472 | 288.0 | 0 |
+| main | 213.0 | 9 |
+| main, economy bit 2 off | 265.0 | 7 |
+
+*techs; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: techs known at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds. Every value counted (3).*
+
+| arm | war declarations (median) | games below c08a472 |
+|---|---|---|
+| c08a472 | 16.0 | 0 |
+| main | 7.0 | 9 |
+| main, economy bit 2 off | 12.0 | 8 |
+
+*war declarations; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: war declarations at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds. Every value counted (3).*
+
+| arm | cities captured (median) | games below c08a472 |
+|---|---|---|
+| c08a472 | 13.0 | 0 |
+| main | 3.0 | 9 |
+| main, economy bit 2 off | 8.0 | 8 |
+
+*cities; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities captured at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds. Every value counted (3).*
+
+| arm | players holding a city (median) | games below c08a472 |
+|---|---|---|
+| c08a472 | 14.0 | 0 |
+| main | 10.0 | 9 |
+| main, economy bit 2 off | 13.0 | 6 |
+
+*runs; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: players holding a city at the last turn (revolutions can add players); P18 seeds. Every value counted (3).*
+
+| turn | c08a472 | main | main, economy bit 2 off |
+|---|---|---|---|
+| turn 200 | 33.5 | 26.5 | 26.5 |
+| turn 250 | 161.0 | 104.5 | 141.0 |
+| turn 300 | 537.0 | 270.0 | 426.5 |
+| turn 349 | 1077.0 | 673.0 | 1002.5 |
+
+*yield per turn; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turns 200, 250, 300, 349; rows counted: 30; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: gold per turn summed over the players, median over the games; mod's Python running. Every value counted (4).*
+
 ## Readings
 
 **`main` founds far fewer cities, and its civilizations end smaller and with lower scores.**
+- *With the mod's Python and Revolution on* (the tables just above): the same, in every game: fewer cities,
+  lower score and less gold; in nine of ten fewer techs, wars, captures and players created by revolution.
 - *Facts:* the outcome tables: every seed, the same direction.
 - *Cause, by experiment:* with every switch off, `main` matches `c08a472`; pass two and the changes no
   switch covers are not the cause. Switching off economy bit `2` (civic evaluation) alone recovers most
@@ -604,7 +671,7 @@ call it).
 | `governor` | table, 9 values | per mille | every AI city with a governor | turns 1 to 350, Marathon | 439722 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of city-turns with a governor |
 | `nowin_c08a472` | 20 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: games with no winner at their last turn (winner -1) |
 | `nowin_main` | 20 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: games with no winner at their last turn (winner -1) |
-| `allalive_c08a472` | 20 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: games in which all ten civilizations still hold a city |
+| `allalive_c08a472` | 19 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: games in which all ten civilizations still hold a city |
 | `allalive_main` | 19 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: games in which all ten civilizations still hold a city |
 | `below_cities` | 20 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 20 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: last turn record, summed over the ten civilizations; events counted over the game: games in which main has less cities than c08a472 on the same seed |
 | `above_cities` | 0 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 20 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: last turn record, summed over the ten civilizations; events counted over the game: games in which main has more cities than c08a472 on the same seed |
@@ -648,3 +715,13 @@ call it).
 | `rate_gr` | table, 4 values | yield per turn | every AI player of the Mediterranean scenario (10 players, all AI) | turns 200, 250, 300, 349 | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: gold per turn summed over the civilizations, median over the games |
 | `rate_prod` | table, 4 values | yield per turn | every AI player of the Mediterranean scenario (10 players, all AI) | turns 200, 250, 300, 349 | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: production per turn summed over the civilizations, median over the games |
 | `rate_rr` | table, 4 values | yield per turn | every AI player of the Mediterranean scenario (10 players, all AI) | turns 200, 250, 300, 349 | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: research per turn summed over the civilizations, median over the games |
+| `py_runs` | 30 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: games played with the mod's Python |
+| `py_done` | 30 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: of them, games that reached their result line |
+| `py_errors` | 0 | runs | the harness run | turns 1 to 350, Marathon |  | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: "python error" lines in the python.log of every game (each is one failed call) |
+| `py_cities` | table, 3 values | cities | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds |
+| `py_score` | table, 3 values | game score | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: score at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds |
+| `py_techs` | table, 3 values | techs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: techs known at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds |
+| `py_war` | table, 3 values | war declarations | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: war declarations at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds |
+| `py_capture` | table, 3 values | cities | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities captured at the last turn, summed over the players; mod's Python running, Revolution on; P18 seeds |
+| `py_alive` | table, 3 values | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: players holding a city at the last turn (revolutions can add players); P18 seeds |
+| `py_gold` | table, 4 values | yield per turn | every AI player of the Mediterranean scenario (10 players, all AI) | turns 200, 250, 300, 349 | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: gold per turn summed over the players, median over the games; mod's Python running |

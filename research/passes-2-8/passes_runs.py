@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The figures of the P18 and P19 harness runs: c08a472 (before pass 2) against ede81881b7de (GitLab main).
 
-usage: passes_runs.py <registry.fig.json> <runs root> [civics root] [records.json]
+usage: passes_runs.py <registry.fig.json> <runs root> [civics root] [records.json] [python runs root]
+  python runs root: <root>/{c08a472,main,eco_no2}/s<seed>, P18's seeds played with the mod's Python running
+  (HARNESS_PYTHON=1) and the scenario's options exactly as listed (Revolution on).
   records.json: xmlread.py of GitLab main's Assets (the civics XML is the same at c08a472), for the civics' XML effects.
   civics root: <root>/{c08a472,main,eco_no2}/s<seed>, P18's seeds replayed with HARNESS_SNAPSHOT=175,250,349
   and each snapshot loaded in save mode (st<turn>.jsonl.state0.json holds every player's civics).
@@ -37,12 +39,15 @@ VARIANTS = [('both', 'cunning 127, economy 0: every switch of passes 3 to 8 off'
 
 
 def outcome(d):
-    """A game's outcome at its last turn record: per civilization and summed over the civilizations."""
+    """A game's outcome at its last turn record: per player and summed over every player alive (revolutions add players)."""
     L = [json.loads(l) for l in open(os.path.join(d, 'run.jsonl'))]
     hdr, T = L[0], [x for x in L[1:] if 't' in x]
     civ = {p['id']: p['civ'].replace('CIVILIZATION_', '').title() for p in hdr['players']}
     last = T[-1]
-    P = {p['id']: p for p in last['p'] if p['id'] in civ}
+    # every player alive at the last turn: the starting ten and any a revolution created (named by id)
+    P = {p['id']: p for p in last['p']}
+    for i in P:
+        civ.setdefault(i, 'Player %d' % i)
     ev = {'found': 0, 'capture': 0, 'razed': 0, 'war': 0}
     for x in T:
         for e in x.get('ev') or []:
@@ -215,6 +220,49 @@ def main():
             R.result_table(f'rate_{key}', ['turn', 'c08a472', 'main', 'main, economy bit 2 off'], rows, 'yield per turn', WHO,
                            'turns 200, 250, 300, 349', src + f': {label} summed over the civilizations, median over the games',
                            over=[f'turn {t}' for t in (200, 250, 300, 349)], n=sum(len(v) for v in cdirs.values()))
+
+    # The same comparison with the mod's Python running and Revolution on
+    if len(sys.argv) > 5:
+        proot = sys.argv[5]
+        parms = ['c08a472', 'main', 'eco_no2']
+        pd = {a: sorted(glob.glob(os.path.join(proot, a, 's*'))) for a in parms}
+        for a in parms:
+            for d in pd[a]:
+                for f in ('run.jsonl', 'run.log', 'python.log'):
+                    R.inputs[os.path.abspath(os.path.join(d, f))] = __import__('figlib').sha(os.path.join(d, f))
+        PO = {a: {os.path.basename(d): outcome(d) for d in pd[a]} for a in parms}
+        pseeds = sorted(PO['c08a472'])
+        perr = sum(open(os.path.join(d, 'python.log'), errors='replace').read().count('python error') for a in parms for d in pd[a])
+        R.fig('py_runs', sum(len(v) for v in pd.values()), 'runs', WHO, END, src + ': games played with the mod\'s Python')
+        R.fig('py_done', sum(int('RESULT' in open(os.path.join(d, 'run.log'), errors='replace').read()) for a in parms for d in pd[a]), 'runs', WHO, END, src + ': of them, games that reached their result line')
+        R.fig('py_errors', perr, 'runs', 'the harness run', TURN, src + ': "python error" lines in the python.log of every game (each is one failed call)')
+        names = {'c08a472': 'c08a472', 'main': 'main', 'eco_no2': 'main, economy bit 2 off'}
+        def revsum(d):
+            return sum(q['rev'][0] for q in turn_records(d)[-1]['p'] if 'rev' in q)
+        alive = lambda g: g['alive']
+        for m, unit, label, f in (('cities', 'cities', 'cities', None), ('found', 'cities', 'cities founded', None),
+                                  ('pop', 'citizens', 'population', None), ('score', 'game score', 'score', None),
+                                  ('techs', 'techs', 'techs known', None), ('war', 'war declarations', 'war declarations', None),
+                                  ('capture', 'cities', 'cities captured', None)):
+            rows = [[names[a], statistics.median(PO[a][x][m] for x in pseeds),
+                     sum(1 for x in pseeds if PO[a][x][m] < PO['c08a472'][x][m])] for a in parms]
+            R.result_table(f'py_{m}', ['arm', f'{label} (median)', 'games below c08a472'], rows, unit, WHO, END,
+                           src + f': {label} at the last turn, summed over the players; mod\'s Python running, Revolution on; P18 seeds',
+                           over=[names[a] for a in parms], n=sum(len(v) for v in pd.values()))
+        rows = [[names[a], statistics.median(PO[a][x]['alive'] for x in pseeds),
+                 sum(1 for x in pseeds if PO[a][x]['alive'] < PO['c08a472'][x]['alive'])] for a in parms]
+        R.result_table('py_alive', ['arm', 'players holding a city (median)', 'games below c08a472'], rows, 'runs', WHO, END,
+                       src + ': players holding a city at the last turn (revolutions can add players); P18 seeds',
+                       over=[names[a] for a in parms], n=sum(len(v) for v in pd.values()))
+        rows = []
+        for t in (200, 250, 300, 349):
+            row = [f'turn {t}']
+            for a in parms:
+                row.append(statistics.median(sum(q['gr'] for q in next(r for r in turn_records(d) if r['t'] == t)['p']) for d in pd[a]))
+            rows.append(row)
+        R.result_table('py_gold', ['turn'] + [names[a] for a in parms], rows, 'yield per turn', WHO, 'turns 200, 250, 300, 349',
+                       src + ': gold per turn summed over the players, median over the games; mod\'s Python running', over=[r[0] for r in rows],
+                       n=sum(len(v) for v in pd.values()))
     R.save()
 
 
