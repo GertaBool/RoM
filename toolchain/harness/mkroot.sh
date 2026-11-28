@@ -23,5 +23,6 @@ if [ "${4:-}" = python ]; then
   ln -s "$(readlink -f "${HARNESS_BASE_PYTHON%%:*}")" "$root/BTS/Assets/Python"
   ln -s "$(readlink -f "${HARNESS_BASE_PYTHON#*:}")" "$root/Civ4/Assets/Python"
   ln -s "$(readlink -f "$HARNESS_PY24/Lib")" "$root/PythonLib"
-  rm -f "$root/Lib"; ln -s "$(readlink -f "$HARNESS_PY24/Lib")" "$root/Lib"   
+  # python24.dll looks for the standard library (Lib\os.py) next to the executable
+  rm -f "$root/Lib"; ln -s "$(readlink -f "$HARNESS_PY24/Lib")" "$root/Lib"
 fi
