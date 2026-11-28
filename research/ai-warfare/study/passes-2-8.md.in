@@ -39,7 +39,84 @@ P18, on its own runs: rank Welch test p {{p18_p}}, A {{p18_A}} (the probability 
 
 {{table:governor}}
 
+## Outcomes of every game
+
+No game had a winner at its last turn: {{nowin_c08a472}} of `c08a472`'s games and {{nowin_main}} of `main`'s
+end with none (the last turn is early in a Marathon game). All ten civilizations still hold a city in {{allalive_c08a472}}
+games of `c08a472` and {{allalive_main}} of `main`. The outcome of a game here is therefore the state of its
+civilizations at that turn. Each row below is one seed, played once under each commit from the same start.
+
+**Cities.** On the same seed, `main` ends with fewer cities in {{below_cities}} games and more in
+{{above_cities}} (median {{med_cities_c08a472}} against {{med_cities_main}}):
+
+{{table:game_cities}}
+
+**Cities founded** over the game: fewer on `main` in {{below_found}} games, more in {{above_found}}:
+
+{{table:game_found}}
+
+**Population:** lower on `main` in {{below_pop}} games, higher in {{above_pop}}:
+
+{{table:game_pop}}
+
+**Land:** smaller on `main` in {{below_land}} games, larger in {{above_land}}:
+
+{{table:game_land}}
+
+**Score,** summed over the civilizations: lower on `main` in {{below_score}} games, higher in {{above_score}}:
+
+{{table:game_score}}
+
+**Techs known,** summed: fewer on `main` in {{below_techs}} games, more in {{above_techs}}:
+
+{{table:game_techs}}
+
+**War declarations:** fewer on `main` in {{below_war}} games, more in {{above_war}}:
+
+{{table:game_war}}
+
+**Cities captured:** fewer on `main` in {{below_capture}} games, more in {{above_capture}}:
+
+{{table:game_capture}}
+
+**Cities razed:** fewer on `main` in {{below_razed}} games, more in {{above_razed}}:
+
+{{table:game_razed}}
+
+**The civilization with the highest score:**
+
+{{table:game_leader}}
+
+**Per civilization,** the same civilization on the same seed under both commits:
+
+{{table:civ_cities}}
+
+{{table:civ_score}}
+
+{{table:civ_pop}}
+
+## Which switch costs the cities
+
+The changes of passes three to eight are behind switches in the mod's XML: bits of `AI_CUNNING_FLAGS`
+(staged threat, coalition, tactical) and of `AI_ECONOMY_FLAGS` (building lines, civics, governor
+specialisation, technology and corporations). Each arm below is `main`'s DLL with one setting changed in
+its own copy of the mod, on P18's seeds, ten games each.
+
+{{table:var_cities}}
+
+{{table:var_score}}
+
+{{table:var_pop}}
+
 ## Readings
+
+**`main` founds far fewer cities, and its civilizations end smaller and with lower scores.**
+- *Facts:* the outcome tables: every seed, the same direction.
+- *Cause, by experiment:* with every switch off, `main` matches `c08a472`; pass two and the changes no
+  switch covers are not the cause. Switching off economy bit `2` (civic evaluation) alone recovers most
+  of the cities; each other single switch recovers little. The cunning bits matter only together.
+- *Would contradict it:* the same loss with economy bit `2` off on other seeds or another map.
+
 
 **The passes do not slow the AI here; `main` is faster.**
 - *Facts:* the turn-time line above. P18 predicted `c08a472` no slower than `main` and is not
