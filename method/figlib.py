@@ -45,6 +45,8 @@ UNITS = {
     'seconds': ('metric', 'wall-clock time of one run'),
     'bytes': ('metric', 'size'),
     'lines': ('metric', 'lines of a file'),
+    'game score': ('metric', 'the score the game gives a player (CvGame::getPlayerScore)'),
+    'war declarations': ('metric', 'declarations of war (war events of the harness telemetry or W lines)'),
     'log score': ('metric', 'sum over cases of the natural log of the chance a model gave to what happened; higher is better'),
 }
 
