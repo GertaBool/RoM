@@ -149,9 +149,14 @@ The civics counted, as their XML records set them:
   for potential cottage plots, and a credit for Peasantry among four civics that unlock buildings. Slavery
   has positive Revolution indices and gold and production modifiers; Peasantry has a negative local index
   and cottage-line yields.
-- *Limit:* the harness does not run Revolution (Python is inert), so here Slavery costs nothing in
-  stability while the AI values it as if it did. In the game, with Revolution on, part of that penalty is
-  real. Whether Peasantry is the worse choice in the game is open.
+- *Correction:* these games ran with `GAMEOPTION_NO_REVOLUTION` on. The harness kept RoM's XML default for
+  every option the scenario does not list, and RoM's default for that option is on; the scenario, which lists
+  every option that was on when it was saved, does not list it. So the Revolution term of bit `2`, which
+  `AI_civicValue` applies only when that option is off, never applied here: Peasantry won on bit `2`'s other
+  terms (the potential-cottage credit, the credit among the four building-unlocking civics, or the civic
+  switch horizon in `AI_doCivics`). The harness now takes a scenario's options exactly as listed and can run
+  the mod's Python, Revolution included (`toolchain/harness/README.md`); these games have not been played
+  again that way yet.
 - *Would contradict it as the cause of the lost cities:* Slavery held by most civilizations on `main` with
   the cities still lost.
 
