@@ -4,7 +4,8 @@ Written by hand at GitLab `main` `ede81881b7de`, from the code map (`codemap/map
 source. "Blind" here means the AI decides on less than it could know, or on a wrong picture of it;
 "miscalculation" means arithmetic, units or caching that do not match what the game does.
 
-Sections 1 to 3 describe. Section 4 holds the readings. Section 5 lists what stays open.
+Sections 1 to 3 describe. Section 4 holds the readings. Section 5 lists what stays open. Section 6 is a
+second pass: new holes, one finding of the first pass withdrawn, and what was checked and is sound.
 
 ## 1. Method
 
@@ -51,7 +52,7 @@ Sections 1 to 3 describe. Section 4 holds the readings. Section 5 lists what sta
 | ID | Where | Fact |
 |---|---|---|
 | M1 | The no-danger cache of `AI_getAnyPlotDanger` (`CvPlayerAI.cpp:3858–3871`) | During the active player's turn, a call that finds no danger marks the plot safe (`setIsActivePlayerNoDangerCache(true)`) whatever range and movement test it used; the guard `if( bTestMoves )` is commented out. Every later call with the movement test and a range up to 4, from `AI_getAnyPlotDanger` or `AI_getPlotDanger`, then returns "no danger" at once (`CvPlayerAI.cpp:3756–3759`, `3902–3906`). The cache is cleared only when a player's turn starts (`CvMap::invalidateIsActivePlayerNoDangerCache`, called from `CvPlayer::setTurnActive`, `CvPlayer.cpp:12152`, `12467`). Calls with ranges below 4 are common: 12 calls of `AI_getPlotDanger` and 9 of `AI_getAnyPlotDanger` at range 2, others at 1 and 3, `AI_isDanger` at 2 without the movement test. A concrete case: `CvUnitAI::AI_attackMove` (`CvUnitAI.cpp:2166`) calls `AI_reinforceOperation`, which tests danger at range 2 on the unit's plot (line 2150); if none, the plot is marked safe, and `AI_attackMove`'s own test at range 3 three lines later (line 2175) returns "safe" from the cache, even with an enemy three plots away. Every unit that tests that plot for the rest of the turn, the pathfinder's safe-path tests included (`pathDestValid`, `pathValidFrom` are callers), gets the same answer up to range 4. |
-| M2 | `AI_cityThreat` under the Crush strategy | For each player that is neither at war with the city's owner nor targeted by a war plan, the loop runs `iValue /= 2`, halving the running total of all players counted before it, and then halves that player's own term (`iTempValue /= 2`). The threat from a player at war is therefore halved again for every peaceful player with a higher index. `AI_cityThreat` sets how floating defenders are spread over cities (`AI_updateNeededFloatingDefenders`) and the area's total threat. |
+| M2 | `AI_cityThreat` under the Crush strategy | **Withdrawn.** The `iValue /= 2` read in the first version sits in a commented-out block of the original code (`CvCityAI.cpp:13625–13627`); the live code halves only the player's own term (`iTempValue /= 2`, line 13632). The first version filtered out comment lines but not the inside of `/* … */` blocks. Every claim in this review has since been checked against the source with comments removed (`codemap/tool/state.py`'s `strip`). |
 | M3 | `CvPlayerAI::AI_corporationValue` (review of passes 2 to 8, R3) | Gross value in hundredths per resource times three against maintenance in hundredths of gold: gold paid weighs about a hundred times less than gold produced. |
 
 ### 2.3 Not blind: the AI sees more than a human
@@ -74,7 +75,6 @@ Sections 1 to 3 describe. Section 4 holds the readings. Section 5 lists what sta
 | Finding | In the BBAI-based SDK (`sdk-gl`) | In RoM's repository |
 |---|---|---|
 | M1 (cache with the guard commented out) | the same code, the same commented-out guard | since the source was added (`65363bd`) |
-| M2 (`iValue /= 2` under Crush) | the same lines | since the source was added |
 | B1, B3, B4 (area filter, route term) | the same rules | the same rules; RoM's faster routes widen B3 |
 | B2 (flat coastal threat) | the same | the same |
 | M3 | — | passes 3 to 7 |
@@ -93,8 +93,6 @@ From the map's callers:
   and air move, the surrender test).
 - Through `AI_isDanger` (review of passes 2 to 8, section 7.3) they reach city production, governors,
   drafting, hurrying, garrisons and invasion transports.
-- M2 acts through `AI_cityThreat` (7 callers: `AI_updateNeededFloatingDefenders`,
-  `AI_getTotalAreaCityThreat`, `AI_assaultSeaReinforce`, the air moves, `AI_moveToStagingCity`).
 
 ## 4. Readings
 
@@ -114,12 +112,7 @@ From the map's callers:
 - *Would contradict it:* every call before a long-range test on the same plot being itself long-range,
   or finding danger; the counts of calls at ranges 1 to 3 say otherwise.
 
-**4. Under the Crush strategy, the AI underrates the threat from the players it is fighting.**
-- *Facts:* M2.
-- *Would contradict it:* the halving of `iValue` being intended to scale the whole sum once; it runs once
-  per peaceful player, inside the loop.
-
-**5. Where the AI is not blind, it is omniscient.**
+**4. Where the AI is not blind, it is omniscient.**
 - *Facts:* S1. Its threat picture rests on units a human in its place could not see.
 
 ## 5. Open
@@ -132,5 +125,36 @@ From the map's callers:
   read from the harness telemetry's assaults (`as` records) once the attacking stacks' origin is
   recorded; the telemetry does not say today whether a stack attacked from a ship.
 - **No fix was made.** The candidates: keep the no-danger cache to full-range tests (or key it by range);
-  use the route's real movement cost for reach; count enemy cargo next to coastal cities; move the
-  `iValue /= 2` out of the loop.
+  use the route's real movement cost for reach; count enemy cargo next to coastal cities.
+
+## 6. Second pass
+
+A second reading, led by the map's state view: every cached member of the game and AI classes
+(`map/state.tsv`), who writes it and who clears it, and every function that clears one (`query.py
+callers`). Each claim below was checked against the source with comments removed.
+
+### 6.1 New holes
+
+| ID | Where | Fact |
+|---|---|---|
+| M4 | The no-danger cache and war declared during the turn | The cache (M1) is cleared only when a player's turn starts or ends (`CvMap::invalidateIsActivePlayerNoDangerCache`, called from `CvPlayer::setTurnActive` at line 12467 and `setTurnActiveForPbem`). `CvTeam::declareWar` and `makePeace` clear the team border cache (`CvMap::invalidateIsTeamBorderCache`) but not this one. War is declared during the AI's own turn by its unit moves: `CvSelectionGroup::groupDeclareWar`, called from `groupPathTo`, `groupAttack`, `groupAmphibMove`, `groupStackAttack`, `CvUnit::bombard`, `CvUnit::airBomb` and `CvUnitAI::AI_blockade`; `declareWar` also brings in defensive pacts and vassals. Plots tested earlier in the turn, while the other side was not yet an enemy, stay "safe" for every later test with the movement test and a range up to 4, for the rest of the turn, next to the new enemy's army. |
+| M5 | The no-danger cache and visibility | A unit of an invisible type the team cannot see is skipped by the danger test (`isInvisible`). When one of the team's own units comes to see it later in the turn, the plot keeps the "safe" answer computed before: nothing clears the cache on a change of visibility. |
+| M6 | `CvCityAI::AI_calculateCulturePressure` (`CvCityAI.cpp:12560`) | For a plot with foreign culture, `iTempValue` is the foreign share (`100 - own share`, between 25 and 100 here) times 4 over the 21 city plots (at most 19), plus the plot resource's `AI_bonusVal` times 4 when the owner has none to trade, times 2 otherwise. When it is over 80 on a plot the city's owner holds ("captured territory"), it is tapered as `iTempValue *= (100 - iTempValue); iTempValue /= 100` (line 12620): a taper for a 0–100 scale. Over 100, the result is negative and grows with the square; the next lines halve it because the plot is the owner's (`iTempValue /= 2`): a plot worth 150 contributes −37, one worth 200 contributes −100. The sum passes 100 whenever the resource is worth more than about 21 to an owner without it. So the plots most worth holding, the owner's resource plots under foreign culture, lower the pressure. Original BTS code (`bts-sdk`, `CvCityAI.cpp:8267`). |
+| M7 | The same function, for a great work (`bGreatWork`) | On a plot of a Friendly player, the code runs `iValue /= 10` (line 12635): it divides the running total of every plot counted before, not this plot's term. The result depends on the order of the plots. Original BTS code (`bts-sdk`, `CvCityAI.cpp:8282`). `bGreatWork` is passed by `CvUnitAI::AI_greatWork` (`CvUnitAI.cpp:14248`), which picks the city a great artist culture-bombs. |
+| M8 | `CvPlayerAI::AI_getWaterDanger` (`CvPlayerAI.cpp:4093`) | The `bTestMoves` argument is never read, and `pWaterArea` is computed and not used: every armed enemy unit on adjacent water within the range counts, whatever its moves. Its three callers are those in B2. |
+
+What M6 and M7 reach: `AI_calculateCulturePressure` has five callers. `AI_updateLocalGovernor` (the
+Curator is eligible from a pressure of 30, the Castellan from 70), `AI_chooseProduction` and
+`AI_buildGovernorChooseProduction` (culture buildings), `AI_greatWork`, and the plot help text.
+
+### 6.2 Checked and not holes
+
+| Where | What was checked |
+|---|---|
+| The team border cache | Set by `AI_getAnyPlotDanger` when an enemy plot is within one plot (two on a route). Cleared on war and peace for the team, on every plot each game turn (`CvGame::doTurn`, line 7075), and within four plots of any plot that changes owner (`CvPlot::setOwner`, lines 5247–5257). Sound. |
+| `CvSelectionGroup::getBombardTurns` | It converts with `getTotalDefense(false)` even for groups that ignore building defence, but so does the bombard itself (`CvCity::changeDefenseModifier`): the estimate matches the mechanics. |
+| `AI_getReachablePower`, `AI_getReachableDefence` | Own and vassal power in the land areas holding the target's cities, against own, master and pact power where our cities are. Units at sea count on neither side. Consistent. |
+| `AI_playerCloseness` | Its per-turn cache is keyed by the distance asked. Overseas cities count at half distance: a weighting, original BTS. |
+| `AI_isDefended` | Counts only group heads (`PUF_canDefendGroupHead`), so grouped defenders count once. Original BTS, and it keeps stacks passing through from counting as a garrison: a judgement, not a hole. |
+| The Open Borders cancellation (passes) | Visible armed land units of the partner within two plots, by raw strength, against the city plot's own strength with defence. Consistent. |
+| `AI_finalOddsThreshold` | The adjustments that appear twice in a plain listing are the original BTS block, commented out, and BBAI's; only BBAI's runs. |
