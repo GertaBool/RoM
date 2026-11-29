@@ -36,6 +36,8 @@ one the DLL is built with, so every call is the call the compiler made.
   - `loans-and-bonds.md`: where loans and a bond market would go, in the DLL and the UI.
   - `use-cases.md`: what code maps and code graphs are used for, which uses this map serves and how, with
     worked examples, its gaps, and sources.
+  - `core-engines-review.md`: RoM's own AI engines (agenda planner, city governors, military operations,
+    generals): how each works, its holes, and what was checked and is sound.
   - `ai-perception-review.md`: how the AI perceives threats and fights (danger, strength, odds, threat),
     checked for blindness and miscalculation, with what each finding reaches.
   - `systems-and-errors.md`: every function sorted into a category and a system, the Python, XML and
