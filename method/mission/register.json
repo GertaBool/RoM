@@ -1020,5 +1020,62 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P32",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Save-mode initialisation of the mod's Python (HarnessPython.cpp HH_pyGameLoad, harness_boot.py harness_on_load, main.cpp): with HARNESS_PYTHON a loaded save fires the OnLoad event the executable fires on a load (CvAppInterface.onLoad with the pickled handler data CvAppInterface.onSave returns), so the Revolution mod and the other handlers that initialise on GameStart or OnLoad run, as in a scenario game. With HARNESS_PYTHON unset nothing changes. Arm a: the harness built with this change, HARNESS_PYTHON unset; arm b: the harness of P25; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
+ },
+ {
+  "id": "W6",
+  "type": "withdrawal",
+  "of": "P26",
+  "reason": "Superseded before any evidence: the lever follows from formulas read in the DLL (codemap/guides/economy-model.md, research/economy/model.py), which the method says to compute and not to simulate (method/docs/framework.md, section 7); the runs were stopped before one finished."
+ },
+ {
+  "id": "W7",
+  "type": "withdrawal",
+  "of": "P27",
+  "reason": "Superseded before any evidence: the lever follows from formulas read in the DLL (codemap/guides/economy-model.md, research/economy/model.py), which the method says to compute and not to simulate (method/docs/framework.md, section 7); the runs were stopped before one finished."
+ },
+ {
+  "id": "W8",
+  "type": "withdrawal",
+  "of": "P28",
+  "reason": "Superseded before any evidence: the lever follows from formulas read in the DLL (codemap/guides/economy-model.md, research/economy/model.py), which the method says to compute and not to simulate (method/docs/framework.md, section 7); the runs were stopped before one finished."
+ },
+ {
+  "id": "W9",
+  "type": "withdrawal",
+  "of": "P29",
+  "reason": "Superseded before any evidence: the lever follows from formulas read in the DLL (codemap/guides/economy-model.md, research/economy/model.py), which the method says to compute and not to simulate (method/docs/framework.md, section 7); the runs were stopped before one finished."
+ },
+ {
+  "id": "W10",
+  "type": "withdrawal",
+  "of": "P30",
+  "reason": "Superseded before any evidence: the lever follows from formulas read in the DLL (codemap/guides/economy-model.md, research/economy/model.py), which the method says to compute and not to simulate (method/docs/framework.md, section 7); the runs were stopped before one finished."
+ },
+ {
+  "id": "W11",
+  "type": "withdrawal",
+  "of": "P31",
+  "reason": "Superseded before any evidence: the lever follows from formulas read in the DLL (codemap/guides/economy-model.md, research/economy/model.py), which the method says to compute and not to simulate (method/docs/framework.md, section 7); the runs were stopped before one finished."
  }
 ]
