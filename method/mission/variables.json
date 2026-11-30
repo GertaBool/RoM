@@ -46,5 +46,13 @@
   "essential": true,
   "text": "Economic output of the seat at the last turn of a harness run: production + research + net gold per turn (prod + rr + gr of the telemetry). G6, the economy the AI or the human builds from a fixed state: higher is better.",
   "source_sha": "c8b8d3d60b5900212fbb05ee12760b4e45a8a7b4821d38c82645b49a417f3e96"
+ },
+ {
+  "id": "orders_consistent",
+  "function": "orders_consistent",
+  "kind": "runs",
+  "essential": false,
+  "text": "Share of the play seat's order battery cases that pass (battery.json): the reply says refused exactly when the state did not change, the state changed exactly when the game's rules allow the order, and no held civic or maintained process breaks the rules afterwards. Higher is better; it serves a prediction on completed (G1).",
+  "source_sha": "7d510515902a0a3a13f8671ead4d330f02e23321652f10acafbd368a527920f6"
  }
 ]

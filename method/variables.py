@@ -84,8 +84,18 @@ def seat_output(run_dir, seat):
     return p['prod'] + p['rr'] + p['gr']
 
 
+def orders_consistent(run_dir, seat):
+    """Share of the play seat's order battery cases that passed (battery.json of toolchain/harness/battery.py, run by
+    battery.sh): a case passes when the order's reply says refused exactly when the state did not change, the state
+    changed exactly when the game's rules allow the order, and afterwards no held civic or maintained process breaks
+    the rules."""
+    d = json.load(open(os.path.join(run_dir, 'battery.json')))
+    if not d.get('total'): raise LedgerError('no battery cases in ' + run_dir)
+    return d['passed'] / d['total']
+
+
 FUNCS = {f.__name__: ('games', f) for f in (cities_taken_by_turn, cities_lost_by_turn)}
-FUNCS.update({f.__name__: ('runs', f) for f in (seat_captures, turn_seconds, run_completed, seat_output)})
+FUNCS.update({f.__name__: ('runs', f) for f in (seat_captures, turn_seconds, run_completed, seat_output, orders_consistent)})
 
 
 def source_sha(name):

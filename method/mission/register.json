@@ -1077,5 +1077,54 @@
   "type": "withdrawal",
   "of": "P31",
   "reason": "Superseded before any evidence: the lever follows from formulas read in the DLL (codemap/guides/economy-model.md, research/economy/model.py), which the method says to compute and not to simulate (method/docs/framework.md, section 7); the runs were stopped before one finished."
+ },
+ {
+  "id": "H14",
+  "type": "hypothesis",
+  "line": "harness-play",
+  "text": "The play seat's orders report outcomes the game did not produce: a refused build empties the city's queue, a process without its technology is answered 'queued' with nothing queued, a move without a path is answered with the unit's position as if it were accepted, a civic change is never read back (in game g1 an order set a civic its technology did not allow; the next turn CvPlayer::verifyCivics replaced it), and a land unit cannot be loaded onto a ship. The stand-in's play then rests on false readings, and what it reports of the AI's blindness can be its own. Orders that test each item with the game's own functions first (canTrain, canConstruct, canMaintain, canCreate, generatePath, canLoadUnit, canHurry, isSpecialistValid, canDoCivics) and replies read back from the game's state remove the false readings."
+ },
+ {
+  "id": "P33",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "orders_consistent",
+  "evidence": "runs",
+  "change": "Order checking and read-back for the play seat (HarnessPlay.cpp): build and queue test every item first and change the queue only with accepted ones; processes and projects are tested (canMaintain, canCreate); move computes the path first (generatePath) and orders nothing without one; civics, research and trade replies end with the state after; new orders load, unload, hurry and specialist through the game's tests; the state gives each city's processes, hurry options and addable specialists and the held civics canDoCivics refuses; play.sh waits for a save-mode harness; battery.py and battery.sh, the order battery. Evidence: battery.sh from the six snapshots of the England game g5 (turns 175 to 300, seat 6, the mod's Python on), the snapshot and the cases chosen by the seed, one run per seed from ledger.py seeds; the value is the share of cases passed. The fixed build is expected to pass every case in every run; the build before fails the refused build, the processes without their technology and the moves without a path wherever the seed draws them. Arm a: the harness built with this change; arm b: the harness of P32; both GitLab main ede81881b7de with its own XML.",
+  "claim": {
+   "direction": "a>b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 6
+  },
+  "paths": [
+   "toolchain/harness/"
+  ],
+  "serves": "P34"
+ },
+ {
+  "id": "P34",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "No regression from P33's change of the play seat: with HARNESS_PLAY unset the seat code is not reached, so all-AI games complete as before. The Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds. Arm a: the harness built with this change; arm b: the harness of P32; both GitLab main ede81881b7de with its own XML.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
