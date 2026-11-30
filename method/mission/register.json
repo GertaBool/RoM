@@ -825,5 +825,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P23",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H12"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The play seat's screens: each turn of the seat the harness also writes state.<n>.json (HH_playState in HarnessPlay.cpp: the seat's empire in full, with every city's tiles, yields, happiness, health, culture, revolution index, buildings and build menu, every unit with its promotions and upgrades, techs, civics and the civics allowed; every met player with civics, power, gold for trade, attitude and its components, techs each side has that the other lacks with the trade denial, wars, pacts and open borders; religions, world wonders, seen foreign units and revealed cities); toolchain/harness/play_screens.py renders it with the rule records into advisor screens (overview with alerts, diplomacy, civics, tech, cities, military, world), and play.sh prints the overview each turn. New orders: trade (gold, techs, open borders, peace, maps, both ways, judged by AI_considerOffer) and odds (getCombatOdds against the plot's best defender). With HARNESS_PLAY unset nothing changes. Arm a: the harness built with this change, HARNESS_PLAY unset; arm b: the harness of P22; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
