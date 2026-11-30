@@ -172,6 +172,26 @@ for _mod in ['CvEventInterface', 'CvGameInterface', 'CvScreensInterface', 'CvRan
         traceback.print_exc()
         raise SystemExit('harness python: cannot import %s' % _mod)
 
+# The play seat's revwatch order (HarnessPlay.cpp): the Revolution mod's breakdown of each of the active
+# player's cities, as its Revolution Watch screen asks for it (Revolution.updateLocalRevIndices in watch mode).
+def harness_rev_watch():
+    import RevInstances
+    gc = _ext.CyGlobalContext()
+    if RevInstances.RevolutionInst is None: return 'the Revolution mod is not initialised'
+    iPlayer = gc.getGame().getActivePlayer()
+    pPlayer = gc.getPlayer(iPlayer)
+    out = []
+    (pCity, it) = pPlayer.firstCity(False)
+    while pCity and not pCity.isNone():
+        txt = RevInstances.RevolutionInst.updateLocalRevIndices(gc.getGame().getGameTurn(), iPlayer, [pCity], True)
+        out.append('%s (%d,%d) index %d: %s' % (pCity.getName(), pCity.getX(), pCity.getY(), pCity.getRevolutionIndex(), txt))
+        (pCity, it) = pPlayer.nextCity(it, False)
+    text = u'\n'.join([unicode(x) for x in out])
+    # The screen marks each factor's weight by its grey shade (brighter = stronger): keep the shade as a number
+    text = _re.sub(u'<color=(\\d+),\\d+,\\d+,\\d+>([^<,\\n]*)', lambda m: u'%s(weight %s)' % (m.group(2).strip(), m.group(1)) if m.group(1) != u'255' else m.group(2), text)
+    return text.encode('ascii', 'replace')
+CvAppInterface.harness_rev_watch = harness_rev_watch
+
 # HARNESS_PY_PROBE=<file>: run that file now (diagnostics: wrap mod functions, count events).
 if os.environ.get('HARNESS_PY_PROBE'):
     execfile(os.environ['HARNESS_PY_PROBE'], {})

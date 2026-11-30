@@ -656,6 +656,8 @@ extern "C" __declspec(dllexport) int HH_playView(char* szBuf, int iSize, int bFu
 	return (int)r.size();
 }
 
+struct _object;
+extern "C" int HH_pyCall(const char* szModule, const char* szFxn, _object* pArgs, int iKind, void* pOut, int* piSize);
 namespace
 {
 	std::string denialName(int d);
@@ -938,6 +940,14 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 				}
 			}
 		}
+		else if (cmd == "revwatch")
+		{
+			// The Revolution mod's own breakdown for each of the seat's cities, as its Revolution Watch screen
+			// shows it (harness_boot.py attaches the helper to CvAppInterface)
+			CvString szText;
+			if (HH_pyCall("CvAppInterface", "harness_rev_watch", NULL, 2, &szText, NULL) != 1) out << "the Revolution mod is not running (HARNESS_PYTHON)";
+			else out << szText.GetCString();
+		}
 		else if (cmd == "odds")
 		{
 			int id, x, y; in >> id >> x >> y;
@@ -1048,6 +1058,8 @@ namespace
 		o.n("culture", pCity->getCulture((PlayerTypes)g_iSeat)).n("cultureThreshold", pCity->getCultureThreshold());
 		o.s("cultureLevel", pCity->getCultureLevel() >= 0 ? GC.getCultureLevelInfo(pCity->getCultureLevel()).getType() : "NONE");
 		o.n("revolutionIndex", pCity->getRevolutionIndex()).n("defense", pCity->getDefenseModifier(false));
+		o.n("revPerTurn", pCity->getLocalRevIndex()).n("revAverage", pCity->getRevIndexAverage()).n("revolutionCounter", pCity->getRevolutionCounter());
+		o.b("connectedToCapital", pCity->isCapital() || pCity->isConnectedToCapital());
 		o.n("maintenance", pCity->getMaintenance()).n("tradeRoutes", pCity->getTradeRoutes());
 		o.b("disorder", pCity->isDisorder()).n("occupation", pCity->getOccupationTimer());
 		JArr rel; for (int r = 0; r < GC.getNumReligionInfos(); ++r) if (pCity->isHasReligion((ReligionTypes)r)) rel.s(GC.getReligionInfo((ReligionTypes)r).getType());
@@ -1078,6 +1090,7 @@ namespace
 			if (pPlot->getImprovementType() != NO_IMPROVEMENT) e.s("improvement", tn(pPlot->getImprovementType(), "improvement"));
 			if (pPlot->getFeatureType() != NO_FEATURE) e.s("feature", tn(pPlot->getFeatureType(), "feature"));
 			e.s("terrain", tn(pPlot->getTerrainType(), "terrain")).b("hills", pPlot->isHills()).b("river", pPlot->isRiver());
+			if (pPlot->getRouteType() != NO_ROUTE) e.s("route", GC.getRouteInfo(pPlot->getRouteType()).getType());
 			pl.add(e.str());
 		}
 		o.add("plots", pl.str());

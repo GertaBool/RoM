@@ -223,6 +223,13 @@ interrupt check and the state are read under `HarnessPeekGuard`, so the AI cache
 replays of the same orders with the same viewing are identical. A replay that adds a second look within each turn
 was not (open).
 
+**Revolution and connections (P24).** The state gives every city's connection to the capital, its per-turn
+revolution change and the route on each plot; the overview alerts on unconnected cities and gives the turns until a
+city reaches the Revolution mod's join and start levels (read from `Assets/Config/Revolution.xml`). The order
+`revwatch` returns the mod's own breakdown for each city, as its Revolution Watch screen asks for it
+(`Revolution.updateLocalRevIndices` in watch mode, through a `harness_boot.py` helper attached to `CvAppInterface`),
+each factor with its weight. Worker actions on features list the feature's own tech (`FeatureStructs`).
+
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
 

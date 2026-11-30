@@ -223,7 +223,10 @@ class Screens:
             if c['badHealth'] > c['goodHealth']: A.append(f"{nm}: unhealthy ({c['goodHealth']}/{c['badHealth']})")
             if c['foodDiff'] < 0: A.append(f"{nm}: STARVING ({c['foodDiff']} food)")
             if c['disorder']: A.append(f'{nm}: disorder')
+            if not c.get('connectedToCapital', True): A.append(f"{nm}: NOT CONNECTED to the capital (a route, or coastal/river trade, connects it; the Revolution mod counts it)")
             ri = c['revolutionIndex']
+            rt = c.get('revPerTurn', 0)
+            if rt > 0 and ri < REV_INSTIGATE: A.append(f"{nm}: revolution index {ri} {rt:+d}/turn: join level ({REV_JOIN}) in {max(0, -(-(REV_JOIN - ri) // rt))} turns, start level ({REV_INSTIGATE}) in {-(-(REV_INSTIGATE - ri) // rt)} turns (order revwatch: the mod's breakdown)")
             if ri >= REV_JOIN: A.append(f"{nm}: revolution index {ri} ({'VIOLENT REVOLT LEVEL' if ri >= REV_VIOLENT else 'can START a revolution' if ri >= REV_INSTIGATE else 'would JOIN a revolution'}; join {REV_JOIN}, start {REV_INSTIGATE}, violent {REV_VIOLENT})")
         threats = self.threats()
         for t in threats:
@@ -269,14 +272,23 @@ class Screens:
             for b in (self.R.rec(u['type']).get('Builds') or []):
                 bt = b.get('BuildType') if isinstance(b, dict) else None
                 if not bt or not b.get('bBuild', True): continue
-                pre = self.R.rec(bt).get('PrereqTech')
-                if pre in (None, 'NONE') or pre in self.known: builds.add(bt)
+                br = self.R.rec(bt)
+                pre = br.get('PrereqTech')
+                if pre not in (None, 'NONE') and pre not in self.known: continue
+                fs = br.get('FeatureStructs') or []
+                feats = [f for f in ([fs] if isinstance(fs, dict) else fs) if isinstance(f, dict) and f.get('FeatureType')]
+                if feats and br.get('ImprovementType') in (None, 'NONE') and br.get('RouteType') in (None, 'NONE'):
+                    # a feature action (remove forest...) is possible only for features whose own tech is known
+                    ok = [short(f['FeatureType']) for f in feats if f.get('PrereqTech') in (None, 'NONE') or f.get('PrereqTech') in self.known]
+                    no = [f"{short(f['FeatureType'])} needs {short(f['PrereqTech'])}" for f in feats if f.get('PrereqTech') not in (None, 'NONE') and f.get('PrereqTech') not in self.known]
+                    builds.add(bt if not no else (f"{bt}[{', '.join(no)}]" if not ok else f"{bt}[{', '.join(ok)}; {', '.join(no)}]"))
+                else: builds.add(bt)
         L.append('  worker actions available: ' + (', '.join(sorted(short(b) for b in builds)) or 'none (no worker)'))
         L.append('\nCITIES')
         for c in S['cities']:
             q = ' '.join(e['item'] + (f"({e['turns']})" if 'turns' in e else '') for e in c['queue']) or 'EMPTY'
             yr = c['yieldRate']
-            L.append(f"  {c['id']} {c['name']} ({c['x']},{c['y']}) pop{c['pop']} food{c['foodDiff']:+d} hammers{yr[1]} commerce{yr[2]} happy{c['happy']}/{c['unhappy']} health{c['goodHealth']}/{c['badHealth']} rev{c['revolutionIndex']} def{c['defense']}%: {q}")
+            L.append(f"  {c['id']} {c['name']} ({c['x']},{c['y']}) pop{c['pop']} food{c['foodDiff']:+d} hammers{yr[1]} commerce{yr[2]} happy{c['happy']}/{c['unhappy']} health{c['goodHealth']}/{c['badHealth']} rev{c['revolutionIndex']}({c.get('revPerTurn', 0):+d}){'' if c.get('connectedToCapital', True) else ' UNCONNECTED'} def{c['defense']}%: {q}")
         L.append('\nUNITS ' + ' '.join(f"{u['id']}:{short(u['type'])}({u['x']},{u['y']}){'*' if u.get('automated') else ''}" for u in S['units']))
         L.append('\nscreens: diplomacy civics tech cities military world (files next to this one)')
         return '\n'.join(L)
