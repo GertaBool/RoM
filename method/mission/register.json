@@ -777,5 +777,32 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "H12",
+  "type": "hypothesis",
+  "line": "harness-play",
+  "text": "Self-play hides the weaknesses both sides share (mission.md, section 2), and the scripted human model (HarnessHuman.cpp) plays far below an expert. A seat played turn by turn by a stand-in expert, flagged human so the game's own human rules apply to it (no AI hurry, draft, upgrades, civics or diplomacy; the city governor works its tiles as for a human), with orders given through the game's own functions (pushMission, pushOrder, pushResearch, revolution, declareWar), meets the opponent AI in live play: each moment the AI is blind or miscalculates can then be traced in the code."
+ },
+ {
+  "id": "P21",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H12"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The play seat (toolchain/harness/HarnessPlay.cpp and the scenario loop of main.cpp): with HARNESS_PLAY=<seat> the seat is made human; on each of its turns the harness writes the seat's view (what its team sees: its own cities and units, revealed plots, visible foreign units, revealed foreign cities, wars, events) to HARNESS_PLAY_DIR, waits for an order file and carries the orders out; unset, nothing changes. Arm a: the harness built with the play seat, HARNESS_PLAY unset; arm b: the harness before it; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
