@@ -6,7 +6,7 @@ figure (`python3 research/economy/model.py <records.json> <state.json>`; records
 `research/ai-warfare/tools/xmlread.py`, state from the play seat's `state.<n>.json`). The formulas were read with
 comments removed (`codemap/tool/claims.py body <function>`).
 
-Sections 1 and 2 describe. Section 3 holds the readings. Section 4 lists what stays open.
+Sections 1, 2 and 4 describe. Sections 3 and 5 hold the readings. Section 6 lists what stays open.
 
 ## 1. Formulas and what they give
 
@@ -100,12 +100,91 @@ Tribute, Slavery) saves nothing on maintenance (the distance modifiers sum to +7
 more depends on the tile list (food specials) and the maintenance already paid.
 - *Facts:* 280 against 80 + 100 + 120 = 300.
 
-## 4. Open
+## 4. Observed in play (England, game g5, played from the turn-150 save; every figure carries its turn)
 
-- **Happiness and health caps** were not read: a city's size may stop at them before food does. Without them reading 2
-  is a statement about food only.
-- **Hammer and commerce values:** the exchange rate between a hammer and a commerce (buildings, wonders, research cost)
-  decides whether Peasantry's yield shift is a gain; not computed.
-- **Buildings** (granary, harbour, library, market: costs and effects against these figures) not computed.
+Descriptions first; the readings follow in section 5.
+
+**Trade missions.** Formula read with comments removed (`CvUnit::getTradeGold`, `CvCity::calculateTradeProfit`,
+`getBaseTradeProfit`, `totalTradeModifier`): gold = Marathon unit-trade percent (300) × (base trade 30 + trade multiplier 2 ×
+profit) / 100, for a Trade Caravan (Trade; 60 base cost × 3 on Marathon = 180 hammers) that stands in a city of another team
+(`CvUnit::canTrade`, needs moves left). `UNITCLASS_TRADE_CARAVAN` allows 5 per player, queued ones included.
+- Deliveries to Tolosa (Celts): T264 gold 30 → 132 (+102); T279 83 → 389 for three caravans (+306); T304 25 → 229 for two (+204).
+  Each caravan paid 102.
+- Canterbury (T239), York (T259, T285) and others answered "cannot be trained" to a caravan order while five were queued or alive.
+
+**Upkeep.** Disbanding one Galley at T238 took expenses from 26 to 25; six more units (two Workboats, four Warriors) from 25 to
+22; three Workers at T247 from 23 to 22. With 6 cities (pop 10) expenses were 13 (T214); with 8 cities (pop 16) 26 (T238); in
+anarchy (T289 to T291) expenses were 0.
+
+**Slider.** England at T256 / T264 / T280, same empire: research 20 % → 7 beakers, gold +1; research 80 % → 34 beakers, gold −19;
+research 100 % → 43 beakers, gold −24. The engine moved the slider to 65/35 and later 75/25 itself when gold reached 0 (T254, T303).
+
+**Tech trading** (the technology flag: Writing). Writing arrived at T267 (96 base cost, 26 turns at 15 beakers); at once eight
+civilizations offered technologies. Deals at T268:
+
+| we gave | we got | answer |
+|---|---|---|
+| Slavery | Mining (Spain) | accepted |
+| Slavery | Animal Husbandry (Germany) | accepted |
+| Sailing | Naturopathy (Celts) | accepted |
+| Slavery | Metal Casting (Rome) | refused |
+| Slavery | The Wheel (Carthage) | refused |
+| Sailing | Metal Casting (Hittites) | refused |
+| Sailing + Slavery | Metal Casting (Hittites) | accepted |
+| Writing | Masonry (Hittites) | refused: TECH_MONOPOLY on the item |
+
+The game has NO_TECH_DIFFUSION set; before Writing England held 9 technologies against 10 to 15 for the others.
+
+**Civic records read at T289** (`CivicInfo`): Tutors (Writing): yield modifiers +10 % food, hammers, commerce; revolution
+distance modifier 25, local −1, national +1. Elders (Mysticism): +10 % commerce; distance 50, local +1, national +3. Homeschooling:
+distance 80, local +3, national +3. Standardized Tablets: distance maintenance −25 %, number-of-cities maintenance +10 %, local −3,
+national −1; Tablets: distance +10 %, local −1. Mercenaries (Trade): +1 happy per military unit, +1 gold per paid unit and per
+paid military unit, upkeep medium; Tribal Warfare carries none of these. England switched Elders and Tablets to Tutors and
+Standardized Tablets at T289: anarchy 3 turns, research 1. After it (T294) London's food, hammers, commerce were 15, 16, 16 at
+pop 6 against 9, 12, 15 at pop 5 (T287); the revolution index of York moved +42 → −4 a turn, of Hastings to −6.
+
+**Happiness caps.** Every English city has base happy 4. At T295 Coventry (pop 5, one citizen made a specialist by
+`alterWorkingPlot`) showed happy 4, unhappy 5, 1 angry; York (pop 4) happy 4, unhappy 4 without disorder. During anarchy every city
+was in disorder with food surplus 0.
+
+**Revolution index of the overseas colony Warwick** (10,33; founded T233, pop 1 to 3): 364 (T234), 502 (T240), 842 (T255), 970
+(T259), 1061 (T261), 1148 (T267), 1607 (T290), 1827 (T294), +9 to +58 a turn. The mod's thresholds are join 600, start 1000,
+violent 1700. No revolt had happened by T294. The Revolution Watch lists "Colony" and "Distant Location" among its bad factors
+(`Revolution.py`: the colony part uses the city's population and distance and applies when the city's area is not the
+capital's).
+
+**Neighbours.** At T294 Greece (England's east) had score 339, power 309 (England 263, 79), 8 cities, era Classical; two of its
+units (Javelineer, Spearman) stood within 3 plots of Newcastle (17,36). No war.
+
+## 5. Readings from play
+
+**A. Hammers are worth about 0.57 gold each through caravans, which is the best sink for production in an empire without
+buildings.** Until Writing, England's buildable list had no building worth its cost (the options screen at T237: Obelisk, Lighthouse,
+Palace, River Port, Courier System, School of Scribes, temples of religions it did not follow).
+- *Facts:* the formula and the three deliveries; hammers per turn (sum over cities) 18 at T203 (5 cities), 87 at T294 (8 cities, after Tutors).
+- *Would contradict it:* a building available at T237 whose commerce per hammer exceeds 0.57 over the next 30 turns.
+
+**B. Tech trading with the AIs is a larger research source than England's own research at this size.** Four technologies came for
+two Slavery and two Sailing; England's own research needed 96 to 250 base cost per technology at 15 beakers a turn.
+- *Facts:* the table above.
+- *Would contradict it:* the AIs trading the same technologies among themselves for nothing (not observed), or the traded
+  technologies being worth less than their own research cost to England.
+
+**C. The Tutors switch was open from Writing (T267) and was taken at T289, 22 turns later.** Before Writing the Education options were
+Elders and Homeschooling.
+- *Facts:* the records (Tutors: Writing; +10 % food, hammers, commerce; lower revolution modifiers than Elders) and the T294 figures.
+- *Would contradict it:* a reason Elders carried that the records do not show (its Great People rate +25 against +30 is smaller).
+
+**D. Upkeep is paid per unit and the expense line climbed from 13 to 32 between T214 and T304 while commerce stayed near 40.**
+Gold, not hammers or food, bound the economy: 100 % research was affordable only on the caravans' income.
+- *Facts:* the expense and slider figures.
+- *Would contradict it:* a unit-free expense (civic upkeep, building upkeep) explaining the climb; the split is not logged. Open.
+
+## 6. Open
+
+- **Hammer and commerce values** beyond the caravan figure (buildings, wonders, research cost) not computed.
+- **Buildings** (granary, harbour, library, market) not computed.
+- **Happiness caps:** the formula (base, civics, buildings, military units) is not read; only the play figures above.
+- **Revolution:** what happens after the violent level (1700) in the Revolution mod; Warwick passed it at T294 with no event.
 - The six experiments registered as P26 to P31 (a Settler, gold, citizens, workers, a technology, a civic package, each
   against nothing, from a saved state) were withdrawn: each follows from the formulas above.
