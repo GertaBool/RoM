@@ -25,6 +25,7 @@
 #include "CvInfos.h"
 #include "CvInitCore.h"
 #include "CvGameCoreUtils.h"
+#include "HarnessPeek.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -443,6 +444,8 @@ extern "C" __declspec(dllexport) void HH_playEndTurn()
 // an idle unit, or a foreign military unit near the seat's cities or inside its land that was not there before
 extern "C" __declspec(dllexport) int HH_playInterrupt(char* szWhy, int iSize)
 {
+	// Observing must not change the game: the AI getters below fill per-turn caches (HarnessPeek.h).
+	const HarnessPeekGuard kNoSideEffects;
 	if (g_iSeat < 0) return 0;
 	std::string why;
 	CvPlayerAI& k = seat();
@@ -511,6 +514,8 @@ extern "C" __declspec(dllexport) int HH_playInterrupt(char* szWhy, int iSize)
 
 extern "C" __declspec(dllexport) int HH_playView(char* szBuf, int iSize, int bFullMap)
 {
+	// Observing must not change the game: the AI getters below fill per-turn caches (HarnessPeek.h).
+	const HarnessPeekGuard kNoSideEffects;
 	if (g_iSeat < 0) return 0;
 	std::ostringstream s;
 	CvPlayerAI& k = seat();
@@ -649,6 +654,12 @@ extern "C" __declspec(dllexport) int HH_playView(char* szBuf, int iSize, int bFu
 	memcpy(szBuf, r.c_str(), n);
 	szBuf[n] = 0;
 	return (int)r.size();
+}
+
+namespace
+{
+	std::string denialName(int d);
+	bool parseTradeItems(std::istringstream& in, const std::string& stop, CLinkList<TradeData>& list, std::string& err, std::string& next);
 }
 
 // One order line. Returns the length of the reply written to szOut.
@@ -897,6 +908,51 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			appendMap(m, x0, y0, x1, y1);
 			out << m.str();
 		}
+		else if (cmd == "trade")
+		{
+			// trade <player> give <items> get <items> [dry]; items: gold N, gpt N, tech T, openborders, peace, map, pact, nothing
+			int p = -1; in >> p;
+			std::string w, err, next; in >> w;
+			CLinkList<TradeData> ourList, theirList;
+			bool bDry = false;
+			if (p < 0 || p >= MAX_CIV_PLAYERS || !GET_PLAYER((PlayerTypes)p).isAlive() || w != "give") out << "usage: trade <player> give <items> get <items> [dry]";
+			else if (!parseTradeItems(in, "get", ourList, err, next)) out << err;
+			else if (next == "get" && !parseTradeItems(in, "dry", theirList, err, next)) out << err;
+			else
+			{
+				bDry = (next == "dry");
+				bool bOk = true;
+				for (CLLNode<TradeData>* pN = ourList.head(); pN != NULL; pN = ourList.next(pN))
+					if (!k.canTradeItem((PlayerTypes)p, pN->m_data, false)) { out << "we cannot give item " << pN->m_data.m_eItemType << "; "; bOk = false; }
+				for (CLLNode<TradeData>* pN = theirList.head(); pN != NULL; pN = theirList.next(pN))
+					if (!GET_PLAYER((PlayerTypes)p).canTradeItem((PlayerTypes)g_iSeat, pN->m_data, false))
+					{ out << "they cannot give item " << pN->m_data.m_eItemType << "; "; bOk = false; }
+					else if (GET_PLAYER((PlayerTypes)p).getTradeDenial((PlayerTypes)g_iSeat, pN->m_data) != NO_DENIAL)
+						out << "they deny item " << pN->m_data.m_eItemType << ": " << denialName(GET_PLAYER((PlayerTypes)p).getTradeDenial((PlayerTypes)g_iSeat, pN->m_data)) << "; ";
+				if (bOk)
+				{
+					const bool bAccept = GET_PLAYER((PlayerTypes)p).AI_considerOffer((PlayerTypes)g_iSeat, &ourList, &theirList);
+					out << (bAccept ? "they accept" : "they refuse");
+					if (bAccept && !bDry) { GC.getGameINLINE().implementDeal((PlayerTypes)g_iSeat, (PlayerTypes)p, &ourList, &theirList); out << ": deal done"; }
+					else if (bDry) out << " (dry run, nothing traded)";
+				}
+			}
+		}
+		else if (cmd == "odds")
+		{
+			int id, x, y; in >> id >> x >> y;
+			CvUnit* pUnit = ownUnit(id);
+			CvPlot* pPlot = GC.getMapINLINE().plot(x, y);
+			if (pUnit == NULL || pPlot == NULL || !pPlot->isVisible(seatTeam(), false)) out << "no unit or plot not visible";
+			else
+			{
+				CvUnit* pDef = pPlot->getBestDefender(NO_PLAYER, (PlayerTypes)g_iSeat, pUnit, true);
+				if (pDef == NULL) out << "no defender there";
+				else out << "odds " << getCombatOdds(pUnit, pDef) / 10.0 << "% against P" << pDef->getOwnerINLINE() << " "
+				         << shortName(GC.getUnitInfo(pDef->getUnitType()).getType()) << " (str " << pDef->baseCombatStr() << ", hp "
+				         << (pDef->maxHitPoints() - pDef->getDamage()) << ")";
+			}
+		}
 		else out << "unknown order " << cmd;
 	}
 	const std::string r = out.str();
@@ -904,4 +960,400 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 	memcpy(szOut, r.c_str(), n);
 	szOut[n] = 0;
 	return n;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The seat's full state, each turn, as JSON (HH_playState): everything a human player can see on the game's
+// screens (city screen, units, technology and civics screens, foreign advisor and diplomacy, religion and wonder
+// screens, the power graph), never what the game hides from that team. play_screens.py renders it into
+// advisor screens together with the rule records.
+namespace
+{
+	static const char* g_aszDenial[] = { "UNKNOWN", "NEVER", "TOO_MUCH", "MYSTERY", "JOKING", "ANGER_CIVIC", "FAVORITE_CIVIC",
+		"MINORITY_RELIGION", "CONTACT_THEM", "VICTORY", "ATTITUDE", "ATTITUDE_THEM", "TECH_WHORE", "TECH_MONOPOLY", "POWER_US",
+		"POWER_YOU", "POWER_THEM", "TOO_MANY_WARS", "NO_GAIN", "NOT_ALLIED", "RECENT_CANCEL", "WORST_ENEMY", "POWER_YOUR_ENEMIES",
+		"TOO_FAR", "VASSAL", "WAR_NOT_POSSIBLE_US", "WAR_NOT_POSSIBLE_YOU", "PEACE_NOT_POSSIBLE_US", "PEACE_NOT_POSSIBLE_YOU" };
+
+	std::string denialName(int d)
+	{
+		if (d < 0) return "OK";
+		if (d < (int)(sizeof(g_aszDenial) / sizeof(g_aszDenial[0]))) return g_aszDenial[d];
+		return "DENIAL";
+	}
+
+	std::string jq(const std::string& v)
+	{
+		std::string r = "\"";
+		for (size_t i = 0; i < v.size(); ++i)
+		{
+			const unsigned char c = (unsigned char)v[i];
+			if (c == '"' || c == '\\') { r += '\\'; r += (char)c; }
+			else if (c < 32 || c > 126) r += ' ';
+			else r += (char)c;
+		}
+		return r + "\"";
+	}
+	std::string jn(int i) { char b[24]; sprintf(b, "%d", i); return b; }
+	std::string jb(bool b) { return b ? "true" : "false"; }
+
+	struct JObj
+	{
+		std::vector<std::string> parts;
+		JObj& add(const char* k, const std::string& raw) { parts.push_back(jq(k) + ":" + raw); return *this; }
+		JObj& n(const char* k, int v) { return add(k, jn(v)); }
+		JObj& s(const char* k, const std::string& v) { return add(k, jq(v)); }
+		JObj& b(const char* k, bool v) { return add(k, jb(v)); }
+		std::string str() const
+		{
+			std::string r = "{";
+			for (size_t i = 0; i < parts.size(); ++i) { if (i) r += ","; r += parts[i]; }
+			return r + "}";
+		}
+	};
+	struct JArr
+	{
+		std::vector<std::string> items;
+		JArr& add(const std::string& raw) { items.push_back(raw); return *this; }
+		JArr& s(const std::string& v) { return add(jq(v)); }
+		std::string str() const
+		{
+			std::string r = "[";
+			for (size_t i = 0; i < items.size(); ++i) { if (i) r += ","; r += items[i]; }
+			return r + "]";
+		}
+	};
+
+	std::string tn(int iInfo, const char* kind) { return typeName(iInfo, kind); }
+
+	std::string plotYields(CvPlot* pPlot)
+	{
+		JArr a;
+		for (int y = 0; y < NUM_YIELD_TYPES; ++y) a.add(jn(pPlot->getYield((YieldTypes)y)));
+		return a.str();
+	}
+
+	std::string cityJson(CvCity* pCity)
+	{
+		CvPlayerAI& k = seat();
+		JObj o;
+		o.n("id", pCity->getID()).s("name", CvString(pCity->getName()).GetCString()).n("x", pCity->getX_INLINE()).n("y", pCity->getY_INLINE());
+		o.b("capital", pCity->isCapital()).n("pop", pCity->getPopulation()).n("food", pCity->getFood()).n("growthThreshold", pCity->growthThreshold());
+		o.n("foodDiff", pCity->foodDifference()).n("foodTurns", pCity->foodDifference() > 0 ? pCity->getFoodTurnsLeft() : -1);
+		JArr yr; for (int y = 0; y < NUM_YIELD_TYPES; ++y) yr.add(jn(pCity->getYieldRate((YieldTypes)y)));
+		o.add("yieldRate", yr.str());
+		JArr cr; for (int c = 0; c < NUM_COMMERCE_TYPES; ++c) cr.add(jn(pCity->getCommerceRate((CommerceTypes)c)));
+		o.add("commerceRate", cr.str());
+		o.n("happy", pCity->happyLevel()).n("unhappy", pCity->unhappyLevel(0)).n("angry", pCity->angryPopulation());
+		o.n("goodHealth", pCity->goodHealth()).n("badHealth", pCity->badHealth(false));
+		o.n("culture", pCity->getCulture((PlayerTypes)g_iSeat)).n("cultureThreshold", pCity->getCultureThreshold());
+		o.s("cultureLevel", pCity->getCultureLevel() >= 0 ? GC.getCultureLevelInfo(pCity->getCultureLevel()).getType() : "NONE");
+		o.n("revolutionIndex", pCity->getRevolutionIndex()).n("defense", pCity->getDefenseModifier(false));
+		o.n("maintenance", pCity->getMaintenance()).n("tradeRoutes", pCity->getTradeRoutes());
+		o.b("disorder", pCity->isDisorder()).n("occupation", pCity->getOccupationTimer());
+		JArr rel; for (int r = 0; r < GC.getNumReligionInfos(); ++r) if (pCity->isHasReligion((ReligionTypes)r)) rel.s(GC.getReligionInfo((ReligionTypes)r).getType());
+		o.add("religions", rel.str());
+		JArr bld; for (int b = 0; b < GC.getNumBuildingInfos(); ++b) if (pCity->getNumRealBuilding((BuildingTypes)b) > 0) bld.s(tn(b, "building"));
+		o.add("buildings", bld.str());
+		JArr q;
+		for (int i = 0; i < pCity->getOrderQueueLength(); ++i)
+		{
+			const OrderData od = pCity->getOrderData(i);
+			JObj e; e.s("item", orderText(od));
+			if (i == 0) e.n("turns", pCity->getProductionTurnsLeft());
+			q.add(e.str());
+		}
+		o.add("queue", q.str());
+		JArr tr; for (int u = 0; u < GC.getNumUnitInfos(); ++u) if (pCity->canTrain((UnitTypes)u)) { JObj e; e.s("type", tn(u, "unit")).n("turns", pCity->getProductionTurnsLeft((UnitTypes)u, 0)); tr.add(e.str()); }
+		o.add("canTrain", tr.str());
+		JArr cb; for (int b = 0; b < GC.getNumBuildingInfos(); ++b) if (pCity->canConstruct((BuildingTypes)b)) { JObj e; e.s("type", tn(b, "building")).n("turns", pCity->getProductionTurnsLeft((BuildingTypes)b, 0)); cb.add(e.str()); }
+		o.add("canBuild", cb.str());
+		JArr pl;
+		for (int i = 0; i < NUM_CITY_PLOTS; ++i)
+		{
+			CvPlot* pPlot = pCity->getCityIndexPlot(i);
+			if (pPlot == NULL || !pPlot->isRevealed(seatTeam(), false)) continue;
+			JObj e; e.n("x", pPlot->getX_INLINE()).n("y", pPlot->getY_INLINE()).add("yield", plotYields(pPlot)).b("worked", pCity->isWorkingPlot(i));
+			e.n("owner", pPlot->getOwnerINLINE());
+			if (pPlot->getBonusType(seatTeam()) != NO_BONUS) e.s("bonus", tn(pPlot->getBonusType(seatTeam()), "bonus"));
+			if (pPlot->getImprovementType() != NO_IMPROVEMENT) e.s("improvement", tn(pPlot->getImprovementType(), "improvement"));
+			if (pPlot->getFeatureType() != NO_FEATURE) e.s("feature", tn(pPlot->getFeatureType(), "feature"));
+			e.s("terrain", tn(pPlot->getTerrainType(), "terrain")).b("hills", pPlot->isHills()).b("river", pPlot->isRiver());
+			pl.add(e.str());
+		}
+		o.add("plots", pl.str());
+		JObj sp;
+		for (int s = 0; s < GC.getNumSpecialistInfos(); ++s)
+			if (pCity->getSpecialistCount((SpecialistTypes)s) + pCity->getFreeSpecialistCount((SpecialistTypes)s) > 0)
+				sp.n(GC.getSpecialistInfo((SpecialistTypes)s).getType(), pCity->getSpecialistCount((SpecialistTypes)s) + pCity->getFreeSpecialistCount((SpecialistTypes)s));
+		o.add("specialists", sp.str());
+		(void)k;
+		return o.str();
+	}
+
+	std::string unitJson(CvUnit* pUnit)
+	{
+		JObj o;
+		CvSelectionGroup* pGroup = pUnit->getGroup();
+		o.n("id", pUnit->getID()).s("type", tn(pUnit->getUnitType(), "unit")).n("x", pUnit->getX_INLINE()).n("y", pUnit->getY_INLINE());
+		o.n("hp", 100 * (pUnit->maxHitPoints() - pUnit->getDamage()) / std::max(1, pUnit->maxHitPoints()));
+		o.n("moves", pUnit->movesLeft() / GC.getMOVE_DENOMINATOR()).n("maxMoves", pUnit->maxMoves() / GC.getMOVE_DENOMINATOR());
+		o.n("str", pUnit->baseCombatStr()).n("xp", pUnit->getExperience()).n("level", pUnit->getLevel()).b("canMove", pUnit->canMove());
+		JArr pr; for (int p = 0; p < GC.getNumPromotionInfos(); ++p) if (pUnit->isHasPromotion((PromotionTypes)p)) pr.s(tn(p, "promotion"));
+		o.add("promotions", pr.str());
+		JArr po; if (pUnit->isPromotionReady()) for (int p = 0; p < GC.getNumPromotionInfos(); ++p) if (pUnit->canPromote((PromotionTypes)p, -1)) po.s(tn(p, "promotion"));
+		o.add("promoOptions", po.str());
+		JArr up; for (int u = 0; u < GC.getNumUnitInfos(); ++u) if (pUnit->canUpgrade((UnitTypes)u)) { JObj e; e.s("to", tn(u, "unit")).n("price", pUnit->upgradePrice((UnitTypes)u)); up.add(e.str()); }
+		o.add("upgrades", up.str());
+		if (pGroup != NULL)
+		{
+			o.n("group", pGroup->getID()).b("head", pGroup->getHeadUnit() == pUnit).n("groupSize", pGroup->getNumUnits()).b("automated", pGroup->isAutomated());
+			CLLNode<MissionData>* pNode = pGroup->headMissionQueueNode();
+			if (pNode != NULL)
+			{
+				o.s("mission", GC.getMissionInfo(pNode->m_data.eMissionType).getType());
+				if (pNode->m_data.eMissionType == MISSION_MOVE_TO) o.n("toX", pNode->m_data.iData1).n("toY", pNode->m_data.iData2);
+			}
+			static const char* acts[] = { "AWAKE", "HOLD", "SLEEP", "HEAL", "SENTRY", "INTERCEPT", "MISSION", "PATROL", "PLUNDER" };
+			const int a = pGroup->getActivityType();
+			o.s("activity", (a >= 0 && a < 9) ? acts[a] : "OTHER");
+		}
+		if (pUnit->getTransportUnit() != NULL) o.n("transport", pUnit->getTransportUnit()->getID());
+		if (pUnit->cargoSpace() > 0) o.n("cargo", pUnit->getCargo()).n("cargoSpace", pUnit->cargoSpace());
+		return o.str();
+	}
+
+	std::string playerJson(int iPlayer)
+	{
+		CvPlayerAI& k = seat();
+		CvPlayerAI& p = GET_PLAYER((PlayerTypes)iPlayer);
+		const TeamTypes eMe = seatTeam(), eThem = p.getTeam();
+		CvTeamAI& kMe = GET_TEAM(eMe);
+		CvTeamAI& kThem = GET_TEAM(eThem);
+		CvGame& g = GC.getGameINLINE();
+		JObj o;
+		o.n("id", iPlayer).s("civ", tn(p.getCivilizationType(), "civ")).s("leader", GC.getLeaderHeadInfo(p.getLeaderType()).getType()).n("team", eThem);
+		JArr tr; for (int t = 0; t < GC.getNumTraitInfos(); ++t) if (p.hasTrait((TraitTypes)t)) tr.s(GC.getTraitInfo((TraitTypes)t).getType());
+		o.add("traits", tr.str());
+		o.n("score", g.getPlayerScore((PlayerTypes)iPlayer)).n("power", p.getPower()).n("cities", p.getNumCities()).n("population", p.getTotalPopulation());
+		o.s("era", GC.getEraInfo((EraTypes)p.getCurrentEra()).getType());
+		o.s("stateReligion", p.getStateReligion() != NO_RELIGION ? GC.getReligionInfo(p.getStateReligion()).getType() : "NONE");
+		JObj cv; for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) cv.s(GC.getCivicOptionInfo((CivicOptionTypes)i).getType(), tn(p.getCivics((CivicOptionTypes)i), "civic"));
+		o.add("civics", cv.str());
+		o.b("atWar", kMe.isAtWar(eThem)).b("openBorders", kMe.isOpenBorders(eThem)).b("defensivePact", kMe.isDefensivePact(eThem));
+		o.b("theirVassal", kThem.isVassal(eMe)).b("ourMaster", kMe.isVassal(eThem)).b("willingToTalk", p.AI_isWillingToTalk((PlayerTypes)g_iSeat));
+		o.n("goldForTrade", p.AI_maxGoldTrade((PlayerTypes)g_iSeat)).n("gptForTrade", p.AI_maxGoldPerTurnTrade((PlayerTypes)g_iSeat));
+		o.n("attitudeVal", p.AI_getAttitudeVal((PlayerTypes)g_iSeat));
+		static const char* att[] = { "FURIOUS", "ANNOYED", "CAUTIOUS", "PLEASED", "FRIENDLY" };
+		const int a = p.AI_getAttitude((PlayerTypes)g_iSeat);
+		o.s("attitude", (a >= 0 && a < 5) ? att[a] : "?");
+		const PlayerTypes me = (PlayerTypes)g_iSeat;
+		JObj ac;
+		ac.n("closeBorders", p.AI_getCloseBordersAttitude(me)).n("war", p.AI_getWarAttitude(me)).n("peace", p.AI_getPeaceAttitude(me));
+		ac.n("sameReligion", p.AI_getSameReligionAttitude(me)).n("differentReligion", p.AI_getDifferentReligionAttitude(me));
+		ac.n("bonusTrade", p.AI_getBonusTradeAttitude(me)).n("openBorders", p.AI_getOpenBordersAttitude(me));
+		ac.n("defensivePact", p.AI_getDefensivePactAttitude(me)).n("rivalDefensivePact", p.AI_getRivalDefensivePactAttitude(me));
+		ac.n("rivalVassal", p.AI_getRivalVassalAttitude(me)).n("shareWar", p.AI_getShareWarAttitude(me)).n("favoriteCivic", p.AI_getFavoriteCivicAttitude(me));
+		ac.n("trade", p.AI_getTradeAttitude(me)).n("rivalTrade", p.AI_getRivalTradeAttitude(me)).n("firstImpression", p.AI_getFirstImpressionAttitude(me));
+		ac.n("teamSize", p.AI_getTeamSizeAttitude(me)).n("betterRank", p.AI_getBetterRankDifferenceAttitude(me)).n("worseRank", p.AI_getWorseRankDifferenceAttitude(me));
+		ac.n("lowRank", p.AI_getLowRankAttitude(me)).n("lostWar", p.AI_getLostWarAttitude(me)).n("colony", p.AI_getColonyAttitude(me));
+		int iMemory = 0; for (int m = 0; m < NUM_MEMORY_TYPES; ++m) iMemory += p.AI_getMemoryAttitude(me, (MemoryTypes)m);
+		ac.n("memory", iMemory);
+		o.add("attitudeParts", ac.str());
+		const TeamTypes eWorst = kThem.AI_getWorstEnemy();
+		o.n("worstEnemyTeam", eWorst);
+		JArr wars; for (int t = 0; t < MAX_CIV_TEAMS; ++t) if (t != eThem && GET_TEAM((TeamTypes)t).isAlive() && kThem.isAtWar((TeamTypes)t) && kMe.isHasMet((TeamTypes)t)) wars.add(jn(t));
+		o.add("warsWithTeams", wars.str());
+		int iTechs = 0;
+		JArr theyHave, weHave;
+		for (int t = 0; t < GC.getNumTechInfos(); ++t)
+		{
+			const bool bThem = kThem.isHasTech((TechTypes)t), bUs = kMe.isHasTech((TechTypes)t);
+			if (bThem) ++iTechs;
+			TradeData item; setTradeItem(&item, TRADE_TECHNOLOGIES, t);
+			if (bThem && !bUs)
+			{
+				JObj e; e.s("tech", tn(t, "tech")).b("canTrade", p.canTradeItem(me, item, false)).s("denial", denialName(p.getTradeDenial(me, item)));
+				theyHave.add(e.str());
+			}
+			else if (bUs && !bThem)
+			{
+				JObj e; e.s("tech", tn(t, "tech")).b("canGive", k.canTradeItem((PlayerTypes)iPlayer, item, false));
+				weHave.add(e.str());
+			}
+		}
+		o.n("techCount", iTechs).add("techsTheyHave", theyHave.str()).add("techsWeHave", weHave.str());
+		TradeData ob; setTradeItem(&ob, TRADE_OPEN_BORDERS, 0);
+		o.s("openBordersDenial", p.canTradeItem(me, ob, false) ? denialName(p.getTradeDenial(me, ob)) : "CANNOT");
+		TradeData mp; setTradeItem(&mp, TRADE_MAPS, 0);
+		o.s("mapDenial", p.canTradeItem(me, mp, false) ? denialName(p.getTradeDenial(me, mp)) : "CANNOT");
+		if (kMe.isAtWar(eThem))
+		{
+			TradeData pc; setTradeItem(&pc, TRADE_PEACE_TREATY, 0);
+			o.s("peaceDenial", p.canTradeItem(me, pc, false) ? denialName(p.getTradeDenial(me, pc)) : "CANNOT");
+		}
+		return o.str();
+	}
+
+	bool parseTradeItems(std::istringstream& in, const std::string& stop, CLinkList<TradeData>& list, std::string& err, std::string& next)
+	{
+		std::string w;
+		next.clear();
+		while (in >> w)
+		{
+			if (w == stop || w == "dry") { next = w; return true; }
+			TradeData item;
+			if (w == "gold" || w == "gpt") { int n = 0; in >> n; setTradeItem(&item, w == "gold" ? TRADE_GOLD : TRADE_GOLD_PER_TURN, n); }
+			else if (w == "tech") { std::string t; in >> t; int e = parseType("TECH_" + t) >= 0 ? parseType("TECH_" + t) : parseType(t); if (e < 0) { err = "unknown tech " + t; return false; } setTradeItem(&item, TRADE_TECHNOLOGIES, e); }
+			else if (w == "openborders") setTradeItem(&item, TRADE_OPEN_BORDERS, 0);
+			else if (w == "peace") setTradeItem(&item, TRADE_PEACE_TREATY, 0);
+			else if (w == "map") setTradeItem(&item, TRADE_MAPS, 0);
+			else if (w == "pact") setTradeItem(&item, TRADE_DEFENSIVE_PACT, 0);
+			else if (w == "nothing") continue;
+			else { err = "unknown trade item " + w; return false; }
+			list.insertAtEnd(item);
+		}
+		return true;
+	}
+}
+
+extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
+{
+	// Observing must not change the game: the AI getters below fill per-turn caches (HarnessPeek.h).
+	const HarnessPeekGuard kNoSideEffects;
+	if (g_iSeat < 0) return 0;
+	CvPlayerAI& k = seat();
+	const TeamTypes eTeam = seatTeam();
+	CvTeamAI& kTeam = GET_TEAM(eTeam);
+	CvGame& g = GC.getGameINLINE();
+	JObj root;
+	JObj game;
+	game.n("turn", g.getGameTurn()).n("year", g.getGameTurnYear()).n("seat", g_iSeat).s("speed", GC.getGameSpeedInfo(g.getGameSpeedType()).getType());
+	JArr opts; for (int i = 0; i < GC.getNumGameOptionInfos(); ++i) if (g.isOption((GameOptionTypes)i)) opts.s(GC.getGameOptionInfo((GameOptionTypes)i).getType());
+	game.add("options", opts.str());
+	JArr vic; for (int i = 0; i < GC.getNumVictoryInfos(); ++i) if (g.isVictoryValid((VictoryTypes)i)) vic.s(GC.getVictoryInfo((VictoryTypes)i).getType());
+	game.add("victories", vic.str());
+	root.add("game", game.str());
+
+	JObj me;
+	me.s("civ", tn(k.getCivilizationType(), "civ")).s("leader", GC.getLeaderHeadInfo(k.getLeaderType()).getType());
+	JArr tr; for (int t = 0; t < GC.getNumTraitInfos(); ++t) if (k.hasTrait((TraitTypes)t)) tr.s(GC.getTraitInfo((TraitTypes)t).getType());
+	me.add("traits", tr.str());
+	me.n("gold", k.getGold()).n("goldRate", k.calculateGoldRate()).n("expenses", k.calculateInflatedCosts()).n("researchRate", k.calculateResearchRate());
+	JArr sl; for (int c = 0; c < NUM_COMMERCE_TYPES; ++c) sl.add(jn(k.getCommercePercent((CommerceTypes)c)));
+	me.add("slider", sl.str());
+	me.s("research", k.getCurrentResearch() != NO_TECH ? tn(k.getCurrentResearch(), "tech") : "NONE");
+	if (k.getCurrentResearch() != NO_TECH) me.n("researchTurns", k.getResearchTurnsLeft(k.getCurrentResearch(), true));
+	JArr rq; for (CLLNode<TechTypes>* pQ = k.headResearchQueueNode(); pQ != NULL; pQ = k.nextResearchQueueNode(pQ)) rq.s(tn(pQ->m_data, "tech"));
+	me.add("researchQueue", rq.str());
+	JArr known, canR;
+	for (int t = 0; t < GC.getNumTechInfos(); ++t)
+	{
+		if (kTeam.isHasTech((TechTypes)t)) known.s(tn(t, "tech"));
+		else if (k.canResearch((TechTypes)t)) { JObj e; e.s("tech", tn(t, "tech")).n("turns", k.getResearchTurnsLeft((TechTypes)t, true)); canR.add(e.str()); }
+	}
+	me.add("techs", known.str()).add("canResearch", canR.str());
+	JObj cv; for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) cv.s(GC.getCivicOptionInfo((CivicOptionTypes)i).getType(), tn(k.getCivics((CivicOptionTypes)i), "civic"));
+	me.add("civics", cv.str());
+	JArr allowed;
+	std::vector<CivicTypes> cur(GC.getNumCivicOptionInfos());
+	for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) cur[i] = k.getCivics((CivicOptionTypes)i);
+	for (int c = 0; c < GC.getNumCivicInfos(); ++c)
+	{
+		if (!k.canDoCivics((CivicTypes)c)) continue;
+		const int iOpt = GC.getCivicInfo((CivicTypes)c).getCivicOptionType();
+		std::vector<CivicTypes> alt = cur; alt[iOpt] = (CivicTypes)c;
+		JObj e; e.s("civic", tn(c, "civic")).n("anarchyAlone", cur[iOpt] == c ? 0 : k.getCivicAnarchyLength(&alt[0])).n("upkeep", k.getSingleCivicUpkeep((CivicTypes)c, true));
+		allowed.add(e.str());
+	}
+	me.add("civicsAllowed", allowed.str());
+	me.n("anarchyTurns", k.getAnarchyTurns()).n("revolutionTimer", k.getRevolutionTimer()).b("goldenAge", k.isGoldenAge());
+	me.s("stateReligion", k.getStateReligion() != NO_RELIGION ? GC.getReligionInfo(k.getStateReligion()).getType() : "NONE");
+	me.s("era", GC.getEraInfo((EraTypes)k.getCurrentEra()).getType()).n("score", g.getPlayerScore((PlayerTypes)g_iSeat)).n("power", k.getPower());
+	me.n("population", k.getTotalPopulation()).n("cities", k.getNumCities());
+	JArr bon; for (int i = 0; i < GC.getNumBonusInfos(); ++i) if (k.getNumAvailableBonuses((BonusTypes)i) > 0) { JObj e; e.s("bonus", tn(i, "bonus")).n("count", k.getNumAvailableBonuses((BonusTypes)i)); bon.add(e.str()); }
+	me.add("bonuses", bon.str());
+	root.add("me", me.str());
+
+	int iLoop;
+	JArr cities; for (CvCity* pCity = k.firstCity(&iLoop); pCity != NULL; pCity = k.nextCity(&iLoop)) cities.add(cityJson(pCity));
+	root.add("cities", cities.str());
+	JArr units; for (CvUnit* pUnit = k.firstUnit(&iLoop); pUnit != NULL; pUnit = k.nextUnit(&iLoop)) units.add(unitJson(pUnit));
+	root.add("units", units.str());
+
+	JArr players;
+	for (int i = 0; i < MAX_CIV_PLAYERS; ++i)
+	{
+		CvPlayerAI& p = GET_PLAYER((PlayerTypes)i);
+		if (i == g_iSeat || !p.isAlive() || !kTeam.isHasMet(p.getTeam())) continue;
+		players.add(playerJson(i));
+	}
+	root.add("players", players.str());
+
+	JArr rels;
+	for (int r = 0; r < GC.getNumReligionInfos(); ++r)
+	{
+		JObj e; e.s("religion", GC.getReligionInfo((ReligionTypes)r).getType()).b("founded", g.isReligionFounded((ReligionTypes)r));
+		if (g.isReligionFounded((ReligionTypes)r))
+		{
+			e.n("turn", g.getReligionGameTurnFounded((ReligionTypes)r));
+			CvCity* pHoly = g.getHolyCity((ReligionTypes)r);
+			if (pHoly != NULL && pHoly->plot()->isRevealed(eTeam, false))
+				e.n("holyX", pHoly->getX_INLINE()).n("holyY", pHoly->getY_INLINE()).n("holyOwner", kTeam.isHasMet(pHoly->getTeam()) ? pHoly->getOwnerINLINE() : -1);
+		}
+		e.s("tech", tn(GC.getReligionInfo((ReligionTypes)r).getTechPrereq(), "tech"));
+		rels.add(e.str());
+	}
+	root.add("religions", rels.str());
+
+	JArr wonders;
+	for (int c = 0; c < GC.getNumBuildingClassInfos(); ++c)
+	{
+		if (!isWorldWonderClass((BuildingClassTypes)c) || g.getBuildingClassCreatedCount((BuildingClassTypes)c) <= 0) continue;
+		JObj e; e.s("wonder", GC.getBuildingClassInfo((BuildingClassTypes)c).getType());
+		const BuildingTypes eB = (BuildingTypes)GC.getBuildingClassInfo((BuildingClassTypes)c).getDefaultBuildingIndex();
+		for (int i = 0; i < MAX_CIV_PLAYERS && eB != NO_BUILDING; ++i)
+		{
+			CvPlayerAI& p = GET_PLAYER((PlayerTypes)i);
+			if (!p.isAlive()) continue;
+			int iL;
+			for (CvCity* pc = p.firstCity(&iL); pc != NULL; pc = p.nextCity(&iL))
+				if (pc->getNumRealBuilding(eB) > 0) { e.n("owner", (i == g_iSeat || kTeam.isHasMet(p.getTeam())) ? i : -1); if (pc->plot()->isRevealed(eTeam, false)) e.n("x", pc->getX_INLINE()).n("y", pc->getY_INLINE()); }
+		}
+		wonders.add(e.str());
+	}
+	root.add("wonders", wonders.str());
+
+	JArr fu, fc;
+	const CvMap& kMap = GC.getMapINLINE();
+	for (int i = 0; i < kMap.numPlotsINLINE(); ++i)
+	{
+		CvPlot* pPlot = kMap.plotByIndexINLINE(i);
+		if (pPlot->isCity() && pPlot->isRevealed(eTeam, false) && pPlot->getRevealedOwner(eTeam, false) != NO_PLAYER && pPlot->getRevealedOwner(eTeam, false) != g_iSeat)
+		{
+			CvCity* pc = pPlot->getPlotCity();
+			JObj e; e.n("owner", pPlot->getRevealedOwner(eTeam, false)).s("name", CvString(pc->getName()).GetCString()).n("x", pPlot->getX_INLINE()).n("y", pPlot->getY_INLINE());
+			if (pPlot->isVisible(eTeam, false)) e.n("size", pc->getPopulation()).n("defense", pc->getDefenseModifier(false));
+			fc.add(e.str());
+		}
+		if (!pPlot->isVisible(eTeam, false) || pPlot->getNumUnits() == 0) continue;
+		CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+		while (pNode != NULL)
+		{
+			CvUnit* pUnit = ::getUnit(pNode->m_data);
+			pNode = pPlot->nextUnitNode(pNode);
+			if (pUnit == NULL || pUnit->getTeam() == eTeam || pUnit->isInvisible(eTeam, false)) continue;
+			JObj e; e.n("owner", pUnit->getOwnerINLINE()).s("type", tn(pUnit->getUnitType(), "unit")).n("x", pPlot->getX_INLINE()).n("y", pPlot->getY_INLINE());
+			e.n("str", pUnit->baseCombatStr()).n("hp", 100 * (pUnit->maxHitPoints() - pUnit->getDamage()) / std::max(1, pUnit->maxHitPoints())).b("atWar", kTeam.isAtWar(pUnit->getTeam()));
+			e.b("inOurLand", pPlot->getOwnerINLINE() == g_iSeat);
+			fu.add(e.str());
+		}
+	}
+	root.add("foreignUnits", fu.str()).add("foreignCities", fc.str());
+	root.s("events", g_events);
+
+	const std::string sOut = root.str();
+	const int n = std::min((int)sOut.size(), iSize - 1);
+	memcpy(szBuf, sOut.c_str(), n);
+	szBuf[n] = 0;
+	return (int)sOut.size();
 }

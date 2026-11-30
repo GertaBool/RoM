@@ -251,9 +251,10 @@ struct PlaySeat
 	typedef int (*InterruptFn)(char*, int);
 	typedef int (*ViewFn)(char*, int, int);
 	typedef int (*CommandFn)(const char*, char*, int);
-	InitFn init; ReadyFn ready; EndFn end; InterruptFn interrupt; ViewFn view; CommandFn command;
+	typedef int (*StateFn)(char*, int);
+	InitFn init; ReadyFn ready; EndFn end; InterruptFn interrupt; ViewFn view; CommandFn command; StateFn state;
 	bool bOn; int iAuto; int iSeq; bool bFullMap; std::string dir;
-	PlaySeat() : init(NULL), ready(NULL), end(NULL), interrupt(NULL), view(NULL), command(NULL), bOn(false), iAuto(0), iSeq(0), bFullMap(false) {}
+	PlaySeat() : init(NULL), ready(NULL), end(NULL), interrupt(NULL), view(NULL), command(NULL), state(NULL), bOn(false), iAuto(0), iSeq(0), bFullMap(false) {}
 	void setup()
 	{
 		if (getenv("HARNESS_PLAY") == NULL) return;
@@ -261,6 +262,7 @@ struct PlaySeat
 		init = (InitFn)GetProcAddress(hDll, "HH_playInit"); ready = (ReadyFn)GetProcAddress(hDll, "HH_playReady");
 		end = (EndFn)GetProcAddress(hDll, "HH_playEndTurn"); interrupt = (InterruptFn)GetProcAddress(hDll, "HH_playInterrupt");
 		view = (ViewFn)GetProcAddress(hDll, "HH_playView"); command = (CommandFn)GetProcAddress(hDll, "HH_playCommand");
+		state = (StateFn)GetProcAddress(hDll, "HH_playState");   // optional: the screens' full state (P23)
 		if (!init || !ready || !end || !interrupt || !view || !command) { harnessLog("HARNESS_PLAY: this DLL has no play seat\n"); return; }
 		dir = getenv("HARNESS_PLAY_DIR") != NULL ? getenv("HARNESS_PLAY_DIR") : "play";
 		CreateDirectoryA(dir.c_str(), NULL);
@@ -286,6 +288,15 @@ struct PlaySeat
 		static std::vector<char> buf(1 << 21);
 		const int n = view(&buf[0], (int)buf.size(), bFullMap ? 1 : 0);
 		bFullMap = false;
+		// The full state first (state.<n>.json), then the view: a client waiting for the view finds both.
+		if (state != NULL)
+		{
+			static std::vector<char> sbuf(1 << 23);
+			const int ns = state(&sbuf[0], (int)sbuf.size());
+			char b[64]; sprintf(b, "\\state.%d.json", iSeq);
+			FILE* fs = fopen((dir + b).c_str(), "wb");
+			if (fs != NULL) { fwrite(&sbuf[0], 1, std::min(ns, (int)sbuf.size() - 1), fs); fclose(fs); }
+		}
 		const std::string tmp = file("view", iSeq) + ".tmp";
 		FILE* f = fopen(tmp.c_str(), "wb");
 		if (f != NULL) { fwrite(&buf[0], 1, std::min(n, (int)buf.size() - 1), f); fclose(f); }

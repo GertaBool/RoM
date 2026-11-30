@@ -206,6 +206,23 @@ since the last view. `pedia.py <records.json> <TYPE>` is the encyclopedia: every
 the DLL loads it (`research/ai-warfare/tools/xmlread.py`), and every record field that names it, so what a tech
 unlocks, what a resource enables and what upgrades to what. It reads the rule data, not the game's text.
 
+**Screens (P23), on by default.** On each turn of the seat the harness also writes `state.<n>.json`
+(`HH_playState`): the seat's empire in full (every city with its plots, yields, happiness, health, culture,
+revolution index, buildings and build menu; every unit with promotions and upgrades; techs, civics, the civics
+allowed with their anarchy and upkeep), every player met (attitude and each of its parts, civics, power, gold and
+gold per turn it can trade, the techs each side lacks with the AI's denial, wars, pacts, open borders), religions,
+world wonders, foreign units seen and foreign cities revealed. `play_screens.py` renders it with the rule records
+into seven screens, and `play.sh` prints the overview after every set of orders: the turn at a glance, then every
+alert (events, threats, idle units, empty queues, unhappiness, starvation, revolution risk, promotions and upgrades
+ready, techs, civics, units and buildings newly in reach, deals the AIs would make now), and one line per city.
+`play.sh screen <name>` opens the others: diplomacy (with the tech each kind of deal needs on both sides), civics
+(every civic of every option with its status, path and turns, and every effect), tech (what each tech in reach
+unlocks, and the major unlocks ahead with their paths), cities, military, world. Orders `trade <player> give
+<items> get <items> [dry]` and `odds <unit> <x> <y>` use `AI_considerOffer` and `getCombatOdds`. The view, the
+interrupt check and the state are read under `HarnessPeekGuard`, so the AI caches they fill are restored; two
+replays of the same orders with the same viewing are identical. A replay that adds a second look within each turn
+was not (open).
+
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
 
