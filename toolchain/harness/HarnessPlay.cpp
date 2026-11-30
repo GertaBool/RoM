@@ -684,8 +684,16 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			if (e < 0) out << "unknown tech " << t;
 			else
 			{
+				// A refused technology leaves the queue as it was (it is cleared first only for a replacement)
+				std::vector<TechTypes> was;
+				for (CLLNode<TechTypes>* pQ = k.headResearchQueueNode(); pQ != NULL; pQ = k.nextResearchQueueNode(pQ)) was.push_back(pQ->m_data);
 				if (mode != "append") k.clearResearchQueue();
-				out << (k.pushResearch((TechTypes)e, false) ? "research set" : "cannot research that");
+				if (k.pushResearch((TechTypes)e, false)) out << "research set";
+				else
+				{
+					out << "cannot research that" << (k.canEverResearch((TechTypes)e) ? "" : " (never, for this civilization)");
+					if (mode != "append") for (size_t i = 0; i < was.size(); ++i) k.pushResearch(was[i], false);
+				}
 				out << "; researching " << (k.getCurrentResearch() != NO_TECH ? shortName(typeName(k.getCurrentResearch(), "tech")) : std::string("NONE")) << "; queue:";
 				for (CLLNode<TechTypes>* pQ = k.headResearchQueueNode(); pQ != NULL; pQ = k.nextResearchQueueNode(pQ)) out << " " << shortName(typeName(pQ->m_data, "tech"));
 			}

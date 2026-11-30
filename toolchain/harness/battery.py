@@ -52,7 +52,7 @@ def records(path):
     def recs(k):
         X = R[k]
         return list(X.values()) if isinstance(X, dict) else X
-    return {k: {r['Type']: r for r in recs(k) if isinstance(r, dict) and 'Type' in r} for k in ('CivicInfo', 'TechInfo', 'UnitInfo', 'BuildingInfo', 'ProcessInfo')}
+    return {k: {r['Type']: r for r in recs(k) if isinstance(r, dict) and 'Type' in r} for k in ('CivicInfo', 'TechInfo', 'UnitInfo', 'BuildingInfo', 'ProcessInfo', 'CivilizationInfo')}
 
 
 def short(t):
@@ -147,7 +147,9 @@ def run(seat, seed, R):
         t = rnd.choice(can)
         case('research valid', [f'research {short(t)}'], True, lambda b, a, t=t: a['me']['research'] == t)
     # a technology further on: the game queues its prerequisites first (CvPlayer::pushResearch), so it is allowed
-    far = sorted(t for t in R['TechInfo'] if t not in me['techs'] and t not in can and not R['TechInfo'][t].get('bDisable'))
+    civ = R['CivilizationInfo'].get(me['civ'], {})
+    disabled = {x.get('TechType') for x in (civ.get('DisableTechs') or []) if isinstance(x, dict)}
+    far = sorted(t for t in R['TechInfo'] if t not in me['techs'] and t not in can and not R['TechInfo'][t].get('bDisable') and t not in disabled)
     if far:
         t = rnd.choice(far)
         case('research further on', [f'research {short(t)}'], True, lambda b, a, t=t: t in a['me']['researchQueue'] and t not in b['me']['researchQueue'])
