@@ -73,8 +73,19 @@ def run_completed(run_dir, seat):
     return v_run(run_dir, 'run_completed', seat)
 
 
+def seat_output(run_dir, seat):
+    """Economic output of the seat at the last turn record of a run: production + research + net gold per turn
+    (telemetry fields prod, rr and gr of the seat's last full turn record)."""
+    last = None
+    for l in open(os.path.join(run_dir, 'run.jsonl')):
+        if l.startswith('{"t"'): last = json.loads(l)
+    if last is None: raise LedgerError('no turn record in ' + run_dir)
+    p = next(q for q in last['p'] if q['id'] == seat)
+    return p['prod'] + p['rr'] + p['gr']
+
+
 FUNCS = {f.__name__: ('games', f) for f in (cities_taken_by_turn, cities_lost_by_turn)}
-FUNCS.update({f.__name__: ('runs', f) for f in (seat_captures, turn_seconds, run_completed)})
+FUNCS.update({f.__name__: ('runs', f) for f in (seat_captures, turn_seconds, run_completed, seat_output)})
 
 
 def source_sha(name):

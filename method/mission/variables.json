@@ -38,5 +38,13 @@
   "essential": true,
   "text": "1 if the run reached its result line, 0 if it crashed or hung. G1: no regression.",
   "source_sha": "3c4e2f05d34bbc563052d79d5bec84331fb447468c240a8fae3741e430e6c451"
+ },
+ {
+  "id": "seat_output",
+  "function": "seat_output",
+  "kind": "runs",
+  "essential": true,
+  "text": "Economic output of the seat at the last turn of a harness run: production + research + net gold per turn (prod + rr + gr of the telemetry). G6, the economy the AI or the human builds from a fixed state: higher is better.",
+  "source_sha": "c8b8d3d60b5900212fbb05ee12760b4e45a8a7b4821d38c82645b49a417f3e96"
  }
 ]

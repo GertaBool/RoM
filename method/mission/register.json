@@ -867,5 +867,158 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "H13",
+  "type": "hypothesis",
+  "line": "economy-levers",
+  "text": "Which changes of the early economy move the late economy is not known from the AI games: half of the late variance between civilizations is their start position and civ (passes study data, 200 civ-games), and within a start nothing at turn 100 predicts turn 350. The marginal value of each lever is state-dependent: Marathon scales unit cost x3, building cost x2, research x6, improvements x3 but not tile yields; each citizen eats 3 food (FOOD_CONSUMPTION_PER_POPULATION), so a worked grass tile (2 food) loses one; the growth box is (30 + 10 x size) x 200 %; a Settler's production adds the city's whole food surplus. A one-time perturbation of a saved state, played on by the AI with fixed seeds, measures each lever's marginal value on the seat's output a hundred turns later. The obvious claims (more citizens, more gold, more workers each raise output) are stated as predictions so that a refutation is a finding."
+ },
+ {
+  "id": "P25",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The perturbation hook HH_perturb (HarnessPlay.cpp, main.cpp): with HARNESS_PERTURB=<spec> and HARNESS_PERTURB_PLAYER=<player> a save run applies one-time changes to that player after loading (gold, technologies, citizens per city, units at the capital, a civic switch). With HARNESS_PERTURB unset nothing changes. Arm a: the harness built with this change, HARNESS_PERTURB unset; arm b: the harness of P24; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
+ },
+ {
+  "id": "P26",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "seat_output",
+  "evidence": "runs",
+  "change": "Mediterranean Standard scenario, GitLab main ede81881b7de with its own XML, the mod's Python running and Revolution on, Noble, Marathon. State: England (seat 6) at turn 150 of the play-seat game g4c (snapshot run.jsonl.t150, 3 cities of size 3, 2 and 1, 2 hammers each, research 19, gold 1, civics Patriarch Tablets No Taxes Coastal Aborigional Elders Folklore Tribal Warfare), loaded with 'harness.exe save', all seats AI (the seat's moves by the AI), 100 turns, each run restarted with its own synchronised random seed (HARNESS_RESEED, seeds from ledger.py seeds). The perturbation is applied to the seat once, after loading (HARNESS_PERTURB, HH_perturb). Arm b: no perturbation. Arm a: one extra Settler unit at the capital (HARNESS_PERTURB 'settler=1'). The seat's output (production + research + net gold per turn, telemetry prod, rr, gr) at the last turn is higher in arm a.",
+  "claim": {
+   "direction": "a>b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 6
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
+ },
+ {
+  "id": "P27",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "seat_output",
+  "evidence": "runs",
+  "change": "Mediterranean Standard scenario, GitLab main ede81881b7de with its own XML, the mod's Python running and Revolution on, Noble, Marathon. State: England (seat 6) at turn 150 of the play-seat game g4c (snapshot run.jsonl.t150, 3 cities of size 3, 2 and 1, 2 hammers each, research 19, gold 1, civics Patriarch Tablets No Taxes Coastal Aborigional Elders Folklore Tribal Warfare), loaded with 'harness.exe save', all seats AI (the seat's moves by the AI), 100 turns, each run restarted with its own synchronised random seed (HARNESS_RESEED, seeds from ledger.py seeds). The perturbation is applied to the seat once, after loading (HARNESS_PERTURB, HH_perturb). Arm b: no perturbation. Arm a: 200 extra gold ('gold=200'). The seat's output at the last turn is higher in arm a.",
+  "claim": {
+   "direction": "a>b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 6
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
+ },
+ {
+  "id": "P28",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "seat_output",
+  "evidence": "runs",
+  "change": "Mediterranean Standard scenario, GitLab main ede81881b7de with its own XML, the mod's Python running and Revolution on, Noble, Marathon. State: England (seat 6) at turn 150 of the play-seat game g4c (snapshot run.jsonl.t150, 3 cities of size 3, 2 and 1, 2 hammers each, research 19, gold 1, civics Patriarch Tablets No Taxes Coastal Aborigional Elders Folklore Tribal Warfare), loaded with 'harness.exe save', all seats AI (the seat's moves by the AI), 100 turns, each run restarted with its own synchronised random seed (HARNESS_RESEED, seeds from ledger.py seeds). The perturbation is applied to the seat once, after loading (HARNESS_PERTURB, HH_perturb). Arm b: no perturbation. Arm a: one extra citizen in every city ('pop=1'). The seat's output at the last turn is higher in arm a.",
+  "claim": {
+   "direction": "a>b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 6
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
+ },
+ {
+  "id": "P29",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "seat_output",
+  "evidence": "runs",
+  "change": "Mediterranean Standard scenario, GitLab main ede81881b7de with its own XML, the mod's Python running and Revolution on, Noble, Marathon. State: England (seat 6) at turn 150 of the play-seat game g4c (snapshot run.jsonl.t150, 3 cities of size 3, 2 and 1, 2 hammers each, research 19, gold 1, civics Patriarch Tablets No Taxes Coastal Aborigional Elders Folklore Tribal Warfare), loaded with 'harness.exe save', all seats AI (the seat's moves by the AI), 100 turns, each run restarted with its own synchronised random seed (HARNESS_RESEED, seeds from ledger.py seeds). The perturbation is applied to the seat once, after loading (HARNESS_PERTURB, HH_perturb). Arm b: no perturbation. Arm a: two extra Workers at the capital ('worker=2'). The seat's output at the last turn is higher in arm a.",
+  "claim": {
+   "direction": "a>b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 6
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
+ },
+ {
+  "id": "P30",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "seat_output",
+  "evidence": "runs",
+  "change": "Mediterranean Standard scenario, GitLab main ede81881b7de with its own XML, the mod's Python running and Revolution on, Noble, Marathon. State: England (seat 6) at turn 150 of the play-seat game g4c (snapshot run.jsonl.t150, 3 cities of size 3, 2 and 1, 2 hammers each, research 19, gold 1, civics Patriarch Tablets No Taxes Coastal Aborigional Elders Folklore Tribal Warfare), loaded with 'harness.exe save', all seats AI (the seat's moves by the AI), 100 turns, each run restarted with its own synchronised random seed (HARNESS_RESEED, seeds from ledger.py seeds). The perturbation is applied to the seat once, after loading (HARNESS_PERTURB, HH_perturb). Arm b: no perturbation. Arm a: the technology Trade given at once ('tech=TECH_TRADE'), about 35 turns of the seat's research. The seat's output at the last turn is higher in arm a.",
+  "claim": {
+   "direction": "a>b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 6
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
+ },
+ {
+  "id": "P31",
+  "type": "prediction",
+  "line": "economy-levers",
+  "hypotheses": [
+   "H13"
+  ],
+  "variable": "seat_output",
+  "evidence": "runs",
+  "change": "Mediterranean Standard scenario, GitLab main ede81881b7de with its own XML, the mod's Python running and Revolution on, Noble, Marathon. State: England (seat 6) at turn 150 of the play-seat game g4c (snapshot run.jsonl.t150, 3 cities of size 3, 2 and 1, 2 hammers each, research 19, gold 1, civics Patriarch Tablets No Taxes Coastal Aborigional Elders Folklore Tribal Warfare), loaded with 'harness.exe save', all seats AI (the seat's moves by the AI), 100 turns, each run restarted with its own synchronised random seed (HARNESS_RESEED, seeds from ledger.py seeds). The perturbation is applied to the seat once, after loading (HARNESS_PERTURB, HH_perturb). Arm b: no perturbation. Arm a: the Slavery technology and a switch to Oligarchy, Tribute and Slavery ('tech=TECH_SLAVERY;civics=CIVIC_OLIGARCHY,CIVIC_TRIBUTE,CIVIC_SLAVERY', three anarchy turns). The seat's output at the last turn is higher in arm a.",
+  "claim": {
+   "direction": "a>b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 6
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
