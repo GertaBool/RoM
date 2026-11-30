@@ -174,22 +174,39 @@ The other seats stay AI. Works in scenario and save mode; in save mode the seat 
 - the combat and war events of the seat since the last view;
 - on the first view, and on request, a map of revealed plots and an ownership map.
 
-**Orders.** Each runs through the game's own functions; an order the rules refuse is reported, not forced.
+**Orders.** Each runs through the game's own functions; an order the rules refuse is reported, not forced, and every
+reply ends with what the game holds after it (the queue, the position, the civics), so a reply cannot claim what did not
+happen. `battery.sh` checks this (below).
 
 | Order | Effect |
 |---|---|
-| `research <TECH> [append]` | `pushResearch`; without `append` the queue is cleared first |
+| `research <TECH> [append]` | `pushResearch` (a technology further on queues its prerequisites); without `append` the queue is cleared first; replies with the research and queue after |
 | `slider <research> <gold> <culture> <espionage>` | `setCommercePercent`, summing to 100 |
-| `build <city> <TYPE>...`, `queue <city> <TYPE>...` | `pushOrder` (units, buildings, processes, projects); `build` replaces the queue |
-| `move`, `attack <unit> <x> <y>` | `MISSION_MOVE_TO` (`attack`: `MOVE_DIRECT_ATTACK`) |
+| `build <city> <TYPE>...`, `queue <city> <TYPE>...` | each item tested first (`canTrain`, `canConstruct`, `canMaintain`, `canCreate`); only accepted items are pushed (`pushOrder`), and `build` replaces the queue only if one is accepted; replies with the queue after |
+| `move`, `attack <unit> <x> <y>` | the path first (`CvUnit::generatePath`): without one nothing is ordered; with one `MISSION_MOVE_TO` (`attack`: `MOVE_DIRECT_ATTACK`), replying with the path's turns and the position after this turn's steps |
+| `load <unit> <transport>`, `unload <unit>` | `canLoadUnit` then `setTransportUnit` (the unit and the transport on one plot); `canUnload` then `unload` |
+| `hurry <city> GOLD\|POPULATION` | `canHurry` then `hurry` on the item in production; replies with the gold and population it cost |
+| `specialist <city> <TYPE> <change>` | `isSpecialistValid` (to add) then `alterSpecialistCount`; replies with the count, happiness and food after |
 | `fortify`, `sleep`, `skip`, `heal`, `sentry`, `found`, `pillage`, `bombard <unit>` | the mission of that name |
 | `buildimp <unit> <BUILD>`, `mission <unit> <MISSION> [d1 d2]` | any mission |
 | `automate <unit> build\|explore`, `command <unit> <COMMAND> [data]` | `setAutomateType`, `doCommand` (promotions, upgrades) |
-| `group <unit> <unit>...`, `split <unit>` | `joinGroup` |
+| `group <unit> <unit>...`, `split <unit>` | `joinGroup` (a land unit does not board a ship this way: `load`) |
 | `work <city> <x> <y>` | `alterWorkingPlot` |
-| `civics <CIVIC>...` | `revolution`, only with civics `canDoCivics` allows |
+| `civics <CIVIC>...` | `revolution`, only with civics `canDoCivics` allows; replies with the civics and anarchy after, and warns if a held civic fails `canDoCivics` (`verifyCivics` replaces it at the next turn) |
+| `trade <player> give <items> get <items> [dry]` | judged by `AI_considerOffer`, carried out by `implementDeal`; replies with our technology count and gold after |
 | `declare <player>`, `peace <player>`, `openborders <player>` | `declareWar`; deals the other side accepts by `AI_considerOffer` |
 | `city <id>`, `plot <x> <y>`, `units <x> <y>`, `map [x0 y0 x1 y1]` | queries |
+
+The state gives, per city, the processes it can maintain, the hurry options for the item in production with their cost,
+and the specialists that can be added; and the civics the seat holds that `canDoCivics` refuses (alerted).
+
+**The order battery.** `battery.sh <build> <run dir> <seed> <records.json> <snapshot prefix>...` loads one of the
+snapshots (chosen by the seed) in save mode with the play seat and runs `battery.py`: orders chosen by the seed from the
+seat's state (builds the city can and cannot make, processes, moves with and without a path, research, a civic without its
+technology, a denied trade, loading onto a ship, an allowed civic last), each judged on three counts: the reply says
+refused exactly when the state did not change; the state changed exactly when the game's rules allow the order; and
+afterwards the seat holds no civic the rules refuse and maintains no process without its technology. `battery.json`
+gives every case and the share passed (the run variable `orders_consistent`).
 
 **What stops `auto`:**
 - one of the seat's combat or war events;

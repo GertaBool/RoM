@@ -45,6 +45,7 @@ namespace
 
 	CvPlayerAI& seat() { return GET_PLAYER((PlayerTypes)g_iSeat); }
 	TeamTypes seatTeam() { return seat().getTeam(); }
+	int seatTechCount() { int n = 0; for (int t = 0; t < GC.getNumTechInfos(); ++t) if (GET_TEAM(seatTeam()).isHasTech((TechTypes)t)) ++n; return n; }
 
 	const char* typeName(int iInfo, const char* kind)
 	{
@@ -61,6 +62,8 @@ namespace
 		if (strcmp(kind, "improvement") == 0) return GC.getImprovementInfo((ImprovementTypes)iInfo).getType();
 		if (strcmp(kind, "promotion") == 0) return GC.getPromotionInfo((PromotionTypes)iInfo).getType();
 		if (strcmp(kind, "civ") == 0) return GC.getCivilizationInfo((CivilizationTypes)iInfo).getType();
+		if (strcmp(kind, "hurry") == 0) return GC.getHurryInfo((HurryTypes)iInfo).getType();
+		if (strcmp(kind, "specialist") == 0) return GC.getSpecialistInfo((SpecialistTypes)iInfo).getType();
 		return "?";
 	}
 
@@ -683,6 +686,8 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			{
 				if (mode != "append") k.clearResearchQueue();
 				out << (k.pushResearch((TechTypes)e, false) ? "research set" : "cannot research that");
+				out << "; researching " << (k.getCurrentResearch() != NO_TECH ? shortName(typeName(k.getCurrentResearch(), "tech")) : std::string("NONE")) << "; queue:";
+				for (CLLNode<TechTypes>* pQ = k.headResearchQueueNode(); pQ != NULL; pQ = k.nextResearchQueueNode(pQ)) out << " " << shortName(typeName(pQ->m_data, "tech"));
 			}
 		}
 		else if (cmd == "slider")
@@ -704,31 +709,45 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			if (pCity == NULL) out << "no city " << iCity;
 			else
 			{
-				if (cmd == "build") pCity->clearOrderQueue();
+				// Every item is checked with the game's own test first; the queue is replaced (build) or extended
+				// (queue) only with the accepted ones, so a refused item never empties it. The reply ends with the
+				// queue as the city holds it afterwards.
+				std::vector<std::pair<OrderTypes, int> > ok;
 				std::string t;
 				while (in >> t)
 				{
 					int e;
 					if ((e = parseType("UNIT_" + t)) >= 0 || (t.compare(0, 5, "UNIT_") == 0 && (e = parseType(t)) >= 0))
 					{
-						if (pCity->canTrain((UnitTypes)e)) { pCity->pushOrder(ORDER_TRAIN, e, -1, false, false, true); out << t << " queued; "; }
+						if (pCity->canTrain((UnitTypes)e)) { ok.push_back(std::make_pair(ORDER_TRAIN, e)); out << t << " accepted; "; }
 						else out << t << " cannot be trained; ";
 					}
 					else if ((e = parseType("BUILDING_" + t)) >= 0 || (t.compare(0, 9, "BUILDING_") == 0 && (e = parseType(t)) >= 0))
 					{
-						if (pCity->canConstruct((BuildingTypes)e)) { pCity->pushOrder(ORDER_CONSTRUCT, e, -1, false, false, true); out << t << " queued; "; }
+						if (pCity->canConstruct((BuildingTypes)e)) { ok.push_back(std::make_pair(ORDER_CONSTRUCT, e)); out << t << " accepted; "; }
 						else out << t << " cannot be built; ";
 					}
-					else if ((e = parseType("PROCESS_" + t)) >= 0)
+					else if ((e = parseType("PROCESS_" + t)) >= 0 || (t.compare(0, 8, "PROCESS_") == 0 && (e = parseType(t)) >= 0))
 					{
-						pCity->pushOrder(ORDER_MAINTAIN, e, -1, false, false, true); out << t << " queued; ";
+						if (pCity->canMaintain((ProcessTypes)e)) { ok.push_back(std::make_pair(ORDER_MAINTAIN, e)); out << t << " accepted; "; }
+						else out << t << " cannot be maintained; ";
 					}
-					else if ((e = parseType("PROJECT_" + t)) >= 0)
+					else if ((e = parseType("PROJECT_" + t)) >= 0 || (t.compare(0, 8, "PROJECT_") == 0 && (e = parseType(t)) >= 0))
 					{
-						pCity->pushOrder(ORDER_CREATE, e, -1, false, false, true); out << t << " queued; ";
+						if (pCity->canCreate((ProjectTypes)e)) { ok.push_back(std::make_pair(ORDER_CREATE, e)); out << t << " accepted; "; }
+						else out << t << " cannot be created; ";
 					}
 					else out << "unknown " << t << "; ";
 				}
+				if (ok.empty()) out << "nothing queued, queue unchanged; ";
+				else
+				{
+					if (cmd == "build") pCity->clearOrderQueue();
+					for (size_t i = 0; i < ok.size(); ++i) pCity->pushOrder(ok[i].first, ok[i].second, -1, false, false, true);
+				}
+				out << "queue now:";
+				for (int i = 0; i < pCity->getOrderQueueLength(); ++i) out << " " << orderText(pCity->getOrderData(i));
+				if (pCity->getOrderQueueLength() == 0) out << " EMPTY";
 			}
 		}
 		else if (cmd == "move" || cmd == "attack" || cmd == "moveto")
@@ -738,9 +757,29 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			if (pUnit == NULL) out << "no unit " << id;
 			else
 			{
+				// The game's pathfinder decides first (CvUnit::generatePath, as the interface does before it moves a
+				// unit): without a path nothing is ordered. With one the mission is pushed, and the reply gives the
+				// path's turns, where the unit is after this turn's steps, and whether the mission is still under way.
 				const int iFlags = (cmd == "attack") ? MOVE_DIRECT_ATTACK : 0;
-				pUnit->getGroup()->pushMission(MISSION_MOVE_TO, x, y, iFlags, false, true);
-				out << "unit " << id << " now at (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ")";
+				CvPlot* pTo = GC.getMapINLINE().plot(x, y);
+				int iTurns = 0;
+				if (pTo == NULL) out << "no plot (" << x << "," << y << ")";
+				else if (pUnit->atPlot(pTo)) out << "unit " << id << " is already at (" << x << "," << y << ")";
+				else if (!pUnit->generatePath(pTo, iFlags, false, &iTurns))
+					out << "no path for unit " << id << " from (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ") to (" << x << "," << y << "); not moved";
+				else
+				{
+					pUnit->getGroup()->pushMission(MISSION_MOVE_TO, x, y, iFlags, false, true);
+					CvUnit* pAfter = ownUnit(id);
+					if (pAfter == NULL) out << "unit " << id << " is gone (it attacked and died, or was consumed)";
+					else
+					{
+						out << "unit " << id << " moving to (" << x << "," << y << "), " << iTurns << " turn(s); now at (" << pAfter->getX_INLINE() << "," << pAfter->getY_INLINE() << ")";
+						if (pAfter->atPlot(pTo)) out << ", arrived";
+						else if (pAfter->getGroup()->getLengthMissionQueue() > 0) out << ", continues next turn";
+						else out << ", stopped (mission ended before the target)";
+					}
+				}
 			}
 		}
 		else if (cmd == "group")
@@ -820,6 +859,13 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			}
 			if (k.canRevolution(&a[0])) { k.revolution(&a[0]); out << "revolution"; }
 			else out << "cannot change to these civics now";
+			// What the seat holds afterwards, and any held civic the game's own test refuses (CvPlayer::verifyCivics
+			// would replace it at the start of the next turn)
+			out << "; civics now:";
+			for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) out << " " << shortName(typeName(k.getCivics((CivicOptionTypes)i), "civic"));
+			out << "; anarchy " << k.getAnarchyTurns() << " turn(s)";
+			for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i)
+				if (!k.canDoCivics(k.getCivics((CivicOptionTypes)i))) out << "; WARNING: holds " << shortName(typeName(k.getCivics((CivicOptionTypes)i), "civic")) << ", which canDoCivics refuses";
 		}
 		else if (cmd == "declare")
 		{
@@ -834,6 +880,65 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			std::string r;
 			dealWith((PlayerTypes)p, cmd == "peace" ? TRADE_PEACE_TREATY : TRADE_OPEN_BORDERS, 0, true, r);
 			out << cmd << " with P" << p << ": " << r;
+		}
+		else if (cmd == "load" || cmd == "unload")
+		{
+			// load <unit> <transport>: the unit boards that transport on its plot if the game allows it
+			// (CvUnit::canLoadUnit, then setTransportUnit as CvUnit::load does); unload <unit>: CvUnit::canUnload, unload
+			int id = -1, tid = -1; in >> id; if (cmd == "load") in >> tid;
+			CvUnit* pUnit = ownUnit(id);
+			CvUnit* pTrans = (cmd == "load") ? ownUnit(tid) : NULL;
+			if (pUnit == NULL || (cmd == "load" && pTrans == NULL)) out << "no unit " << (pUnit == NULL ? id : tid);
+			else if (cmd == "load")
+			{
+				if (pUnit->getTransportUnit() == pTrans) out << "unit " << id << " is already aboard " << tid;
+				else if (!pUnit->canLoadUnit(pTrans, pUnit->plot())) out << "cannot load unit " << id << " onto " << tid << " (same plot, cargo space and cargo type needed)";
+				else { pUnit->setTransportUnit(pTrans); out << (pUnit->getTransportUnit() == pTrans ? "loaded" : "load failed") << ": unit " << id << " on " << tid << ", " << pTrans->getCargo() << " aboard"; }
+			}
+			else
+			{
+				if (pUnit->getTransportUnit() == NULL) out << "cannot unload unit " << id << ": it is not aboard";
+				else if (!pUnit->canUnload()) out << "cannot unload unit " << id << " here";
+				else { pUnit->unload(); out << (pUnit->getTransportUnit() == NULL ? "unloaded" : "unload failed") << ": unit " << id << " at (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ")"; }
+			}
+		}
+		else if (cmd == "hurry")
+		{
+			// hurry <city> <GOLD|POPULATION|HURRY_type>: CvCity::canHurry, then hurry; the reply gives what it cost
+			int iCity = -1; std::string t; in >> iCity >> t;
+			CvCity* pCity = k.getCity(iCity);
+			const int e = parseType("HURRY_" + t) >= 0 ? parseType("HURRY_" + t) : parseType(t);
+			if (pCity == NULL) out << "no city " << iCity;
+			else if (e < 0) out << "unknown hurry " << t;
+			else if (!pCity->canHurry((HurryTypes)e)) out << "cannot hurry " << (pCity->getOrderQueueLength() > 0 ? orderText(pCity->getOrderData(0)) : std::string("(empty queue)")) << " with " << shortName(typeName(e, "hurry")) << " now";
+			else
+			{
+				const int iGold = k.getGold(), iPop = pCity->getPopulation(), iCostG = pCity->hurryGold((HurryTypes)e), iCostP = pCity->hurryPopulation((HurryTypes)e);
+				const std::string item = orderText(pCity->getOrderData(0));
+				pCity->hurry((HurryTypes)e);
+				out << "hurried " << item << ": gold " << iGold << " -> " << k.getGold() << " (cost " << iCostG << "), population " << iPop << " -> " << pCity->getPopulation()
+				    << " (cost " << iCostP << "), production " << pCity->getProduction() << "/" << pCity->getProductionNeeded() << " (completes at the turn's end)";
+			}
+		}
+		else if (cmd == "specialist")
+		{
+			// specialist <city> <TYPE> <change>: CvCity::isSpecialistValid for an added one, then alterSpecialistCount
+			int iCity = -1, n = 0; std::string t; in >> iCity >> t >> n;
+			CvCity* pCity = k.getCity(iCity);
+			const int e = parseType("SPECIALIST_" + t) >= 0 ? parseType("SPECIALIST_" + t) : parseType(t);
+			if (pCity == NULL) out << "no city " << iCity;
+			else if (e < 0) out << "unknown specialist " << t;
+			else if (n == 0) out << "usage: specialist <city> <type> <change, e.g. 1 or -1>";
+			else if (n > 0 && !pCity->isSpecialistValid((SpecialistTypes)e, n)) out << "cannot add " << n << " " << shortName(typeName(e, "specialist")) << " (no free slot or citizen)";
+			else if (n < 0 && pCity->getSpecialistCount((SpecialistTypes)e) < -n) out << "cannot remove " << -n << " " << shortName(typeName(e, "specialist")) << ": only " << pCity->getSpecialistCount((SpecialistTypes)e);
+			else
+			{
+				const int iBefore = pCity->getSpecialistCount((SpecialistTypes)e);
+				pCity->alterSpecialistCount((SpecialistTypes)e, n);
+				out << shortName(typeName(e, "specialist")) << " " << iBefore << " -> " << pCity->getSpecialistCount((SpecialistTypes)e)
+				    << "; happy " << pCity->happyLevel() << " unhappy " << pCity->unhappyLevel(0) << " food " << pCity->foodDifference();
+				if (pCity->getSpecialistCount((SpecialistTypes)e) == iBefore) out << " (unchanged: the game did not accept it)";
+			}
 		}
 		else if (cmd == "city")
 		{
@@ -935,7 +1040,12 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 				{
 					const bool bAccept = GET_PLAYER((PlayerTypes)p).AI_considerOffer((PlayerTypes)g_iSeat, &ourList, &theirList);
 					out << (bAccept ? "they accept" : "they refuse");
-					if (bAccept && !bDry) { GC.getGameINLINE().implementDeal((PlayerTypes)g_iSeat, (PlayerTypes)p, &ourList, &theirList); out << ": deal done"; }
+					if (bAccept && !bDry)
+					{
+						const int iGold = k.getGold(), iTechs = seatTechCount();
+						GC.getGameINLINE().implementDeal((PlayerTypes)g_iSeat, (PlayerTypes)p, &ourList, &theirList);
+						out << ": deal done; our techs " << iTechs << " -> " << seatTechCount() << ", gold " << iGold << " -> " << k.getGold();
+					}
 					else if (bDry) out << " (dry run, nothing traded)";
 				}
 			}
@@ -1079,6 +1189,17 @@ namespace
 		o.add("canTrain", tr.str());
 		JArr cb; for (int b = 0; b < GC.getNumBuildingInfos(); ++b) if (pCity->canConstruct((BuildingTypes)b)) { JObj e; e.s("type", tn(b, "building")).n("turns", pCity->getProductionTurnsLeft((BuildingTypes)b, 0)); cb.add(e.str()); }
 		o.add("canBuild", cb.str());
+		JArr cm; for (int m = 0; m < GC.getNumProcessInfos(); ++m) if (pCity->canMaintain((ProcessTypes)m)) cm.s(tn(m, "process"));
+		o.add("canMaintain", cm.str());
+		// hurry options for the item in production (CvCity::canHurry) with their cost, as the city screen offers them
+		JArr hu;
+		for (int h = 0; h < GC.getNumHurryInfos(); ++h)
+			if (pCity->canHurry((HurryTypes)h)) { JObj e; e.s("type", tn(h, "hurry")).n("gold", pCity->hurryGold((HurryTypes)h)).n("population", pCity->hurryPopulation((HurryTypes)h)); hu.add(e.str()); }
+		o.add("hurry", hu.str());
+		JArr spa;
+		for (int i = 0; i < GC.getNumSpecialistInfos(); ++i)
+			if (pCity->isSpecialistValid((SpecialistTypes)i, 1)) spa.s(tn(i, "specialist"));
+		o.add("specialistsAddable", spa.str());
 		JArr pl;
 		for (int i = 0; i < NUM_CITY_PLOTS; ++i)
 		{
@@ -1267,6 +1388,8 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	me.add("techs", known.str()).add("canResearch", canR.str());
 	JObj cv; for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) cv.s(GC.getCivicOptionInfo((CivicOptionTypes)i).getType(), tn(k.getCivics((CivicOptionTypes)i), "civic"));
 	me.add("civics", cv.str());
+	JArr refused; for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) if (!k.canDoCivics(k.getCivics((CivicOptionTypes)i))) refused.s(tn(k.getCivics((CivicOptionTypes)i), "civic"));
+	me.add("civicsRefused", refused.str());
 	JArr allowed;
 	std::vector<CivicTypes> cur(GC.getNumCivicOptionInfos());
 	for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) cur[i] = k.getCivics((CivicOptionTypes)i);

@@ -23,7 +23,7 @@ mv $D/cmd.$n.tmp $D/cmd.$n.txt
 m=$((n+1))
 for i in $(seq 1 3000); do
   [ -e $D/view.$m.txt ] && break
-  if ! pgrep -f 'harness.exe scenario' >/dev/null; then echo "HARNESS EXITED"; tail -5 $D/../run.log; break; fi
+  if ! pgrep -f 'harness.exe (scenario|save)' >/dev/null; then echo "HARNESS EXITED"; tail -5 $D/../run.log; break; fi
   sleep 0.5
 done
 echo "=== replies"; cat $D/reply.$n.txt 2>/dev/null

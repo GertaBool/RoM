@@ -215,6 +215,7 @@ class Screens:
         L.append('resources: ' + (' '.join(f"{short(b['bonus'])}x{b['count']}" for b in me['bonuses']) or 'none'))
         A = []
         if S.get('events'): A += ['EVENT ' + e for e in S['events'].strip().split('\n') if e]
+        for c in me.get('civicsRefused', []): A.append(f"HOLDS {short(c)}, WHICH THE RULES REFUSE (the game replaces it at the next turn)")
         for c in S['cities']:
             nm = f"{c['name']} ({c['x']},{c['y']})"
             if not c['queue']: A.append(f'{nm}: nothing in production')
@@ -405,6 +406,10 @@ class Screens:
             L.append(f"  yields food {yr[0]} hammers {yr[1]} commerce {yr[2]}; gold {cr[0]} research {cr[1]} culture {cr[2]} espionage {cr[3]}; maintenance {c['maintenance']}; trade routes {c['tradeRoutes']}")
             L.append(f"  happy {c['happy']} unhappy {c['unhappy']} angry {c['angry']}; health {c['goodHealth']}/{c['badHealth']}; culture {c['culture']}/{c['cultureThreshold']} ({short(c['cultureLevel'])}); revolution index {c['revolutionIndex']}; defence {c['defense']}%{' DISORDER' if c['disorder'] else ''}")
             L.append(f"  religions: {' '.join(short(r) for r in c['religions']) or 'none'}; buildings: {' '.join(short(b) for b in c['buildings']) or 'none'}; specialists: {c['specialists'] or 'none'}")
+            if 'hurry' in c:
+                L.append("  hurry now: " + (', '.join(f"{short(h['type'])} ({h['gold']} gold, {h['population']} pop)" for h in c['hurry']) or 'none')
+                         + "; specialists that can be added: " + (' '.join(short(x) for x in c.get('specialistsAddable', [])) or 'none')
+                         + "; processes: " + (' '.join(short(x) for x in c.get('canMaintain', [])) or 'none'))
             L.append('  queue: ' + (' '.join(e['item'] + (f"({e['turns']})" if 'turns' in e else '') for e in c['queue']) or 'EMPTY'))
             L.append('  plots (x,y food/hammers/commerce, W = worked):')
             for p in sorted(c['plots'], key=lambda p: (-p['worked'], -(p['yield'][0] * 3 + p['yield'][1] * 2 + p['yield'][2]))):
