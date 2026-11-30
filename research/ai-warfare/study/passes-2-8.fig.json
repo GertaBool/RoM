@@ -3237,6 +3237,141 @@
    "stat": "result",
    "xml_values": null
   },
+  "var_state": {
+   "kind": "table",
+   "head": [
+    "arm",
+    "what it is",
+    "player-turns under a war plan (per mille)",
+    "games with fewer war-plan turns than main",
+    "active operations (per thousand player-turns)",
+    "games with more operations than main"
+   ],
+   "rows": [
+    [
+     "c08a472",
+     "the commit before pass 2, its own XML",
+     295.3,
+     10,
+     101.8,
+     7
+    ],
+    [
+     "main",
+     "GitLab main, its own XML (cunning 1023, economy 15)",
+     560.7,
+     0,
+     76.6,
+     0
+    ],
+    [
+     "both",
+     "cunning 127, economy 0: every switch of passes 3 to 8 off",
+     316.1,
+     10,
+     105.2,
+     7
+    ],
+    [
+     "cun127",
+     "cunning 127: bits 128, 256 and 512 off",
+     334.9,
+     10,
+     97.7,
+     7
+    ],
+    [
+     "eco0",
+     "economy 0: bits 1, 2, 4 and 8 off",
+     519.3,
+     7,
+     91.7,
+     7
+    ],
+    [
+     "cun_no128",
+     "cunning 895: bit 128 off (staged threat)",
+     536.6,
+     7,
+     78.0,
+     6
+    ],
+    [
+     "cun_no256",
+     "cunning 767: bit 256 off (coalition)",
+     322.0,
+     10,
+     85.9,
+     5
+    ],
+    [
+     "cun_no512",
+     "cunning 511: bit 512 off (tactical)",
+     556.2,
+     8,
+     70.8,
+     5
+    ],
+    [
+     "eco_no1",
+     "economy 14: bit 1 off (building lines)",
+     555.6,
+     6,
+     103.9,
+     7
+    ],
+    [
+     "eco_no2",
+     "economy 13: bit 2 off (civics)",
+     482.5,
+     8,
+     97.0,
+     7
+    ],
+    [
+     "eco_no4",
+     "economy 11: bit 4 off (governor specialisation)",
+     542.0,
+     7,
+     101.1,
+     7
+    ],
+    [
+     "eco_no8",
+     "economy 7: bit 8 off (technology and corporations)",
+     544.6,
+     5,
+     95.3,
+     8
+    ]
+   ],
+   "unit": "per mille",
+   "who": "every AI player of the Mediterranean scenario (10 players, all AI)",
+   "turn": "turns 1 to 350, Marathon",
+   "source": "toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of player-turns over the ten games of each arm; the game columns compare each game with main on the same seed (counts of games)",
+   "n": 120,
+   "values_total": 12,
+   "values_shown": 12,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "c08a472",
+    "main",
+    "both",
+    "cun127",
+    "eco0",
+    "cun_no128",
+    "cun_no256",
+    "cun_no512",
+    "eco_no1",
+    "eco_no2",
+    "eco_no4",
+    "eco_no8"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
   "replays_same": {
    "kind": "value",
    "value": 30,

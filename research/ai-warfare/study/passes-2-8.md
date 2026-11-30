@@ -452,6 +452,25 @@ its own copy of the mod, on P18's seeds, ten games each.
 
 *citizens; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turn 350 (400 AD), Marathon; rows counted: 120; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: population at the last turn, summed over the civilizations; P18 seeds, ten games per arm. Every value counted (12).*
 
+**War plans and operations** in the same arms. The game columns compare each game with `main` on the same seed:
+
+| arm | what it is | player-turns under a war plan (per mille) | games with fewer war-plan turns than main | active operations (per thousand player-turns) | games with more operations than main |
+|---|---|---|---|---|---|
+| c08a472 | the commit before pass 2, its own XML | 295.3 | 10 | 101.8 | 7 |
+| main | GitLab main, its own XML (cunning 1023, economy 15) | 560.7 | 0 | 76.6 | 0 |
+| both | cunning 127, economy 0: every switch of passes 3 to 8 off | 316.1 | 10 | 105.2 | 7 |
+| cun127 | cunning 127: bits 128, 256 and 512 off | 334.9 | 10 | 97.7 | 7 |
+| eco0 | economy 0: bits 1, 2, 4 and 8 off | 519.3 | 7 | 91.7 | 7 |
+| cun_no128 | cunning 895: bit 128 off (staged threat) | 536.6 | 7 | 78.0 | 6 |
+| cun_no256 | cunning 767: bit 256 off (coalition) | 322.0 | 10 | 85.9 | 5 |
+| cun_no512 | cunning 511: bit 512 off (tactical) | 556.2 | 8 | 70.8 | 5 |
+| eco_no1 | economy 14: bit 1 off (building lines) | 555.6 | 6 | 103.9 | 7 |
+| eco_no2 | economy 13: bit 2 off (civics) | 482.5 | 8 | 97.0 | 7 |
+| eco_no4 | economy 11: bit 4 off (governor specialisation) | 542.0 | 7 | 101.1 | 7 |
+| eco_no8 | economy 7: bit 8 off (technology and corporations) | 544.6 | 5 | 95.3 | 8 |
+
+*per mille; who: every AI player of the Mediterranean scenario (10 players, all AI); turn: turns 1 to 350, Marathon; rows counted: 120; source: toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of player-turns over the ten games of each arm; the game columns compare each game with main on the same seed (counts of games). Every value counted (12).*
+
 ## What the civic switch of economy bit `2` changes in play
 
 P18's seeds were played again under `c08a472`, `main`, and `main` with economy bit `2` off, saving the game at
@@ -619,8 +638,8 @@ Totals now count every player alive at the end, including those revolutions crea
   `AI_civicValue` applies only when that option is off, never applied here: Peasantry won on bit `2`'s other
   terms (the potential-cottage credit, the credit among the four building-unlocking civics, or the civic
   switch horizon in `AI_doCivics`). The harness now takes a scenario's options exactly as listed and can run
-  the mod's Python, Revolution included (`toolchain/harness/README.md`); these games have not been played
-  again that way yet.
+  the mod's Python, Revolution included (`toolchain/harness/README.md`). The games were played again that way
+  (the section with the mod's Python), for their outcomes; the civics held under Revolution were not read.
 - *Would contradict it as the cause of the lost cities:* Slavery held by most civilizations on `main` with
   the cities still lost.
 
@@ -629,19 +648,26 @@ Totals now count every player alive at the end, including those revolutions crea
 - *Facts:* the turn-time line above. P18 predicted `c08a472` no slower than `main` and is not
   corroborated: the difference runs the other way.
 - *What it contradicts:* reading three of the review (the passes make the AI spend more time per turn).
-  The added scans exist, but something else the passes changed costs less, or the AI does less.
+  Why `main` is faster was not measured: no profile of the turn was taken.
 - *Would contradict this reading:* the same comparison on a later, larger map with the opposite result.
 
-**War plans are set far more often, and the agenda follows them.**
-- *Facts:* the war-plan row and the Survive and Conquest rows. This is what AG1 to AG4 of the review
-  predicted from the anti-hegemon branch of `AI_doWar`.
-- *Would contradict it:* the same share of war-plan turns with the anti-hegemon branch switched off
-  (cunning flag bit `256` cleared), which would point to another cause.
+**War plans are set far more often, and the agenda follows them; the coalition switch accounts for it.**
+- *Facts:* the war-plan row and the Survive and Conquest rows. With only cunning bit `256` (the anti-hegemon
+  branch of `AI_doWar`) cleared, the war-plan share falls back near `c08a472`'s, below `main` in every game on the
+  same seed; clearing any other single switch leaves it near `main`'s (the war plans and operations table).
+- *What the switch covers:* bit `256` gates the anti-hegemon branch, the review's OP5 (an attacked area set to
+  massing at two thirds of the enemy's power) and the items `AI_doPeace` offers in peace deals. Only the first sets
+  war plans; that it is the cause is a reading of the code, the measurement is of the switch.
+- *What was wrong in the review's premise:* AG1 said the branch had no random gate. It sits behind the handicap's
+  declare-war roll, which at Noble, the level of these games, always passes (corrected in the review).
+- *Would contradict it:* the same share with bit `256` cleared on other seeds or another map.
 
-**Fewer operations.**
-- *Facts:* the operations row, lower on `main` while war plans are more frequent.
-- *Would contradict it as an effect of garrisons (OP1 to OP4):* the same drop with the peacetime danger
-  scan off (cunning flag bit `128` cleared).
+**Fewer operations, cause open.**
+- *Facts:* the operations row, lower on `main` while war plans are more frequent, but not in every game
+  (the war plans and operations table, last column).
+- *What it contradicts:* the garrison explanation (OP1 to OP4 of the review). With the staged-threat scan off
+  (cunning bit `128` cleared), operations stay at `main`'s level: the test named in the first version of this
+  reading came out against it. No single switch restores them in every game.
 
 **Castellans are rare in this scenario.**
 - *Facts:* the Castellan row: more on `main`, but a small share of all governed cities. The governor
@@ -709,6 +735,7 @@ call it).
 | `var_cities` | table, 12 values | cities | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 120 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: cities at the last turn, summed over the civilizations; P18 seeds, ten games per arm |
 | `var_score` | table, 12 values | game score | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 120 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: score at the last turn, summed over the civilizations; P18 seeds, ten games per arm |
 | `var_pop` | table, 12 values | citizens | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 120 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: population at the last turn, summed over the civilizations; P18 seeds, ten games per arm |
+| `var_state` | table, 12 values | per mille | every AI player of the Mediterranean scenario (10 players, all AI) | turns 1 to 350, Marathon | 120 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of player-turns over the ten games of each arm; the game columns compare each game with main on the same seed (counts of games) |
 | `replays_same` | 30 | runs | every AI player of the Mediterranean scenario (10 players, all AI) | turn 350 (400 AD), Marathon | 30 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: replays whose last turn matches the original game, every civilization's cities and score |
 | `civics_250` | table, 5 values | per mille | every civilization alive | turn 250, Marathon | 299 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot) |
 | `civics_349` | table, 5 values | per mille | every civilization alive | turn 349, Marathon | 300 | toolchain/harness telemetry (run.jsonl, run.log), research/passes-2-8/passes_runs.py: per mille of civilizations holding the civic (save-mode state dump of the snapshot) |

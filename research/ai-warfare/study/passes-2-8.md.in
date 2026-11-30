@@ -108,6 +108,10 @@ its own copy of the mod, on P18's seeds, ten games each.
 
 {{table:var_pop}}
 
+**War plans and operations** in the same arms. The game columns compare each game with `main` on the same seed:
+
+{{table:var_state}}
+
 ## What the civic switch of economy bit `2` changes in play
 
 P18's seeds were played again under `c08a472`, `main`, and `main` with economy bit `2` off, saving the game at
@@ -179,8 +183,8 @@ Totals now count every player alive at the end, including those revolutions crea
   `AI_civicValue` applies only when that option is off, never applied here: Peasantry won on bit `2`'s other
   terms (the potential-cottage credit, the credit among the four building-unlocking civics, or the civic
   switch horizon in `AI_doCivics`). The harness now takes a scenario's options exactly as listed and can run
-  the mod's Python, Revolution included (`toolchain/harness/README.md`); these games have not been played
-  again that way yet.
+  the mod's Python, Revolution included (`toolchain/harness/README.md`). The games were played again that way
+  (the section with the mod's Python), for their outcomes; the civics held under Revolution were not read.
 - *Would contradict it as the cause of the lost cities:* Slavery held by most civilizations on `main` with
   the cities still lost.
 
@@ -189,19 +193,26 @@ Totals now count every player alive at the end, including those revolutions crea
 - *Facts:* the turn-time line above. P18 predicted `c08a472` no slower than `main` and is not
   corroborated: the difference runs the other way.
 - *What it contradicts:* reading three of the review (the passes make the AI spend more time per turn).
-  The added scans exist, but something else the passes changed costs less, or the AI does less.
+  Why `main` is faster was not measured: no profile of the turn was taken.
 - *Would contradict this reading:* the same comparison on a later, larger map with the opposite result.
 
-**War plans are set far more often, and the agenda follows them.**
-- *Facts:* the war-plan row and the Survive and Conquest rows. This is what AG1 to AG4 of the review
-  predicted from the anti-hegemon branch of `AI_doWar`.
-- *Would contradict it:* the same share of war-plan turns with the anti-hegemon branch switched off
-  (cunning flag bit `256` cleared), which would point to another cause.
+**War plans are set far more often, and the agenda follows them; the coalition switch accounts for it.**
+- *Facts:* the war-plan row and the Survive and Conquest rows. With only cunning bit `256` (the anti-hegemon
+  branch of `AI_doWar`) cleared, the war-plan share falls back near `c08a472`'s, below `main` in every game on the
+  same seed; clearing any other single switch leaves it near `main`'s (the war plans and operations table).
+- *What the switch covers:* bit `256` gates the anti-hegemon branch, the review's OP5 (an attacked area set to
+  massing at two thirds of the enemy's power) and the items `AI_doPeace` offers in peace deals. Only the first sets
+  war plans; that it is the cause is a reading of the code, the measurement is of the switch.
+- *What was wrong in the review's premise:* AG1 said the branch had no random gate. It sits behind the handicap's
+  declare-war roll, which at Noble, the level of these games, always passes (corrected in the review).
+- *Would contradict it:* the same share with bit `256` cleared on other seeds or another map.
 
-**Fewer operations.**
-- *Facts:* the operations row, lower on `main` while war plans are more frequent.
-- *Would contradict it as an effect of garrisons (OP1 to OP4):* the same drop with the peacetime danger
-  scan off (cunning flag bit `128` cleared).
+**Fewer operations, cause open.**
+- *Facts:* the operations row, lower on `main` while war plans are more frequent, but not in every game
+  (the war plans and operations table, last column).
+- *What it contradicts:* the garrison explanation (OP1 to OP4 of the review). With the staged-threat scan off
+  (cunning bit `128` cleared), operations stay at `main`'s level: the test named in the first version of this
+  reading came out against it. No single switch restores them in every game.
 
 **Castellans are rare in this scenario.**
 - *Facts:* the Castellan row: more on `main`, but a small share of all governed cities. The governor

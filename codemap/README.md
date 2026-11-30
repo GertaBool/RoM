@@ -46,6 +46,8 @@ one the DLL is built with, so every call is the call the compiler made.
   takes the address of, and who calls it.
 - `map/`: the data, as tab-separated tables (below).
 - `tool/query.py`: questions the pages don't answer directly.
+- `tool/claims.py`: checks a claim about the code on the map: every call site of a function with its line
+  (`sites`), a call path (`reach`), a function's lines matching a pattern with comments removed (`body`).
 
 ```sh
 python3 codemap/tool/query.py find 'AI_chooseProduction'          # find a function

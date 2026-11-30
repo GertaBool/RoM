@@ -69,7 +69,7 @@ judged by reading and by the map, not by play.
 | `AI_Abombard`, `AI_FEngage`, `AI_RbombardNaval` | The 50 % random skip and the random value factor are removed, so these run every turn and choose deterministically. |
 | `AI_doPeace` | With 256 on, peace offers pick the cheapest technology and the most fitting city instead of a random one. |
 | `AI_maxGoldPerTurnTrade` (pass 2) | A human or teammate may now promise more gold per turn than its income: the income plus its treasury over `PEACE_TREATY_LENGTH`. |
-| Synchronised random numbers | Several AI draws are removed or added. The sequence changes, but the same way on every machine: no desync. |
+| Synchronised random numbers | Several AI draws are removed or added. The sequence changes, but the same way on every machine, as far as the changed draws go: each uses the synchronised generator. *A reading, not a test: no multiplayer game was run.* |
 
 ### 4.3 Turn time: work added in hot paths (open)
 
@@ -119,11 +119,13 @@ packages.**
   passes 3 to 8 are absent from that DLL.
 - *Would contradict it:* players installing a DLL built from `ede81881b7de` instead of the shipped one.
 
-**2. The building-line valuation was written from memory of the upgrade lines, not from them.**
+**2. The building-line table is incomplete against the upgrade lines the Python applies.**
 - *Facts:* R2. The table holds the first tier of each line and misses every line that skips tiers or
   has several predecessors. The Python's lists are machine-readable (`gen_rom_tables.py` reads them).
 - *Would contradict it:* the 37 missing pairs being removed from the Python on purpose. They are present
   at `ede81881b7de`.
+- *Withdrawn in the audit:* the first version said the table was written from memory. Nothing in the code
+  shows how it was written; that was a guess about its author.
 
 **3. The passes make the AI spend more time per turn.** Contradicted in play.
 - *Facts:* 4.3.
@@ -200,11 +202,11 @@ Every consumer, and what danger does there:
 | `AI_chooseProduction` (746; used at 43 places in the function) | Stops workers, settlers, sea workers, wonders and most economy buildings. Builds a minimum of 4 attack units plus the defender shortfall (1827). Raises the odds of defensive units (2034). Builds experience buildings (3266). Raises the settling threshold by half (2149). |
 | `AI_buildGovernorChooseProduction` (12660) | None: it serves human cities' governors, and the new scan skips human owners. |
 | `AI_bestUnit` (3546) | Settler value ×8 instead of ×20, worker ×2 instead of ×7, explorer ×6 instead of ×15, sea worker ×3 instead of ×10. |
-| `AI_neededDefenders` (6601, 6620) | +1 defender, and +1 more in a city taken in the last 10 turns. |
+| `AI_neededDefenders` (6620) | +1 defender, only in a city taken in the last 10 turns (the test sits in the block opened at 6585). *Corrected in the audit: the call at 6601 read in the first version is inside a commented-out block.* The staged-threat scan of the same function (6635–6669) is separate: it adds 1 to 6 defenders whenever visible non-Friendly land units within two plots outweigh four fifths of the city's present defence, without the 80 % test of `AI_isDanger`. |
 | `AI_doDraft` (8881) | When not defended, the draft skips the financial-trouble check (8884) and the population check (8891). |
 | `AI_goldHurryScore` (8989), `AI_doHurry` (9030, 9159) | A combat unit's hurry value is 50 instead of 4 in peace. Defence buildings count as essential within 3 turns. The turtle gold thresholds are lower. |
 | `AI_guardCity` | A unit with `bLeave` may not leave the city. |
-| `AI_assaultSeaMove` (`CvUnitAI.cpp:7358`) | A loaded transport in a city in danger unloads all its cargo and skips its turn: an invasion force waiting in port disembarks. |
+| `AI_assaultSeaMove` (`CvUnitAI.cpp:7358`) | While the area is at land war (`bLandWar`, 7241, tested at 7354), a loaded transport in a city in danger unloads all its cargo and skips its turn: an invasion force waiting in port disembarks. In a peaceful area this branch is not reached. |
 | `AI_pickup` (20855, 20933, 20984) | Attack-city units in a city in danger are not picked up. Transports do not go to such cities. |
 | `AI_defendPlot` (23595) | Every unit asked whether to defend its plot in an own city in danger answers yes. |
 | `AI_guardCityAirlift`, `AI_offensiveAirlift`, `AI_assaultSeaReinforce` | Such cities are preferred as airlift and reinforcement destinations. |
@@ -226,11 +228,11 @@ Every consumer, and what danger does there:
 
 | ID | Fact |
 |---|---|
-| AG1 | The anti-hegemon branch of `AI_doWar` is the last `else if` after the three random war rolls. It runs on every turn they fail, with no random gate and no `AI_noWarAttitudeProb` test. Only Friendly blocks it. |
+| AG1 | The anti-hegemon branch of `AI_doWar` (`CvTeamAI.cpp:5488`) is the last `else if` after the total, limited and dogpile war rolls, inside `if (bMakeWarChecks)` (5234). `bMakeWarChecks` needs fewer than two thirds of the team's members to want better units (5222), finances not opposing war (5224) and a roll under the handicap's `iAIDeclareWarProb` (5227): 25, 50 and 75 at Settler, Chieftain and Warlord, 100 from Noble up (`CIV4HandicapInfo.xml`), so from Noble up that roll always passes. The branch itself adds the coalition bit, no war plan, finances not opposing war and not a vassal; it has no roll of its own and no `AI_noWarAttitudeProb` test. A candidate must be one the team can eventually declare war on, not met with Friendly attitude, a hegemon threat (AG2), a land target unless at victory stage 3, and matchable by the coalition's power (5515–5546). *Corrected in the audit: the first version said it had no random gate and that only Friendly blocked it.* |
 | AG2 | `isHegemonThreat` counts the team itself among the met teams. With three, the leader holds at least a third of power and of score, so it always passes the 33 % and 32 % tests. Coalition power adds every met team Cautious or worse toward the target, whether or not it plans war. |
 | AG3 | A `PREPARING_LIMITED` plan with no strike force ready is dropped after `20 × iAbandonTimeModifier / 100` turns. On the next turn `getAnyWarPlanCount(true)` is 0, and the branch can set it again. |
 | AG4 | A war plan adds 350 to Survive, 850 to Conquest and 250 to Power Spike, and takes 300 from Expand Land. `AI_isFinancialTrouble` lowers its safe percentage by 12 under any war plan. |
-| AG5 | `AI_isFinancialTrouble` counts commerce sent to culture and espionage as income, so it is true less often with those sliders up. All 40 call sites use it the same way: trouble means cut costs or hold back. They include unit disbanding (`AI_doMilitary`, `CvPlayerAI.cpp:17139`), espionage spending (17586, so a high espionage slider no longer counts against itself), settlers, hurrying, drafting, trades, Recover (+900) and the finance gate on war (`AI_doWar`, `CvTeamAI.cpp:5166`, which AG1 checks). |
+| AG5 | `AI_isFinancialTrouble` counts commerce sent to culture and espionage as income, so it is true less often with those sliders up. The code map lists 40 call sites in 32 functions, plus the Python binding (`CyPlayer`). Four are interface text or logging (`parseContactCivHelp` twice, `setPlotHelp`, `setTurnActive`). Most of the rest cut costs or hold back; some instead raise what earns gold: workers needed ×3 (`AI_updateWorkersNeededHere`, `CvCityAI.cpp:13871`), the wealth process (`AI_processValue`, 6349), the commerce weight of gold (`AI_commerceWeight`, 2391) and the value of stealing gold (`AI_espionageVal`, 15492); `AI_cityTrade` (11025) reads another player's trouble. *Corrected in the audit: the first version said all 40 used it the same way.* They include unit disbanding (`AI_doMilitary`, `CvPlayerAI.cpp:17139`), espionage spending (17586, so a high espionage slider no longer counts against itself), settlers, hurrying, drafting, trades, Recover (+900) and the finance gate on war (`AI_doWar`, `CvTeamAI.cpp:5166`, which AG1 checks). |
 | AG6 | GV5 and AG4 add up: Castellan cities and war plans both push Survive and Conquest. |
 
 **Military operations**
@@ -239,11 +241,11 @@ Every consumer, and what danger does there:
 |---|---|
 | OP1 | `AI_getTotalFloatingDefenders` stopped counting `UNITAI_COLLATERAL` and `UNITAI_DEFENSE_AIR`. The list `AI_chooseLeastRepresentedUnit` fills that count from (`CvCityAI.cpp:2004`, used at 2008 and 3111) still holds `UNITAI_COLLATERAL`. Collateral units built to meet the quota no longer reduce the shortfall. |
 | OP2 | `AI_neededDefenders` adds 1 to 6 defenders per city from the peacetime scan. Through `AI_isDefended`, that reaches `AI_guardCity`, `AI_guardCityAirlift`, `AI_chokeDefend`, `AI_pickup`, `AI_doDraft`, `AI_doHurry` and `AI_chooseProduction`: units stay as garrisons. |
-| OP3 | 7.3: transports with an invasion force unload in a port in danger, attack-city units there are not picked up, and garrisons do not leave. |
-| OP4 | `AI_promote` (bit 512): a land unit of level 2 or more, in enemy territory during a war and with less than 20 damage, keeps a ready promotion until it has the experience for the next level as well (`isPromotionReady` means experience ≥ `calculateExperience(getLevel())`). Units on campaign fight one promotion short. |
-| OP5 | `AI_calculateAreaAIType`: after a recent attack, an area is set to MASSING instead of DEFENSIVE when own power is at least 65 % of enemy area power. Of area AI type's 48 readers, 29 test DEFENSIVE or MASSING. What changes is listed under the table. |
+| OP3 | 7.3: transports with an invasion force unload in a port in danger, but only while their area is at land war (area AI type offensive, defensive or massing, `CvUnitAI.cpp:7241`, 7354); attack-city units in such a port are not picked up, and garrisons do not leave. |
+| OP4 | `AI_promote` (bit 512): a land unit of level 2 or more, with no healing ability, on a plot its owner does not hold (any foreign or unowned plot) while its team is at war with anyone, and with less than 20 damage (`CvUnitAI.cpp:698–710`), keeps a ready promotion until it has the experience for the next level as well (`isPromotionReady` means experience ≥ `calculateExperience(getLevel())`). Units on campaign fight one promotion short. |
+| OP5 | `AI_calculateAreaAIType`: after a recent attack, an area is set to MASSING instead of DEFENSIVE when own power is at least 65 % of enemy area power, unless the team's war-success ratio is below −50 (`CvTeamAI.cpp:624–627`, `AIStrategicDefensePolicy::defensiveCounterstrokeAllowed`). It is gated by the coalition bit (`256`), not the tactical one. *The gate and the ratio test were added in the audit.* The code map lists 38 functions that read the area AI type (89 call sites); 28 of them test DEFENSIVE or MASSING. *The first version gave 48 and 29, from a count the map does not reproduce.* What changes is listed under the table. |
 | OP6 | `AI_reserveMove` (bit 512): a lone reserve unit that can build routes builds one on an own plot without danger. |
-| OP7 | Tactical upgrades in `AI_doTurnUnitsPost` (bit 512): a unit scoring 1000 or more skips the upgrade budget. That is a unit in a city under `AI_getAnyPlotDanger`, or one with the experience bonus, a capped unit class and at least 44 experience points. |
+| OP7 | Tactical upgrades in `AI_doTurnUnitsPost` (bit 512): a unit scoring 1000 or more skips the upgrade budget. The priority (`CvPlayerAI.cpp:686–708`) adds 1000 for a unit in a city in danger at range 2 (no movement test), 600 for one in danger at range 3 or outside its owner's land during a war, `100 + 15 × experience` for one with at least 5 experience or level 3, and 250 for a capped unit class. So 1000 is reached by a unit in a city in danger; by a unit in danger or abroad at war with at least 20 experience (or at least 5, if its class is capped); or by a unit of a capped class with at least 44 experience anywhere. *Corrected in the audit: the first version gave only the first and last of these.* |
 | OP8 | The operation functions themselves are unchanged. An operation starts only from an `UNITAI_ATTACK_CITY` group, against a city of a team at war. `AI_Abombard`'s change acts only with `DCM_ARCHER_BOMBARD` on, which is off by default (`GlobalDefinesAlt.xml:75`, `Config/RevDCM.xml:65`). |
 
 OP5, what changes in an attacked area set to MASSING instead of DEFENSIVE:
@@ -279,12 +281,21 @@ OP5, what changes in an attacked area set to MASSING instead of DEFENSIVE:
 - *Facts:* AG1 to AG4, plus GV5 through Castellan cities. AG5 adds less financial caution.
 - *Would contradict it:* agenda histories with the same share of Conquest and Survive turns as at `c08a472`.
   Or the anti-hegemon log line appearing rarely.
+- *Result:* with only the coalition bit (`256`) cleared, the share of player-turns under a war plan falls back
+  close to `c08a472`'s, in every game below `main` on the same seed (`research/ai-warfare/study/passes-2-8.md`,
+  table `var_state`). Bit `256` gates three changes: the anti-hegemon branch, OP5's MASSING rule, and the items
+  `AI_doPeace` offers in peace deals (`CvPlayerAI.cpp:1065`, `1112`, `1148`: by value instead of at random). Only
+  the first sets war plans; that it is the cause is a reading, the measurement is of the bit. The Castellan half
+  of this reading is weak on that map (reading 5).
 
 **7. Fewer and weaker operations, at the moment the agenda asks for war.**
 - *Facts:* OP1 to OP4 keep units home in peace, unload invasions and withhold promotions, while 6 raises the
   military budget. OP5 does the opposite once attacked: it sends garrisons out at 65 % of the enemy's power.
 - *Would contradict it:* the number of operations per war and their group sizes matching `c08a472` in seeded
   runs.
+- *Result:* operations are fewer on `main`, but not in every game, and clearing the staged-threat bit (`128`)
+  does not bring them back (`research/ai-warfare/study/passes-2-8.md`, table `var_state`). The garrison part of
+  this reading fails its own test; the cause of the drop is open.
 
 ### 7.6 The other changed functions
 

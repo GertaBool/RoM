@@ -173,6 +173,29 @@ def main():
             R.result_table(f'var_{m}', ['arm', 'what it is', f'{label} (median)', 'games below c08a472'], rows, unit, WHO, END,
                            src + f': {label} at the last turn, summed over the civilizations; P18 seeds, ten games per arm',
                            over=names, n=len(names) * len(seeds))
+        # War plans and operations per arm: which switch sets the extra war plans, which removes operations
+        def game_state(d):
+            pt = plans = ops = 0
+            for r in turn_records(d):
+                for p in r.get('p', []):
+                    if 'gov' not in p: continue
+                    pt += 1; plans += int(p['plans'] > 0); ops += p['ops']
+            return pt, plans, ops
+        G = {k: {s: game_state(os.path.join(v, s)) for s in seeds} for k, v in base.items()}
+        for v, _ in VARIANTS: G[v] = {s: game_state(os.path.join(root, 'VAR', v, s)) for s in seeds}
+        share = lambda n, s, i: 1000.0 * G[n][s][i] / G[n][s][0] if G[n][s][0] else 0
+        rows = []
+        for n in names:
+            pt = sum(G[n][s][0] for s in seeds)
+            rows.append([n, desc[n], pct(sum(G[n][s][1] for s in seeds), pt),
+                         sum(1 for s in seeds if share(n, s, 1) < share('main', s, 1)),
+                         pct(sum(G[n][s][2] for s in seeds), pt),
+                         sum(1 for s in seeds if share(n, s, 2) > share('main', s, 2))])
+        R.result_table('var_state', ['arm', 'what it is', 'player-turns under a war plan (per mille)',
+                                     'games with fewer war-plan turns than main', 'active operations (per thousand player-turns)',
+                                     'games with more operations than main'], rows, 'per mille', WHO, TURN,
+                       src + ': per mille of player-turns over the ten games of each arm; the game columns compare each '
+                       'game with main on the same seed (counts of games)', over=names, n=len(names) * len(seeds))
         inputs_extra = [os.path.join(root, 'VAR', v, s, f) for v, _ in VARIANTS for s in seeds for f in ('run.jsonl', 'run.log')]
         for p in inputs_extra: R.inputs[os.path.abspath(p)] = __import__('figlib').sha(p)
 
