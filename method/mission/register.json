@@ -804,5 +804,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P22",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H12"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Awareness for the play seat: toolchain/harness/pedia.py, an encyclopedia over xmlread.py's records.json (every rule record as the DLL loads it, with every record field that names it, so what a tech unlocks, what a resource enables and what upgrades to what), and an OPTIONS section in the seat's view (HarnessPlay.cpp): per civic option the civics canDoCivics allows besides the one held, the units and buildings any of the seat's cities can train or build with the fewest turns, the units that can upgrade and to what, the resources the seat has, and per city the visible non-own attack units within three plots by owner and war state against its defenders; items new since the last view are marked. With HARNESS_PLAY unset nothing changes. Arm a: the harness built with this change, HARNESS_PLAY unset; arm b: the harness of P21; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
