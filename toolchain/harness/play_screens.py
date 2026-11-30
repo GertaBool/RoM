@@ -31,6 +31,18 @@ SKIP = re.compile(r'(Button|Art|Sound|Civilopedia|Help|Strategy|Pedia|Movie|Audi
                   r'^iDCMAirbombMission$|^iNukeRange$|^iXPValue|^iTGAIndex$|^Memory|^iAdvancedStartCost|^Type$|^Class$)', re.I)
 KEYS = ('Type', 'DefineName', 'Tag')
 
+# The Revolution mod's thresholds (Assets/Config/Revolution.xml, defaults as in Revolution/RevDefs.py): a city joins a
+# revolution at JoinRevolutionFrac x InstigateRevolutionThreshold, starts one at the threshold, turns violent at AlwaysViolentThreshold.
+def _rev_thresholds(path=os.environ.get('PLAYREVCONFIG', '/root/src/rom/Assets/Config/Revolution.xml')):
+    v = {'InstigateRevolutionThreshold': 1000, 'JoinRevolutionFrac': 0.6, 'AlwaysViolentThreshold': 1700}
+    try:
+        for k in v:
+            m = re.search(r'id="%s"[^>]*default="([0-9.]+)"' % k, open(path).read())
+            if m: v[k] = float(m.group(1))
+    except OSError: pass
+    return int(v['InstigateRevolutionThreshold'] * v['JoinRevolutionFrac']), int(v['InstigateRevolutionThreshold']), int(v['AlwaysViolentThreshold'])
+REV_JOIN, REV_INSTIGATE, REV_VIOLENT = _rev_thresholds()
+
 
 def empty(v):
     if v in (None, 0, False, '', 'NONE', '0', 0.0): return True
@@ -211,7 +223,8 @@ class Screens:
             if c['badHealth'] > c['goodHealth']: A.append(f"{nm}: unhealthy ({c['goodHealth']}/{c['badHealth']})")
             if c['foodDiff'] < 0: A.append(f"{nm}: STARVING ({c['foodDiff']} food)")
             if c['disorder']: A.append(f'{nm}: disorder')
-            if c['revolutionIndex'] >= 200: A.append(f"{nm}: revolution index {c['revolutionIndex']}")
+            ri = c['revolutionIndex']
+            if ri >= REV_JOIN: A.append(f"{nm}: revolution index {ri} ({'VIOLENT REVOLT LEVEL' if ri >= REV_VIOLENT else 'can START a revolution' if ri >= REV_INSTIGATE else 'would JOIN a revolution'}; join {REV_JOIN}, start {REV_INSTIGATE}, violent {REV_VIOLENT})")
         threats = self.threats()
         for t in threats:
             if t[3]: A.append('THREAT ' + t[4])
@@ -239,6 +252,26 @@ class Screens:
             if p['atWar'] and p.get('peaceDenial') == 'OK': A.append(f"{self.player_name(p['id'])} would talk peace")
         L.append('\nALERTS' + ('' if A else ': none'))
         L += ['  ' + a for a in A]
+        # What can be done now, every turn: never let an option go unseen
+        L.append('\nOPTIONS NOW')
+        held = set(me['civics'].values())
+        L.append('  civics we could switch to: ' + (', '.join(f"{short(e['civic'])}({e['anarchyAlone']}t anarchy)" for e in me['civicsAllowed'] if e['civic'] not in held) or 'none'))
+        units = {}
+        for c in S['cities']:
+            for u in c['canTrain']: units[u['type']] = min(units.get(u['type'], 999), u['turns'])
+        L.append('  units: ' + ', '.join(f"{self.unit_line(u)} {tu}t" for u, tu in sorted(units.items(), key=lambda x: -(self.R.rec(x[0]).get('iCombat') or 0))))
+        blds = {}
+        for c in S['cities']:
+            for b in c['canBuild']: blds[b['type']] = min(blds.get(b['type'], 999), b['turns'])
+        L.append('  buildings: ' + (', '.join(f'{short(b)} {tu}t' for b, tu in sorted(blds.items())) or 'none'))
+        builds = set()
+        for u in S['units']:
+            for b in (self.R.rec(u['type']).get('Builds') or []):
+                bt = b.get('BuildType') if isinstance(b, dict) else None
+                if not bt or not b.get('bBuild', True): continue
+                pre = self.R.rec(bt).get('PrereqTech')
+                if pre in (None, 'NONE') or pre in self.known: builds.add(bt)
+        L.append('  worker actions available: ' + (', '.join(sorted(short(b) for b in builds)) or 'none (no worker)'))
         L.append('\nCITIES')
         for c in S['cities']:
             q = ' '.join(e['item'] + (f"({e['turns']})" if 'turns' in e else '') for e in c['queue']) or 'EMPTY'
