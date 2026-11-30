@@ -846,5 +846,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P24",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H12"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Revolution and connection awareness for the play seat: the state gives every city's connection to the capital (CvCity::isConnectedToCapital), its per-turn revolution change (getLocalRevIndex), average and counter, and the route on every plot of its radius; the overview alerts on cities not connected to the capital and gives the turns until a city reaches the Revolution mod's join and start levels; the order revwatch returns the Revolution mod's own breakdown for each city (Revolution.updateLocalRevIndices in watch mode, as its Revolution Watch screen does) through a harness_boot.py helper attached to CvAppInterface. With HARNESS_PLAY unset nothing changes. Arm a: the harness built with this change, HARNESS_PLAY unset; arm b: the harness of P23; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
