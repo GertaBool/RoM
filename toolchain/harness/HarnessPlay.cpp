@@ -1,0 +1,785 @@
+// Harness-only: one seat played turn by turn from outside, as the human (the "play seat").
+//
+// With HARNESS_PLAY=<player> the seat is made human (its init-core slot taken), so the game's own human
+// rules apply: no AI research, civics, slider, production, hurry, draft, upgrades or diplomacy for it; the
+// city governor works its tiles as it does for a human; units move only on orders, or when automated.
+// On each of its turns main.cpp asks HH_playReady, writes HH_playView to HARNESS_PLAY_DIR, waits for an
+// order file and passes each line to HH_playCommand; "end" ends the turn (HH_playEndTurn).
+//
+// The view holds only what the seat's team knows: its own cities and units, revealed plots, foreign units
+// on plots it sees, revealed foreign cities (their size only while seen), the players it has met with war
+// state, attitude and score, and the events of its units and wars since the last view.
+// Orders go through the game's own functions: CvSelectionGroup::pushMission, CvUnit::doCommand,
+// CvSelectionGroup::setAutomateType, CvCity::pushOrder, CvPlayer::pushResearch, setCommercePercent,
+// revolution, CvTeam::declareWar, and deals the other side accepts by AI_considerOffer, then implementDeal.
+// Nothing here acts without HARNESS_PLAY.
+#include "CvGameCoreDLL.h"
+#include "CvGameAI.h"
+#include "CvMap.h"
+#include "CvPlot.h"
+#include "CvPlayerAI.h"
+#include "CvTeamAI.h"
+#include "CvUnit.h"
+#include "CvCity.h"
+#include "CvSelectionGroup.h"
+#include "CvInfos.h"
+#include "CvInitCore.h"
+#include "CvGameCoreUtils.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+#include <sstream>
+
+namespace
+{
+	int g_iSeat = -1;
+	std::string g_events;           // events since the last view
+	bool g_bAlert = false;          // something a player must look at (auto stops)
+	std::set<int> g_seenForeign;    // foreign military units near the seat at the last interrupt check
+	bool g_bMapShown = false;
+
+	CvPlayerAI& seat() { return GET_PLAYER((PlayerTypes)g_iSeat); }
+	TeamTypes seatTeam() { return seat().getTeam(); }
+
+	const char* typeName(int iInfo, const char* kind)
+	{
+		if (iInfo < 0) return "NONE";
+		if (strcmp(kind, "unit") == 0) return GC.getUnitInfo((UnitTypes)iInfo).getType();
+		if (strcmp(kind, "building") == 0) return GC.getBuildingInfo((BuildingTypes)iInfo).getType();
+		if (strcmp(kind, "project") == 0) return GC.getProjectInfo((ProjectTypes)iInfo).getType();
+		if (strcmp(kind, "process") == 0) return GC.getProcessInfo((ProcessTypes)iInfo).getType();
+		if (strcmp(kind, "tech") == 0) return GC.getTechInfo((TechTypes)iInfo).getType();
+		if (strcmp(kind, "civic") == 0) return GC.getCivicInfo((CivicTypes)iInfo).getType();
+		if (strcmp(kind, "terrain") == 0) return GC.getTerrainInfo((TerrainTypes)iInfo).getType();
+		if (strcmp(kind, "feature") == 0) return GC.getFeatureInfo((FeatureTypes)iInfo).getType();
+		if (strcmp(kind, "bonus") == 0) return GC.getBonusInfo((BonusTypes)iInfo).getType();
+		if (strcmp(kind, "improvement") == 0) return GC.getImprovementInfo((ImprovementTypes)iInfo).getType();
+		if (strcmp(kind, "promotion") == 0) return GC.getPromotionInfo((PromotionTypes)iInfo).getType();
+		if (strcmp(kind, "civ") == 0) return GC.getCivilizationInfo((CivilizationTypes)iInfo).getType();
+		return "?";
+	}
+
+	// The type without its prefix: UNIT_WARRIOR -> WARRIOR
+	std::string shortName(const char* sz)
+	{
+		const char* p = strchr(sz, '_');
+		return p != NULL ? std::string(p + 1) : std::string(sz);
+	}
+
+	std::string orderText(const OrderData& o)
+	{
+		switch (o.eOrderType)
+		{
+		case ORDER_TRAIN: return shortName(typeName(o.iData1, "unit"));
+		case ORDER_CONSTRUCT: return shortName(typeName(o.iData1, "building"));
+		case ORDER_CREATE: return shortName(typeName(o.iData1, "project"));
+		case ORDER_MAINTAIN: return shortName(typeName(o.iData1, "process"));
+		default: return "?";
+		}
+	}
+
+	bool isMilitary(const CvUnit* pUnit)
+	{
+		return pUnit->canAttack() || pUnit->canDefend();
+	}
+
+	std::string unitLine(CvUnit* pUnit)
+	{
+		std::ostringstream s;
+		CvSelectionGroup* pGroup = pUnit->getGroup();
+		s << pUnit->getID() << " " << shortName(GC.getUnitInfo(pUnit->getUnitType()).getType())
+		  << " (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ")"
+		  << " hp" << (100 * (pUnit->maxHitPoints() - pUnit->getDamage()) / std::max(1, pUnit->maxHitPoints()))
+		  << " mv" << pUnit->movesLeft() / GC.getMOVE_DENOMINATOR() << "/" << pUnit->maxMoves() / GC.getMOVE_DENOMINATOR()
+		  << " str" << pUnit->baseCombatStr() << " xp" << pUnit->getExperience();
+		if (pUnit->isPromotionReady())
+		{
+			s << " PROMOTE(";
+			for (int i = 0; i < GC.getNumPromotionInfos(); ++i) if (pUnit->canPromote((PromotionTypes)i, -1)) s << " " << shortName(typeName(i, "promotion"));
+			s << ")";
+		}
+		if (pGroup != NULL)
+		{
+			if (pGroup->getNumUnits() > 1) s << " grp" << pGroup->getID() << (pGroup->getHeadUnit() == pUnit ? "*" : "");
+			if (pGroup->isAutomated()) s << " auto";
+			CLLNode<MissionData>* pNode = pGroup->headMissionQueueNode();
+			if (pNode != NULL)
+			{
+				s << " mission " << shortName(GC.getMissionInfo(pNode->m_data.eMissionType).getType());
+				if (pNode->m_data.eMissionType == MISSION_MOVE_TO) s << "(" << pNode->m_data.iData1 << "," << pNode->m_data.iData2 << ")";
+			}
+			else if (pGroup->getActivityType() != ACTIVITY_AWAKE)
+			{
+				static const char* acts[] = { "AWAKE", "HOLD", "SLEEP", "HEAL", "SENTRY", "INTERCEPT", "MISSION", "PATROL", "PLUNDER" };
+				const int a = pGroup->getActivityType();
+				s << " " << ((a >= 0 && a < 9) ? acts[a] : "ACT");
+			}
+			else if (pUnit->canMove()) s << " IDLE";
+		}
+		if (pUnit->getTransportUnit() != NULL) s << " in" << pUnit->getTransportUnit()->getID();
+		return s.str();
+	}
+
+	// One plot of the map: terrain, overlay (feature, else '.'), object (city, units, else bonus or improvement)
+	std::string plotCell(CvPlot* pPlot)
+	{
+		const TeamTypes eTeam = seatTeam();
+		if (!pPlot->isRevealed(eTeam, false)) return "   ";
+		char t = '?';
+		if (pPlot->isPeak()) t = 'M';
+		else if (pPlot->isWater()) t = (pPlot->getTerrainType() >= 0 && strstr(GC.getTerrainInfo(pPlot->getTerrainType()).getType(), "COAST")) ? '~' : '=';
+		else
+		{
+			const std::string sT = shortName(GC.getTerrainInfo(pPlot->getTerrainType()).getType());
+			t = (char)tolower(sT.empty() ? '?' : sT[0]);
+			if (pPlot->isHills()) t = (char)toupper(t);
+		}
+		char f = '.';
+		if (pPlot->getFeatureType() != NO_FEATURE)
+		{
+			const std::string sF = shortName(GC.getFeatureInfo(pPlot->getFeatureType()).getType());
+			f = (char)tolower(sF.empty() ? '?' : sF[0]);
+		}
+		if (pPlot->isRiver() && f == '.') f = 'r';
+		char o = ' ';
+		const bool bVisible = pPlot->isVisible(eTeam, false);
+		if (pPlot->isCity() && pPlot->getRevealedOwner(eTeam, false) != NO_PLAYER)
+		{
+			o = (pPlot->getRevealedOwner(eTeam, false) == g_iSeat) ? '@' : 'C';
+		}
+		else if (bVisible && pPlot->getNumUnits() > 0)
+		{
+			bool bMine = false, bForeign = false, bEnemy = false;
+			CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+			while (pNode != NULL)
+			{
+				CvUnit* pUnit = ::getUnit(pNode->m_data);
+				pNode = pPlot->nextUnitNode(pNode);
+				if (pUnit == NULL || pUnit->isInvisible(eTeam, false)) continue;
+				if (pUnit->getOwnerINLINE() == g_iSeat) bMine = true;
+				else if (GET_TEAM(eTeam).isAtWar(pUnit->getTeam())) bEnemy = true;
+				else bForeign = true;
+			}
+			o = bEnemy ? '!' : (bForeign ? 'f' : (bMine ? 'u' : ' '));
+		}
+		if (o == ' ' && pPlot->getBonusType(eTeam) != NO_BONUS) o = '*';
+		else if (o == ' ' && pPlot->getRevealedImprovementType(eTeam, false) != NO_IMPROVEMENT) o = '+';
+		std::string r; r += t; r += f; r += o;
+		return r;
+	}
+
+	std::string ownerMapChar(CvPlot* pPlot)
+	{
+		const TeamTypes eTeam = seatTeam();
+		if (!pPlot->isRevealed(eTeam, false)) return " ";
+		const PlayerTypes eOwner = pPlot->getRevealedOwner(eTeam, false);
+		if (eOwner == NO_PLAYER) return pPlot->isWater() ? "~" : ".";
+		if (eOwner == g_iSeat) return "@";
+		if (GET_PLAYER(eOwner).isBarbarian()) return "b";
+		char c = (char)('A' + (eOwner % 26));
+		return std::string(1, c);
+	}
+
+	void appendMap(std::ostringstream& s, int x0, int y0, int x1, int y1)
+	{
+		const CvMap& kMap = GC.getMapINLINE();
+		x0 = std::max(0, x0); y0 = std::max(0, y0);
+		x1 = std::min(kMap.getGridWidthINLINE() - 1, x1); y1 = std::min(kMap.getGridHeightINLINE() - 1, y1);
+		s << "MAP x" << x0 << "-" << x1 << " y" << y1 << "-" << y0 << " (3 chars a plot: terrain, feature, object; "
+		     "upper case terrain = hills, M peak, ~ coast, = ocean; feature first letter, r river; object @ own city, C foreign city, "
+		     "u own units, f foreign units, ! enemy units, * resource, + improvement)\n     ";
+		for (int x = x0; x <= x1; ++x) { char b[8]; sprintf(b, "%-3d", x % 1000); s << b; }
+		s << "\n";
+		for (int y = y1; y >= y0; --y)
+		{
+			char b[8]; sprintf(b, "%3d  ", y); s << b;
+			for (int x = x0; x <= x1; ++x) s << plotCell(kMap.plotINLINE(x, y));
+			s << "\n";
+		}
+		s << "OWNERS (@ own, letter = player id A=0 B=1 ..., b barbarian, . unowned land)\n";
+		for (int y = y1; y >= y0; --y)
+		{
+			char b[8]; sprintf(b, "%3d  ", y); s << b;
+			for (int x = x0; x <= x1; ++x) s << ownerMapChar(kMap.plotINLINE(x, y));
+			s << "\n";
+		}
+	}
+
+	// The box around what the seat has revealed of its own land and units, with a margin
+	void ownBox(int& x0, int& y0, int& x1, int& y1)
+	{
+		x0 = y0 = 100000; x1 = y1 = -1;
+		int iLoop;
+		for (CvCity* pCity = seat().firstCity(&iLoop); pCity != NULL; pCity = seat().nextCity(&iLoop))
+		{
+			x0 = std::min(x0, pCity->getX_INLINE()); x1 = std::max(x1, pCity->getX_INLINE());
+			y0 = std::min(y0, pCity->getY_INLINE()); y1 = std::max(y1, pCity->getY_INLINE());
+		}
+		for (CvUnit* pUnit = seat().firstUnit(&iLoop); pUnit != NULL; pUnit = seat().nextUnit(&iLoop))
+		{
+			x0 = std::min(x0, pUnit->getX_INLINE()); x1 = std::max(x1, pUnit->getX_INLINE());
+			y0 = std::min(y0, pUnit->getY_INLINE()); y1 = std::max(y1, pUnit->getY_INLINE());
+		}
+		if (x1 < 0) { x0 = 0; y0 = 0; x1 = 20; y1 = 20; }
+		x0 -= 8; y0 -= 6; x1 += 8; y1 += 6;
+	}
+
+	int parseType(const std::string& s) { return GC.getInfoTypeForString(s.c_str(), true); }
+
+	CvUnit* ownUnit(int iID)
+	{
+		CvUnit* pUnit = seat().getUnit(iID);
+		return pUnit;
+	}
+
+	void note(const std::string& s, bool bAlert)
+	{
+		char b[32]; sprintf(b, "T%d ", GC.getGameINLINE().getGameTurn());
+		g_events += b + s + "\n";
+		if (bAlert) g_bAlert = true;
+	}
+
+	bool dealWith(PlayerTypes eOther, TradeableItems eItem, int iData, bool bBothSides, std::string& out)
+	{
+		CLinkList<TradeData> ourList, theirList;
+		TradeData item;
+		setTradeItem(&item, eItem, iData);
+		if (!seat().canTradeItem(eOther, item, true)) { out = "cannot trade that item"; return false; }
+		ourList.insertAtEnd(item);
+		if (bBothSides)
+		{
+			TradeData theirItem;
+			setTradeItem(&theirItem, eItem, iData);
+			theirList.insertAtEnd(theirItem);
+		}
+		if (!GET_PLAYER(eOther).AI_considerOffer((PlayerTypes)g_iSeat, &ourList, &theirList))
+		{
+			out = "refused";
+			return false;
+		}
+		GC.getGameINLINE().implementDeal((PlayerTypes)g_iSeat, eOther, &ourList, &theirList);
+		out = "accepted";
+		return true;
+	}
+}
+
+// Events the rest of the harness reports (HarnessScenario.cpp)
+void HH_playNoteCombat(CvUnit* pWinner, CvUnit* pLoser)
+{
+	if (g_iSeat < 0 || pWinner == NULL || pLoser == NULL) return;
+	const bool bMineW = pWinner->getOwnerINLINE() == g_iSeat, bMineL = pLoser->getOwnerINLINE() == g_iSeat;
+	if (!bMineW && !bMineL) return;
+	std::ostringstream s;
+	s << "combat at (" << pLoser->getX_INLINE() << "," << pLoser->getY_INLINE() << "): "
+	  << (bMineW ? "own " : "P") << (bMineW ? "" : "") ;
+	if (!bMineW) s << pWinner->getOwnerINLINE() << " ";
+	s << shortName(GC.getUnitInfo(pWinner->getUnitType()).getType()) << " " << pWinner->getID() << " beat "
+	  << (bMineL ? "own " : "P");
+	if (!bMineL) s << pLoser->getOwnerINLINE() << " ";
+	s << shortName(GC.getUnitInfo(pLoser->getUnitType()).getType()) << " " << pLoser->getID()
+	  << " (winner hp " << (pWinner->maxHitPoints() - pWinner->getDamage()) << ")";
+	note(s.str(), true);
+}
+
+void HH_playNoteWar(bool bWar, TeamTypes eTeam, TeamTypes eOther)
+{
+	if (g_iSeat < 0) return;
+	if (eTeam != seatTeam() && eOther != seatTeam()) return;
+	std::ostringstream s;
+	s << (bWar ? "WAR: team " : "PEACE: team ") << eTeam << (bWar ? " declared war on team " : " and team ") << eOther;
+	note(s.str(), true);
+}
+
+extern "C" __declspec(dllexport) int HH_playInit(int iSeat)
+{
+	if (iSeat < 0 || iSeat >= MAX_CIV_PLAYERS || !GET_PLAYER((PlayerTypes)iSeat).isAlive()) return 0;
+	g_iSeat = iSeat;
+	GC.getInitCore().setSlotStatus((PlayerTypes)iSeat, SS_TAKEN);
+	GET_PLAYER((PlayerTypes)iSeat).updateHuman();
+	if (GC.getGameINLINE().getActivePlayer() != (PlayerTypes)iSeat) GC.getGameINLINE().setActivePlayer((PlayerTypes)iSeat, false);
+	return GET_PLAYER((PlayerTypes)iSeat).isHuman() ? 1 : 0;
+}
+
+// 1 while the seat's turn is open and waits for orders (no unit busy)
+extern "C" __declspec(dllexport) int HH_playReady()
+{
+	if (g_iSeat < 0) return 0;
+	CvPlayerAI& k = seat();
+	if (!k.isAlive()) return 0;
+	return (k.isTurnActive() && !k.isEndTurn() && !k.isAutoMoves() && !k.hasBusyUnit()) ? 1 : 0;
+}
+
+extern "C" __declspec(dllexport) void HH_playEndTurn()
+{
+	if (g_iSeat >= 0 && seat().isTurnActive()) seat().setEndTurn(true);
+}
+
+// 1 when an auto-ended turn should stop for the player: an alert event, a city without orders, no research,
+// an idle unit, or a foreign military unit near the seat's cities or inside its land that was not there before
+extern "C" __declspec(dllexport) int HH_playInterrupt(char* szWhy, int iSize)
+{
+	if (g_iSeat < 0) return 0;
+	std::string why;
+	CvPlayerAI& k = seat();
+	if (g_bAlert) why += "events; ";
+	int iLoop;
+	for (CvCity* pCity = k.firstCity(&iLoop); pCity != NULL; pCity = k.nextCity(&iLoop))
+	{
+		if (pCity->getOrderQueueLength() == 0) { why += "city without orders; "; break; }
+	}
+	if (k.getCurrentResearch() == NO_TECH)
+	{
+		for (int i = 0; i < GC.getNumTechInfos(); ++i) if (k.canResearch((TechTypes)i)) { why += "no research; "; break; }
+	}
+	for (CvUnit* pUnit = k.firstUnit(&iLoop); pUnit != NULL; pUnit = k.nextUnit(&iLoop))
+	{
+		CvSelectionGroup* pGroup = pUnit->getGroup();
+		if (pGroup != NULL && pGroup->getHeadUnit() == pUnit && !pGroup->isAutomated() && pGroup->headMissionQueueNode() == NULL &&
+			pGroup->getActivityType() == ACTIVITY_AWAKE && pUnit->canMove() && pUnit->getTransportUnit() == NULL)
+		{
+			why += "idle unit; "; break;
+		}
+	}
+	// Foreign military near the seat's cities (3 plots) or in its land: units of a team at war with the seat
+	// or barbarians stop the auto turns when first seen; units of a team at peace only when two or more of
+	// one owner stand there (a stack being staged), again only when one of them is new.
+	std::set<int> nearUnits;
+	std::map<int, std::vector<int> > peaceByOwner;
+	const TeamTypes eTeam = seatTeam();
+	const CvMap& kMap = GC.getMapINLINE();
+	for (int i = 0; i < kMap.numPlotsINLINE(); ++i)
+	{
+		CvPlot* pPlot = kMap.plotByIndexINLINE(i);
+		if (!pPlot->isVisible(eTeam, false) || pPlot->getNumUnits() == 0) continue;
+		bool bNear = pPlot->getOwnerINLINE() == g_iSeat;
+		if (!bNear)
+		{
+			for (CvCity* pCity = k.firstCity(&iLoop); pCity != NULL && !bNear; pCity = k.nextCity(&iLoop))
+				bNear = plotDistance(pCity->getX_INLINE(), pCity->getY_INLINE(), pPlot->getX_INLINE(), pPlot->getY_INLINE()) <= 3;
+		}
+		if (!bNear) continue;
+		CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+		while (pNode != NULL)
+		{
+			CvUnit* pUnit = ::getUnit(pNode->m_data);
+			pNode = pPlot->nextUnitNode(pNode);
+			if (pUnit == NULL || pUnit->getTeam() == eTeam || pUnit->isInvisible(eTeam, false) || !pUnit->canAttack()) continue;
+			const int iKey = pUnit->getOwnerINLINE() * 100000 + pUnit->getID();
+			nearUnits.insert(iKey);
+			if (GET_TEAM(eTeam).isAtWar(pUnit->getTeam()))
+			{
+				if (g_seenForeign.find(iKey) == g_seenForeign.end() && why.find("enemy") == std::string::npos) why += "enemy units near; ";
+			}
+			else peaceByOwner[pUnit->getOwnerINLINE()].push_back(iKey);
+		}
+	}
+	for (std::map<int, std::vector<int> >::iterator it = peaceByOwner.begin(); it != peaceByOwner.end(); ++it)
+	{
+		if (it->second.size() < 2) continue;
+		for (size_t j = 0; j < it->second.size(); ++j)
+			if (g_seenForeign.find(it->second[j]) == g_seenForeign.end() && why.find("foreign") == std::string::npos) why += "foreign stack near; ";
+	}
+	g_seenForeign = nearUnits;
+	if (szWhy != NULL && iSize > 0) { strncpy(szWhy, why.c_str(), iSize - 1); szWhy[iSize - 1] = 0; }
+	return why.empty() ? 0 : 1;
+}
+
+extern "C" __declspec(dllexport) int HH_playView(char* szBuf, int iSize, int bFullMap)
+{
+	if (g_iSeat < 0) return 0;
+	std::ostringstream s;
+	CvPlayerAI& k = seat();
+	const TeamTypes eTeam = seatTeam();
+	CvTeamAI& kTeam = GET_TEAM(eTeam);
+	CvGame& kGame = GC.getGameINLINE();
+	s << "TURN " << kGame.getGameTurn() << " year " << kGame.getGameTurnYear() << "  seat P" << g_iSeat << " "
+	  << shortName(typeName(k.getCivilizationType(), "civ")) << "  era " << k.getCurrentEra()
+	  << "  score " << kGame.getPlayerScore((PlayerTypes)g_iSeat) << "\n";
+	s << "GOLD " << k.getGold() << " (" << (k.calculateGoldRate() >= 0 ? "+" : "") << k.calculateGoldRate() << "/turn)"
+	  << "  slider research " << k.getCommercePercent(COMMERCE_RESEARCH) << " gold " << k.getCommercePercent(COMMERCE_GOLD)
+	  << " culture " << k.getCommercePercent(COMMERCE_CULTURE) << " espionage " << k.getCommercePercent(COMMERCE_ESPIONAGE)
+	  << "  research rate " << k.calculateResearchRate() << "\n";
+	s << "RESEARCH ";
+	if (k.getCurrentResearch() != NO_TECH)
+		s << shortName(typeName(k.getCurrentResearch(), "tech")) << " (" << k.getResearchTurnsLeft(k.getCurrentResearch(), true) << " turns)";
+	else s << "NONE";
+	int iTechs = 0;
+	for (int i = 0; i < GC.getNumTechInfos(); ++i) if (kTeam.isHasTech((TechTypes)i)) ++iTechs;
+	s << "  queue:";
+	for (CLLNode<TechTypes>* pQ = k.headResearchQueueNode(); pQ != NULL; pQ = k.nextResearchQueueNode(pQ)) s << " " << shortName(typeName(pQ->m_data, "tech"));
+	s << "  techs known " << iTechs << "\n  can research:";
+	for (int i = 0; i < GC.getNumTechInfos(); ++i)
+		if (k.canResearch((TechTypes)i)) s << " " << shortName(typeName(i, "tech")) << "(" << k.getResearchTurnsLeft((TechTypes)i, true) << ")";
+	s << "\nCIVICS";
+	for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i)
+		if (k.getCivics((CivicOptionTypes)i) != NO_CIVIC) s << " " << shortName(typeName(k.getCivics((CivicOptionTypes)i), "civic"));
+	if (k.getRevolutionTimer() > 0) s << "  (next change in " << k.getRevolutionTimer() << ")";
+	if (k.isAnarchy()) s << "  ANARCHY";
+	if (k.isGoldenAge()) s << "  GOLDEN AGE";
+	s << "\n";
+
+	s << "PLAYERS met:";
+	for (int i = 0; i < MAX_PLAYERS; ++i)
+	{
+		CvPlayerAI& kOther = GET_PLAYER((PlayerTypes)i);
+		if (i == g_iSeat || !kOther.isAlive() || !kTeam.isHasMet(kOther.getTeam())) continue;
+		s << "\n  P" << i << " " << shortName(typeName(kOther.getCivilizationType(), "civ")) << " team" << kOther.getTeam();
+		if (kOther.isBarbarian()) { s << " barbarian"; continue; }
+		s << (kTeam.isAtWar(kOther.getTeam()) ? " WAR" : " peace");
+		if (kTeam.isOpenBorders(kOther.getTeam())) s << " openborders";
+		static const char* att[] = { "FURIOUS", "ANNOYED", "CAUTIOUS", "PLEASED", "FRIENDLY" };
+		const int a = kOther.AI_getAttitude((PlayerTypes)g_iSeat);
+		s << " attitude " << ((a >= 0 && a < 5) ? att[a] : "?") << " score " << kGame.getPlayerScore((PlayerTypes)i)
+		  << " cities " << kOther.getNumCities();
+	}
+	s << "\n";
+
+	s << "CITIES\n";
+	int iLoop;
+	for (CvCity* pCity = k.firstCity(&iLoop); pCity != NULL; pCity = k.nextCity(&iLoop))
+	{
+		s << "  " << pCity->getID() << " " << CvString(pCity->getName()).GetCString() << " (" << pCity->getX_INLINE() << "," << pCity->getY_INLINE() << ")"
+		  << " pop" << pCity->getPopulation() << " food" << (pCity->foodDifference() >= 0 ? "+" : "") << pCity->foodDifference();
+		if (pCity->foodDifference() > 0) s << "(grow " << pCity->getFoodTurnsLeft() << ")";
+		s << " hammers" << pCity->getYieldRate(YIELD_PRODUCTION) << " commerce" << pCity->getYieldRate(YIELD_COMMERCE)
+		  << " happy" << pCity->happyLevel() << "/unhappy" << pCity->unhappyLevel(0)
+		  << " health" << pCity->goodHealth() << "/" << pCity->badHealth(false)
+		  << " def" << pCity->getDefenseModifier(false) << "%";
+		int iDef = 0;
+		CLLNode<IDInfo>* pNode = pCity->plot()->headUnitNode();
+		while (pNode != NULL) { CvUnit* pU = ::getUnit(pNode->m_data); pNode = pCity->plot()->nextUnitNode(pNode); if (pU && pU->getOwnerINLINE() == g_iSeat && pU->canDefend()) ++iDef; }
+		s << " defenders" << iDef;
+		if (pCity->isOccupation()) s << " OCCUPIED" << pCity->getOccupationTimer();
+		if (pCity->isDisorder()) s << " DISORDER";
+		s << "\n    queue:";
+		const int n = pCity->getOrderQueueLength();
+		for (int i = 0; i < n; ++i)
+		{
+			const OrderData o = pCity->getOrderData(i);
+			s << " " << orderText(o);
+			if (i == 0) s << "(" << pCity->getProductionTurnsLeft() << ")";
+		}
+		if (n == 0) s << " EMPTY";
+		s << "\n";
+	}
+
+	s << "UNITS\n";
+	for (CvUnit* pUnit = k.firstUnit(&iLoop); pUnit != NULL; pUnit = k.nextUnit(&iLoop)) s << "  " << unitLine(pUnit) << "\n";
+
+	s << "FOREIGN UNITS SEEN (plot: owner type str hp)\n";
+	const CvMap& kMap = GC.getMapINLINE();
+	for (int i = 0; i < kMap.numPlotsINLINE(); ++i)
+	{
+		CvPlot* pPlot = kMap.plotByIndexINLINE(i);
+		if (!pPlot->isVisible(eTeam, false) || pPlot->getNumUnits() == 0) continue;
+		std::map<std::string, int> counts;
+		CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+		while (pNode != NULL)
+		{
+			CvUnit* pUnit = ::getUnit(pNode->m_data);
+			pNode = pPlot->nextUnitNode(pNode);
+			if (pUnit == NULL || pUnit->getTeam() == eTeam || pUnit->isInvisible(eTeam, false)) continue;
+			char b[160];
+			sprintf(b, "P%d %s str%d hp%d", pUnit->getOwnerINLINE(), shortName(GC.getUnitInfo(pUnit->getUnitType()).getType()).c_str(),
+				pUnit->baseCombatStr(), 100 * (pUnit->maxHitPoints() - pUnit->getDamage()) / std::max(1, pUnit->maxHitPoints()));
+			counts[b]++;
+		}
+		if (counts.empty()) continue;
+		s << "  (" << pPlot->getX_INLINE() << "," << pPlot->getY_INLINE() << ")";
+		if (pPlot->getOwnerINLINE() == g_iSeat) s << " IN OWN LAND";
+		for (std::map<std::string, int>::iterator it = counts.begin(); it != counts.end(); ++it)
+		{
+			s << " " << it->first;
+			if (it->second > 1) s << " x" << it->second;
+		}
+		s << "\n";
+	}
+
+	s << "FOREIGN CITIES KNOWN\n";
+	for (int i = 0; i < kMap.numPlotsINLINE(); ++i)
+	{
+		CvPlot* pPlot = kMap.plotByIndexINLINE(i);
+		if (!pPlot->isCity() || !pPlot->isRevealed(eTeam, false)) continue;
+		const PlayerTypes eOwner = pPlot->getRevealedOwner(eTeam, false);
+		if (eOwner == NO_PLAYER || eOwner == g_iSeat) continue;
+		CvCity* pCity = pPlot->getPlotCity();
+		s << "  P" << eOwner << " " << CvString(pCity->getName()).GetCString() << " (" << pPlot->getX_INLINE() << "," << pPlot->getY_INLINE() << ")";
+		if (pPlot->isVisible(eTeam, false)) s << " size" << pCity->getPopulation() << " def" << pCity->getDefenseModifier(false) << "% (seen)";
+		s << "\n";
+	}
+
+	if (!g_events.empty()) s << "EVENTS\n" << g_events;
+	g_events.clear();
+	g_bAlert = false;
+
+	if (bFullMap || !g_bMapShown)
+	{
+		int x0, y0, x1, y1; ownBox(x0, y0, x1, y1);
+		appendMap(s, x0, y0, x1, y1);
+		g_bMapShown = true;
+	}
+	const std::string r = s.str();
+	const int n = std::min((int)r.size(), iSize - 1);
+	memcpy(szBuf, r.c_str(), n);
+	szBuf[n] = 0;
+	return (int)r.size();
+}
+
+// One order line. Returns the length of the reply written to szOut.
+extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* szOut, int iSize)
+{
+	std::ostringstream out;
+	if (g_iSeat < 0) { out << "no play seat"; }
+	else
+	{
+		std::istringstream in(szLine);
+		std::string cmd; in >> cmd;
+		CvPlayerAI& k = seat();
+		if (cmd == "research")
+		{
+			std::string t, mode; in >> t >> mode;
+			const int e = parseType(std::string("TECH_") + t) >= 0 ? parseType(std::string("TECH_") + t) : parseType(t);
+			if (e < 0) out << "unknown tech " << t;
+			else
+			{
+				if (mode != "append") k.clearResearchQueue();
+				out << (k.pushResearch((TechTypes)e, false) ? "research set" : "cannot research that");
+			}
+		}
+		else if (cmd == "slider")
+		{
+			int r = -1, g = -1, c = 0, e = 0; in >> r >> g >> c >> e;
+			if (r < 0 || g < 0 || r + g + c + e != 100) out << "slider needs research gold culture espionage summing to 100";
+			else
+			{
+				k.setCommercePercent(COMMERCE_CULTURE, c); k.setCommercePercent(COMMERCE_ESPIONAGE, e);
+				k.setCommercePercent(COMMERCE_RESEARCH, r); k.setCommercePercent(COMMERCE_GOLD, g);
+				out << "slider " << k.getCommercePercent(COMMERCE_RESEARCH) << "/" << k.getCommercePercent(COMMERCE_GOLD) << "/"
+				    << k.getCommercePercent(COMMERCE_CULTURE) << "/" << k.getCommercePercent(COMMERCE_ESPIONAGE);
+			}
+		}
+		else if (cmd == "build" || cmd == "queue")
+		{
+			int iCity = -1; in >> iCity;
+			CvCity* pCity = k.getCity(iCity);
+			if (pCity == NULL) out << "no city " << iCity;
+			else
+			{
+				if (cmd == "build") pCity->clearOrderQueue();
+				std::string t;
+				while (in >> t)
+				{
+					int e;
+					if ((e = parseType("UNIT_" + t)) >= 0 || (t.compare(0, 5, "UNIT_") == 0 && (e = parseType(t)) >= 0))
+					{
+						if (pCity->canTrain((UnitTypes)e)) { pCity->pushOrder(ORDER_TRAIN, e, -1, false, false, true); out << t << " queued; "; }
+						else out << t << " cannot be trained; ";
+					}
+					else if ((e = parseType("BUILDING_" + t)) >= 0 || (t.compare(0, 9, "BUILDING_") == 0 && (e = parseType(t)) >= 0))
+					{
+						if (pCity->canConstruct((BuildingTypes)e)) { pCity->pushOrder(ORDER_CONSTRUCT, e, -1, false, false, true); out << t << " queued; "; }
+						else out << t << " cannot be built; ";
+					}
+					else if ((e = parseType("PROCESS_" + t)) >= 0)
+					{
+						pCity->pushOrder(ORDER_MAINTAIN, e, -1, false, false, true); out << t << " queued; ";
+					}
+					else if ((e = parseType("PROJECT_" + t)) >= 0)
+					{
+						pCity->pushOrder(ORDER_CREATE, e, -1, false, false, true); out << t << " queued; ";
+					}
+					else out << "unknown " << t << "; ";
+				}
+			}
+		}
+		else if (cmd == "move" || cmd == "attack" || cmd == "moveto")
+		{
+			int id, x, y; in >> id >> x >> y;
+			CvUnit* pUnit = ownUnit(id);
+			if (pUnit == NULL) out << "no unit " << id;
+			else
+			{
+				const int iFlags = (cmd == "attack") ? MOVE_DIRECT_ATTACK : 0;
+				pUnit->getGroup()->pushMission(MISSION_MOVE_TO, x, y, iFlags, false, true);
+				out << "unit " << id << " now at (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ")";
+			}
+		}
+		else if (cmd == "group")
+		{
+			int id; in >> id;
+			CvUnit* pHead = ownUnit(id);
+			int other;
+			while (pHead != NULL && in >> other)
+			{
+				CvUnit* pUnit = ownUnit(other);
+				if (pUnit != NULL && pUnit->plot() == pHead->plot()) pUnit->joinGroup(pHead->getGroup());
+				else out << other << " not on the same plot; ";
+			}
+			if (pHead != NULL) out << "group of " << pHead->getGroup()->getNumUnits();
+		}
+		else if (cmd == "split")
+		{
+			int id; in >> id;
+			CvUnit* pUnit = ownUnit(id);
+			if (pUnit != NULL) { pUnit->joinGroup(NULL); out << "split"; }
+		}
+		else if (cmd == "mission" || cmd == "fortify" || cmd == "sleep" || cmd == "skip" || cmd == "heal" || cmd == "sentry" ||
+		         cmd == "found" || cmd == "pillage" || cmd == "bombard" || cmd == "buildimp")
+		{
+			int id; in >> id;
+			std::string m = cmd;
+			int d1 = -1, d2 = -1;
+			if (cmd == "mission") { in >> m; in >> d1 >> d2; }
+			else if (cmd == "buildimp") { std::string b; in >> b; m = "BUILD"; d1 = parseType("BUILD_" + b) >= 0 ? parseType("BUILD_" + b) : parseType(b); }
+			std::string mt = m; for (size_t i = 0; i < mt.size(); ++i) mt[i] = (char)toupper(mt[i]);
+			if (mt.compare(0, 8, "MISSION_") != 0) mt = "MISSION_" + mt;
+			const int eMission = parseType(mt);
+			CvUnit* pUnit = ownUnit(id);
+			if (pUnit == NULL) out << "no unit " << id;
+			else if (eMission < 0) out << "unknown mission " << mt;
+			else if (!pUnit->getGroup()->canStartMission(eMission, d1, d2, pUnit->plot())) out << mt << " not possible here";
+			else { pUnit->getGroup()->pushMission((MissionTypes)eMission, d1, d2, 0, false, true); out << mt << " started"; }
+		}
+		else if (cmd == "automate")
+		{
+			int id; std::string what; in >> id >> what;
+			CvUnit* pUnit = ownUnit(id);
+			const int e = parseType(what == "explore" ? "AUTOMATE_EXPLORE" : (what == "build" ? "AUTOMATE_BUILD" : what.c_str()));
+			if (pUnit == NULL || e < 0) out << "no unit or unknown automation";
+			else { pUnit->getGroup()->setAutomateType((AutomateTypes)e); out << "automated"; }
+		}
+		else if (cmd == "work")
+		{
+			int iCity, x, y; in >> iCity >> x >> y;
+			CvCity* pCity = k.getCity(iCity);
+			CvPlot* pPlot = GC.getMapINLINE().plot(x, y);
+			const int iIndex = (pCity != NULL && pPlot != NULL) ? pCity->getCityPlotIndex(pPlot) : -1;
+			if (iIndex < 0) out << "not a plot of that city";
+			else { pCity->alterWorkingPlot(iIndex); out << (pCity->isWorkingPlot(iIndex) ? "working" : "not working") << " (" << x << "," << y << ")"; }
+		}
+		else if (cmd == "command")
+		{
+			int id; std::string c, d; in >> id >> c >> d;
+			CvUnit* pUnit = ownUnit(id);
+			const int e = parseType(c.compare(0, 8, "COMMAND_") == 0 ? c : "COMMAND_" + c);
+			const int iData = d.empty() ? -1 : (isdigit(d[0]) ? atoi(d.c_str()) : parseType(d));
+			if (pUnit == NULL || e < 0) out << "no unit or unknown command";
+			else if (!pUnit->canDoCommand((CommandTypes)e, iData, -1)) out << "command not possible";
+			else { pUnit->doCommand((CommandTypes)e, iData, -1); out << "done"; }
+		}
+		else if (cmd == "civics")
+		{
+			std::vector<CivicTypes> a(GC.getNumCivicOptionInfos());
+			for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) a[i] = k.getCivics((CivicOptionTypes)i);
+			std::string t;
+			while (in >> t)
+			{
+				const int e = parseType("CIVIC_" + t) >= 0 ? parseType("CIVIC_" + t) : parseType(t);
+				if (e < 0) { out << "unknown civic " << t << "; "; continue; }
+				if (!k.canDoCivics((CivicTypes)e)) { out << t << " not allowed yet; "; continue; }
+				a[GC.getCivicInfo((CivicTypes)e).getCivicOptionType()] = (CivicTypes)e;
+			}
+			if (k.canRevolution(&a[0])) { k.revolution(&a[0]); out << "revolution"; }
+			else out << "cannot change to these civics now";
+		}
+		else if (cmd == "declare")
+		{
+			int p; in >> p;
+			const TeamTypes eTeam = GET_PLAYER((PlayerTypes)p).getTeam();
+			if (!GET_TEAM(seatTeam()).canDeclareWar(eTeam)) out << "cannot declare war on P" << p;
+			else { GET_TEAM(seatTeam()).declareWar(eTeam, true, NO_WARPLAN); out << "war declared"; }
+		}
+		else if (cmd == "peace" || cmd == "openborders")
+		{
+			int p; in >> p;
+			std::string r;
+			dealWith((PlayerTypes)p, cmd == "peace" ? TRADE_PEACE_TREATY : TRADE_OPEN_BORDERS, 0, true, r);
+			out << cmd << " with P" << p << ": " << r;
+		}
+		else if (cmd == "city")
+		{
+			int iCity; in >> iCity;
+			CvCity* pCity = k.getCity(iCity);
+			if (pCity == NULL) out << "no city";
+			else
+			{
+				out << CvString(pCity->getName()).GetCString() << ": food " << pCity->getFood() << "/" << pCity->growthThreshold()
+				    << " production " << pCity->getProduction() << " culture " << pCity->getCulture((PlayerTypes)g_iSeat)
+				    << " research " << pCity->getCommerceRate(COMMERCE_RESEARCH) << " gold " << pCity->getCommerceRate(COMMERCE_GOLD)
+				    << " maintenance " << pCity->getMaintenance() << "\n  buildings:";
+				for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
+					if (pCity->getNumRealBuilding((BuildingTypes)i) > 0) out << " " << shortName(typeName(i, "building"));
+				out << "\n  can train:";
+				for (int i = 0; i < GC.getNumUnitInfos(); ++i)
+					if (pCity->canTrain((UnitTypes)i)) out << " " << shortName(typeName(i, "unit")) << "(" << pCity->getProductionTurnsLeft((UnitTypes)i, 0) << ")";
+				out << "\n  can build:";
+				for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
+					if (pCity->canConstruct((BuildingTypes)i)) out << " " << shortName(typeName(i, "building")) << "(" << pCity->getProductionTurnsLeft((BuildingTypes)i, 0) << ")";
+				out << "\n  worked:";
+				for (int i = 0; i < NUM_CITY_PLOTS; ++i)
+				{
+					CvPlot* pPlot = pCity->getCityIndexPlot(i);
+					if (pPlot != NULL && pCity->isWorkingPlot(i))
+						out << " (" << pPlot->getX_INLINE() << "," << pPlot->getY_INLINE() << ")" << pPlot->getYield(YIELD_FOOD) << "/"
+						    << pPlot->getYield(YIELD_PRODUCTION) << "/" << pPlot->getYield(YIELD_COMMERCE);
+				}
+			}
+		}
+		else if (cmd == "plot")
+		{
+			int x, y; in >> x >> y;
+			CvPlot* pPlot = GC.getMapINLINE().plot(x, y);
+			if (pPlot == NULL || !pPlot->isRevealed(seatTeam(), false)) out << "not revealed";
+			else
+			{
+				out << "(" << x << "," << y << ") " << shortName(typeName(pPlot->getTerrainType(), "terrain"))
+				    << (pPlot->isHills() ? " hills" : "") << (pPlot->isPeak() ? " peak" : "") << (pPlot->isRiver() ? " river" : "")
+				    << " feature " << shortName(typeName(pPlot->getFeatureType(), "feature"))
+				    << " bonus " << shortName(typeName(pPlot->getBonusType(seatTeam()), "bonus"))
+				    << " improvement " << shortName(typeName(pPlot->getRevealedImprovementType(seatTeam(), false), "improvement"))
+				    << " owner P" << pPlot->getRevealedOwner(seatTeam(), false)
+				    << " yield " << pPlot->getYield(YIELD_FOOD) << "/" << pPlot->getYield(YIELD_PRODUCTION) << "/" << pPlot->getYield(YIELD_COMMERCE)
+				    << " defence " << pPlot->defenseModifier(seatTeam(), false) << "%"
+				    << (seat().canFound(x, y) ? " can found" : "");
+			}
+		}
+		else if (cmd == "units")
+		{
+			int x, y; in >> x >> y;
+			CvPlot* pPlot = GC.getMapINLINE().plot(x, y);
+			if (pPlot == NULL || !pPlot->isVisible(seatTeam(), false)) out << "not visible";
+			else
+			{
+				CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+				while (pNode != NULL)
+				{
+					CvUnit* pUnit = ::getUnit(pNode->m_data);
+					pNode = pPlot->nextUnitNode(pNode);
+					if (pUnit == NULL || pUnit->isInvisible(seatTeam(), false)) continue;
+					out << "P" << pUnit->getOwnerINLINE() << " " << shortName(GC.getUnitInfo(pUnit->getUnitType()).getType()) << " id" << pUnit->getID()
+					    << " str" << pUnit->baseCombatStr() << " hp" << (pUnit->maxHitPoints() - pUnit->getDamage()) << " promotions:";
+					for (int i = 0; i < GC.getNumPromotionInfos(); ++i) if (pUnit->isHasPromotion((PromotionTypes)i)) out << " " << shortName(typeName(i, "promotion"));
+					out << "\n";
+				}
+			}
+		}
+		else if (cmd == "map")
+		{
+			int x0 = -1, y0 = -1, x1 = -1, y1 = -1; in >> x0 >> y0 >> x1 >> y1;
+			std::ostringstream m;
+			if (x1 < 0) ownBox(x0, y0, x1, y1);
+			appendMap(m, x0, y0, x1, y1);
+			out << m.str();
+		}
+		else out << "unknown order " << cmd;
+	}
+	const std::string r = out.str();
+	const int n = std::min((int)r.size(), iSize - 1);
+	memcpy(szOut, r.c_str(), n);
+	szOut[n] = 0;
+	return n;
+}

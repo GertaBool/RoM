@@ -238,6 +238,102 @@ static const char* graphicsCheckStats()
 	return pfn != NULL ? pfn() : "no check in this DLL";
 }
 
+// The play seat (HarnessPlay.cpp): with HARNESS_PLAY=<player> that seat is human and played from files in
+// HARNESS_PLAY_DIR (default "play"). On each of its turns the harness writes view.<n>.txt and waits for
+// cmd.<n>.txt; each line is an order (HH_playCommand), and the replies go to reply.<n>.txt. "end" ends the
+// turn; "auto <k>" ends this turn and the next k-1 unless HH_playInterrupt stops them; "view" (or no end)
+// writes a new view after the orders have run; "mapview" adds the full map to it.
+struct PlaySeat
+{
+	typedef int (*InitFn)(int);
+	typedef int (*ReadyFn)();
+	typedef void (*EndFn)();
+	typedef int (*InterruptFn)(char*, int);
+	typedef int (*ViewFn)(char*, int, int);
+	typedef int (*CommandFn)(const char*, char*, int);
+	InitFn init; ReadyFn ready; EndFn end; InterruptFn interrupt; ViewFn view; CommandFn command;
+	bool bOn; int iAuto; int iSeq; bool bFullMap; std::string dir;
+	PlaySeat() : init(NULL), ready(NULL), end(NULL), interrupt(NULL), view(NULL), command(NULL), bOn(false), iAuto(0), iSeq(0), bFullMap(false) {}
+	void setup()
+	{
+		if (getenv("HARNESS_PLAY") == NULL) return;
+		HMODULE hDll = GetModuleHandleA("CvGameCoreDLL.dll");
+		init = (InitFn)GetProcAddress(hDll, "HH_playInit"); ready = (ReadyFn)GetProcAddress(hDll, "HH_playReady");
+		end = (EndFn)GetProcAddress(hDll, "HH_playEndTurn"); interrupt = (InterruptFn)GetProcAddress(hDll, "HH_playInterrupt");
+		view = (ViewFn)GetProcAddress(hDll, "HH_playView"); command = (CommandFn)GetProcAddress(hDll, "HH_playCommand");
+		if (!init || !ready || !end || !interrupt || !view || !command) { harnessLog("HARNESS_PLAY: this DLL has no play seat\n"); return; }
+		dir = getenv("HARNESS_PLAY_DIR") != NULL ? getenv("HARNESS_PLAY_DIR") : "play";
+		CreateDirectoryA(dir.c_str(), NULL);
+		bOn = init(atoi(getenv("HARNESS_PLAY"))) == 1;
+		harnessLog("play seat %s: %s, files in %s\n", getenv("HARNESS_PLAY"), bOn ? "human" : "not set", dir.c_str());
+	}
+	std::string file(const char* kind, int n) const
+	{
+		char b[64]; sprintf(b, "\\%s.%d.txt", kind, n);
+		return dir + b;
+	}
+	// Called before each update: when the seat waits for orders, take them
+	void step()
+	{
+		if (!bOn || ready() != 1) return;
+		if (iAuto > 0)
+		{
+			char why[512];
+			if (interrupt(why, sizeof(why)) == 0) { --iAuto; end(); return; }
+			harnessLog("play: auto stopped: %s\n", why);
+			iAuto = 0;
+		}
+		static std::vector<char> buf(1 << 21);
+		const int n = view(&buf[0], (int)buf.size(), bFullMap ? 1 : 0);
+		bFullMap = false;
+		const std::string tmp = file("view", iSeq) + ".tmp";
+		FILE* f = fopen(tmp.c_str(), "wb");
+		if (f != NULL) { fwrite(&buf[0], 1, std::min(n, (int)buf.size() - 1), f); fclose(f); }
+		MoveFileA(tmp.c_str(), file("view", iSeq).c_str());
+		const std::string cmd = file("cmd", iSeq);
+		for (;;)
+		{
+			FILE* c = fopen(cmd.c_str(), "rb");
+			if (c != NULL)
+			{
+				std::string all; char line[4096];
+				while (fgets(line, sizeof(line), c) != NULL) all += line;
+				fclose(c);
+				run(all);
+				break;
+			}
+			Sleep(200);
+		}
+		++iSeq;
+	}
+	void run(const std::string& all)
+	{
+		std::string reply;
+		bool bEnd = false;
+		size_t i = 0;
+		while (i < all.size())
+		{
+			size_t j = all.find('\n', i);
+			if (j == std::string::npos) j = all.size();
+			std::string line = all.substr(i, j - i);
+			i = j + 1;
+			while (!line.empty() && (line[line.size() - 1] == '\r' || line[line.size() - 1] == ' ')) line.erase(line.size() - 1);
+			if (line.empty() || line[0] == '#') continue;
+			if (line == "end") { bEnd = true; continue; }
+			if (line.compare(0, 5, "auto ") == 0 && line.size() > 5 && line.find_first_not_of("0123456789", 5) == std::string::npos) { iAuto = std::max(0, atoi(line.c_str() + 5) - 1); bEnd = true; continue; }
+			if (line == "view") continue;
+			if (line == "mapview") { bFullMap = true; continue; }
+			static char out[1 << 18];
+			command(line.c_str(), out, sizeof(out));
+			reply += "> " + line + "\n" + out + "\n";
+		}
+		FILE* f = fopen(file("reply", iSeq).c_str(), "wb");
+		if (f != NULL) { fwrite(reply.c_str(), 1, reply.size(), f); fclose(f); }
+		harnessLog("play: turn %d orders %d%s\n", HH_gameTurn(), iSeq, bEnd ? " end" : "");
+		if (bEnd) end();
+	}
+};
+
 static void scenarioRun(const char* szScn, const char* szSpeed, const char* szHandicap, unsigned int uiSeed,
 	int iTurns, const char* szOut, int iDetailEvery)
 {
@@ -264,6 +360,8 @@ static void scenarioRun(const char* szScn, const char* szSpeed, const char* szHa
 		pfn();
 		harnessLog("graphics set up: %s\n", harnessGraphicsStats());
 	}
+	PlaySeat play;
+	play.setup();
 	FILE* f = fopen(szOut, "w");
 	if (f == NULL) { harnessLog("cannot write %s\n", szOut); return; }
 	static std::vector<char> buf(1 << 20);
@@ -296,6 +394,7 @@ static void scenarioRun(const char* szScn, const char* szSpeed, const char* szHa
 			if (bGraphics) harnessLog("graphics turn %d: %s; %s\n", iTurn, harnessGraphicsStats(), graphicsCheckStats());
 			if (iTurn - iStart >= iTurns || HH_gameState() != 0) break;
 		}
+		play.step();
 		HH_update();
 		if (bGraphics) graphicsCheck(iUpdates);
 		if (++iUpdates > 100000) { harnessLog("turn %d did not finish after %ld updates\n", iTurn, iUpdates); break; }
@@ -316,7 +415,10 @@ static void saveRun(const char* szInit, const char* szGame, int iTurns, const ch
 	harnessLog("save %s: result %d\n%s", szGame, iAlive, log);
 	if (iAlive <= 0) return;
 	// The harness cannot press "end turn": human seats play as AI (autorun).
+	// With HARNESS_PLAY the seat stays human and is played from files (PlaySeat); other human seats are not expected.
+	if (getenv("HARNESS_PLAY") == NULL)
 	harnessLog("autoplay: %d human seat(s) handed to the AI\n", HH_autoPlayHumans(iTurns + 1));
+
 	// HARNESS_GRAPHICS=1: graphics initialised as by the executable after loading, with a moving camera
 	// (HarnessHooks.cpp); HARNESS_DEFINES overrides defines, e.g. GRAPHICS_PAGING=0.
 	const bool bGraphics = getenv("HARNESS_GRAPHICS") != NULL;
@@ -342,6 +444,8 @@ static void saveRun(const char* szInit, const char* szGame, int iTurns, const ch
 	DWORD uiTurnStart = GetTickCount();
 	long iUpdates = 0;
 	harnessProfileReset();
+	PlaySeat play;
+	play.setup();
 	for (;;)
 	{
 		const int iTurn = HH_gameTurn();
@@ -365,6 +469,7 @@ static void saveRun(const char* szInit, const char* szGame, int iTurns, const ch
 			maybeSnapshot(szOut, iTurn);
 			if (iTurn - iStart >= iTurns || HH_gameState() != 0) break;
 		}
+		play.step();
 		HH_update();
 		if (bGraphics) graphicsCheck(iUpdates);
 		++iUpdates;

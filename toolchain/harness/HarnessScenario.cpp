@@ -450,9 +450,12 @@ void HH_noteBombard(CvUnit* pUnit, CvPlot* pPlot, int iKind)
 }
 
 // Called by the DLL when a battle ends; the attacker is the unit with a pending record.
+void HH_playNoteCombat(CvUnit* pWinner, CvUnit* pLoser);
+void HH_playNoteWar(bool bWar, TeamTypes eTeam, TeamTypes eOther);
 void HH_noteCombatResult(CvUnit* pWinner, CvUnit* pLoser)
 {
 	if (pWinner == NULL || pLoser == NULL) return;
+	HH_playNoteCombat(pWinner, pLoser);
 	HH_oracleCombatResult(pWinner, pLoser);
 	std::map<int, std::pair<int, int> >::iterator ita = g_pendingAssault.find(unitKey(pWinner));
 	if (ita != g_pendingAssault.end())
@@ -480,6 +483,7 @@ void HH_noteCombatResult(CvUnit* pWinner, CvUnit* pLoser)
 // many other wars the target is fighting.
 void HH_noteChangeWar(bool bWar, TeamTypes eTeam, TeamTypes eOther)
 {
+	HH_playNoteWar(bWar, eTeam, eOther);
 	CvGame& kGame = GC.getGameINLINE();
 	std::ostringstream o;
 	o << "{\"" << (bWar ? "war" : "peace") << "\":[" << (int)eTeam << "," << (int)eOther << "],\"t\":" << kGame.getGameTurn();

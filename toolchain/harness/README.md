@@ -146,6 +146,62 @@ Diagnostics in the state files, off by default because they run extra searches:
 | `HARNESS_WAR_DIAG=1` | per AI team (on its leader's entry), `war`: the gates of `CvTeamAI::AI_doWar` at that moment. Whether it considers a new war (no war plan, or enemy power percent below 45), its war plans, the overall check, the handicap's declare-war probability, its power as the war tests use it, the per-mille chance of trying a total, limited or dogpile war this turn, and its leader's war ratios. Then per team it has met, `targets`: attitude, no-war probability, the per-mille chance that each path's no-war roll passes, whether war can be declared, land target, vassal, `AI_startWarVal`, and both sides of each power test (total near and far, limited, dogpile with the target's other enemies, and the dogpile reach test). Also the hegemon the team sees (`AI_balanceHegemon`, -1 for none); the no-war probability is `AI_balanceNoWarProb`. On a source without the balance change (GitLab main, for one), `build_dll.sh` leaves `HARNESS_BALANCE` off: the hegemon is -1 and the no-war probability is `AI_noWarAttitudeProb`, the one `AI_doWar` uses there Reads only; the protected ratio functions are reproduced from the leader fields |
 | `HARNESS_HISTORY_DIAG=1` | what the save remembers: each player's per-turn score, economy, industry, agriculture, power and culture history from turn 0, research progress and queue, cost terms, every unit (type, role, experience, position), the AI's value of every civic it may adopt; for the game, the replay messages (city foundings, civic adoptions, wars, first techs) and the number of units of each type created |
 
+## The play seat (`HARNESS_PLAY=<player>`)
+
+One seat played from outside, turn by turn, as the human (`HarnessPlay.cpp`; prediction P21). The seat's
+init-core slot is taken, so the game's own human rules apply to it:
+- no AI research, civics, slider, production, hurry, draft, upgrades or diplomacy;
+- the city governor works its tiles as it does for a human;
+- its units move only on orders, or when automated (a human option).
+
+The other seats stay AI. Works in scenario and save mode; in save mode the seat is not handed to the AI.
+
+**Each turn of the seat.**
+1. The harness writes `view.<n>.txt` to `HARNESS_PLAY_DIR` (default `play`).
+2. It waits for `cmd.<n>.txt`, runs each line through `HH_playCommand` and writes the replies to
+   `reply.<n>.txt`.
+3. The last line decides what happens next:
+   - `end` ends the turn;
+   - `auto <k>` also ends the next `k-1` turns, unless `HH_playInterrupt` stops them;
+   - with neither, a new view is written once the orders have run (`mapview` adds the map).
+
+**The view holds only what the seat's team knows:**
+- its gold, slider, research and queue, and civics;
+- the players it has met, with war state, attitude, score and cities;
+- its cities (yields, growth, defence, defenders, queue) and its units (moves, strength, experience, the
+  promotions on offer, mission or activity);
+- foreign units on plots it sees, and revealed foreign cities (size and defence only while seen);
+- the combat and war events of the seat since the last view;
+- on the first view, and on request, a map of revealed plots and an ownership map.
+
+**Orders.** Each runs through the game's own functions; an order the rules refuse is reported, not forced.
+
+| Order | Effect |
+|---|---|
+| `research <TECH> [append]` | `pushResearch`; without `append` the queue is cleared first |
+| `slider <research> <gold> <culture> <espionage>` | `setCommercePercent`, summing to 100 |
+| `build <city> <TYPE>...`, `queue <city> <TYPE>...` | `pushOrder` (units, buildings, processes, projects); `build` replaces the queue |
+| `move`, `attack <unit> <x> <y>` | `MISSION_MOVE_TO` (`attack`: `MOVE_DIRECT_ATTACK`) |
+| `fortify`, `sleep`, `skip`, `heal`, `sentry`, `found`, `pillage`, `bombard <unit>` | the mission of that name |
+| `buildimp <unit> <BUILD>`, `mission <unit> <MISSION> [d1 d2]` | any mission |
+| `automate <unit> build\|explore`, `command <unit> <COMMAND> [data]` | `setAutomateType`, `doCommand` (promotions, upgrades) |
+| `group <unit> <unit>...`, `split <unit>` | `joinGroup` |
+| `work <city> <x> <y>` | `alterWorkingPlot` |
+| `civics <CIVIC>...` | `revolution`, only with civics `canDoCivics` allows |
+| `declare <player>`, `peace <player>`, `openborders <player>` | `declareWar`; deals the other side accepts by `AI_considerOffer` |
+| `city <id>`, `plot <x> <y>`, `units <x> <y>`, `map [x0 y0 x1 y1]` | queries |
+
+**What stops `auto`:**
+- one of the seat's combat or war events;
+- a city without orders;
+- no research;
+- an idle unit;
+- a newly seen unit of a team at war near its cities (3 plots) or in its land;
+- a newly seen stack of two or more attack units of one owner at peace near its cities or in its land.
+
+`play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
+With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
+
 ## The mod's Python (`HARNESS_PYTHON=1`)
 
 With `HARNESS_PYTHON=1` the harness runs the mod's Python for real instead of the inert stand-in, doing
@@ -376,6 +432,7 @@ regression check, next to game outcomes and human play.
 | `HarnessScenario.cpp` | Scenario and save loading, per-turn telemetry, stuck-turn reports, the C++ forms of the score and gold callbacks |
 | `HarnessRoM.cpp`, `gen_rom_tables.py` | The C++ forms of RoM's building rules and events, and the table generator |
 | `HarnessOracle.cpp` | The expert oracle: decision records scored against a one-turn expert policy |
+| `HarnessPlay.cpp`, `play.sh` | The play seat: one seat played turn by turn from outside, as the human |
 | `HarnessPeek.h` | Saves and restores the AI's caches around the telemetry and diagnostics |
 | `HarnessState.cpp` | The state files and their diagnostics |
 | `sav2dat.py`, `wbs2scn.py` | Save and WorldBuilder converters |
