@@ -199,6 +199,13 @@ The other seats stay AI. Works in scenario and save mode; in save mode the seat 
 - a newly seen unit of a team at war near its cities (3 plots) or in its land;
 - a newly seen stack of two or more attack units of one owner at peace near its cities or in its land.
 
+**Awareness (P22).** Every view ends with an OPTIONS section: per civic option the civics allowed besides the one
+held, the units and buildings any city can make with the fewest turns, the upgrades possible, the resources
+connected, and per city the attack units seen within three plots against its defenders; `+` marks what is new
+since the last view. `pedia.py <records.json> <TYPE>` is the encyclopedia: every set field of a rule record as
+the DLL loads it (`research/ai-warfare/tools/xmlread.py`), and every record field that names it, so what a tech
+unlocks, what a resource enables and what upgrades to what. It reads the rule data, not the game's text.
+
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
 

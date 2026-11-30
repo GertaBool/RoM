@@ -243,6 +243,127 @@ namespace
 		if (bAlert) g_bAlert = true;
 	}
 
+
+	std::set<std::string> g_lastOptions;   // option items shown in the last view, to mark new ones
+
+	// What the seat could do now that a player must not overlook: civics allowed besides those held, the build
+	// menu of all its cities, unit upgrades, its resources, and the threat next to each city. "+" marks an item
+	// that was not on the list at the last view.
+	void appendOptions(std::ostringstream& s)
+	{
+		CvPlayerAI& k = seat();
+		const TeamTypes eTeam = seatTeam();
+		std::set<std::string> now;
+		std::string line;
+		#define OPT(key, text) { now.insert(key); line += (g_lastOptions.find(key) == g_lastOptions.end() && !g_lastOptions.empty() ? " +" : " "); line += text; }
+		s << "OPTIONS (+ = new since the last view)\n  civics allowed:";
+		for (int iOpt = 0; iOpt < GC.getNumCivicOptionInfos(); ++iOpt)
+		{
+			line.clear();
+			for (int c = 0; c < GC.getNumCivicInfos(); ++c)
+			{
+				if (GC.getCivicInfo((CivicTypes)c).getCivicOptionType() != iOpt || k.getCivics((CivicOptionTypes)iOpt) == c) continue;
+				if (!k.canDoCivics((CivicTypes)c)) continue;
+				const std::string n = shortName(typeName(c, "civic"));
+				OPT("civic " + n, n);
+			}
+			if (!line.empty())
+				s << "\n    " << shortName(GC.getCivicOptionInfo((CivicOptionTypes)iOpt).getType()) << " (holds "
+				  << shortName(typeName(k.getCivics((CivicOptionTypes)iOpt), "civic")) << "):" << line;
+		}
+		int iLoop;
+		std::map<std::string, std::pair<int, std::string> > units, buildings;   // name -> fewest turns, city
+		for (CvCity* pCity = k.firstCity(&iLoop); pCity != NULL; pCity = k.nextCity(&iLoop))
+		{
+			const std::string cn = CvString(pCity->getName()).GetCString();
+			for (int u = 0; u < GC.getNumUnitInfos(); ++u)
+			{
+				if (!pCity->canTrain((UnitTypes)u)) continue;
+				const std::string n = shortName(typeName(u, "unit"));
+				const int iTurns = pCity->getProductionTurnsLeft((UnitTypes)u, 0);
+				if (units.find(n) == units.end() || iTurns < units[n].first) units[n] = std::make_pair(iTurns, cn);
+			}
+			for (int b = 0; b < GC.getNumBuildingInfos(); ++b)
+			{
+				if (!pCity->canConstruct((BuildingTypes)b)) continue;
+				const std::string n = shortName(typeName(b, "building"));
+				const int iTurns = pCity->getProductionTurnsLeft((BuildingTypes)b, 0);
+				if (buildings.find(n) == buildings.end() || iTurns < buildings[n].first) buildings[n] = std::make_pair(iTurns, cn);
+			}
+		}
+		line.clear();
+		for (std::map<std::string, std::pair<int, std::string> >::iterator it = units.begin(); it != units.end(); ++it)
+		{
+			char b[64]; sprintf(b, "%s(%d)", it->first.c_str(), it->second.first);
+			OPT("unit " + it->first, b);
+		}
+		s << "\n  units (fewest turns in any city):" << line;
+		line.clear();
+		for (std::map<std::string, std::pair<int, std::string> >::iterator it = buildings.begin(); it != buildings.end(); ++it)
+		{
+			char b[64]; sprintf(b, "%s(%d)", it->first.c_str(), it->second.first);
+			OPT("building " + it->first, b);
+		}
+		s << "\n  buildings (fewest turns in any city):" << (line.empty() ? std::string(" none") : line);
+		line.clear();
+		std::set<std::string> seenUp;
+		for (CvUnit* pUnit = k.firstUnit(&iLoop); pUnit != NULL; pUnit = k.nextUnit(&iLoop))
+		{
+			for (int u = 0; u < GC.getNumUnitInfos(); ++u)
+			{
+				if (!pUnit->canUpgrade((UnitTypes)u)) continue;
+				const std::string n = shortName(typeName(pUnit->getUnitType(), "unit")) + "->" + shortName(typeName(u, "unit"));
+				if (seenUp.insert(n).second) { char b[96]; sprintf(b, "%s(%d gold)", n.c_str(), pUnit->upgradePrice((UnitTypes)u)); OPT("upgrade " + n, b); }
+			}
+		}
+		s << "\n  upgrades possible now:" << (line.empty() ? std::string(" none") : line);
+		line.clear();
+		for (int i = 0; i < GC.getNumBonusInfos(); ++i)
+		{
+			if (k.getNumAvailableBonuses((BonusTypes)i) <= 0) continue;
+			char b[64]; sprintf(b, "%s(%d)", shortName(typeName(i, "bonus")).c_str(), k.getNumAvailableBonuses((BonusTypes)i));
+			OPT("bonus " + shortName(typeName(i, "bonus")), b);
+		}
+		s << "\n  resources connected:" << (line.empty() ? std::string(" none") : line);
+		s << "\n  threats (attack units seen within 3 plots of a city: owner, war, units, summed strength; own defenders):";
+		const CvMap& kMap = GC.getMapINLINE();
+		for (CvCity* pCity = k.firstCity(&iLoop); pCity != NULL; pCity = k.nextCity(&iLoop))
+		{
+			std::map<int, std::pair<int, int> > byOwner;   // owner -> units, strength
+			for (int dx = -3; dx <= 3; ++dx) for (int dy = -3; dy <= 3; ++dy)
+			{
+				CvPlot* pPlot = plotXY(pCity->getX_INLINE(), pCity->getY_INLINE(), dx, dy);
+				if (pPlot == NULL || !pPlot->isVisible(eTeam, false)) continue;
+				CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+				while (pNode != NULL)
+				{
+					CvUnit* pUnit = ::getUnit(pNode->m_data);
+					pNode = pPlot->nextUnitNode(pNode);
+					if (pUnit == NULL || pUnit->getTeam() == eTeam || pUnit->isInvisible(eTeam, false) || !pUnit->canAttack()) continue;
+					byOwner[pUnit->getOwnerINLINE()].first++;
+					byOwner[pUnit->getOwnerINLINE()].second += pUnit->baseCombatStr();
+				}
+			}
+			if (byOwner.empty()) continue;
+			int iDef = 0, iDefStr = 0;
+			CLLNode<IDInfo>* pNode = pCity->plot()->headUnitNode();
+			while (pNode != NULL)
+			{
+				CvUnit* pU = ::getUnit(pNode->m_data);
+				pNode = pCity->plot()->nextUnitNode(pNode);
+				if (pU != NULL && pU->getOwnerINLINE() == g_iSeat && pU->canDefend()) { ++iDef; iDefStr += pU->baseCombatStr(); }
+			}
+			s << "\n    " << CvString(pCity->getName()).GetCString() << " (" << pCity->getX_INLINE() << "," << pCity->getY_INLINE() << ") defenders "
+			  << iDef << " str" << iDefStr << " def" << pCity->getDefenseModifier(false) << "%:";
+			for (std::map<int, std::pair<int, int> >::iterator it = byOwner.begin(); it != byOwner.end(); ++it)
+				s << " P" << it->first << (GET_TEAM(eTeam).isAtWar(GET_PLAYER((PlayerTypes)it->first).getTeam()) ? " WAR " : " peace ")
+				  << it->second.first << " units str" << it->second.second << ";";
+		}
+		s << "\n";
+		#undef OPT
+		g_lastOptions = now;
+	}
+
 	bool dealWith(PlayerTypes eOther, TradeableItems eItem, int iData, bool bBothSides, std::string& out)
 	{
 		CLinkList<TradeData> ourList, theirList;
@@ -512,6 +633,7 @@ extern "C" __declspec(dllexport) int HH_playView(char* szBuf, int iSize, int bFu
 		s << "\n";
 	}
 
+	appendOptions(s);
 	if (!g_events.empty()) s << "EVENTS\n" << g_events;
 	g_events.clear();
 	g_bAlert = false;
