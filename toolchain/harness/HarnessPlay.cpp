@@ -1370,3 +1370,84 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	szBuf[n] = 0;
 	return (int)sOut.size();
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// HH_perturb (prediction P25, the economy levers H13): one-time changes to one player right after a save is loaded,
+// to measure what each is worth. spec: items separated by ';':
+//   gold=N                 N gold
+//   tech=TECH_A,TECH_B     technologies, given at once (no research cost)
+//   pop=N                  N citizens added to every city
+//   settler=N, worker=N    that many Settlers or Workers at the capital (the AI founds and works them)
+//   civics=CIVIC_A,CIVIC_B the civics switched to at once by revolution (anarchy and the revolution timer as usual)
+// The text of what was done is written to szOut.
+extern "C" __declspec(dllexport) int HH_perturb(int iPlayer, const char* szSpec, char* szOut, int iSize)
+{
+	std::ostringstream out;
+	if (iPlayer < 0 || iPlayer >= MAX_CIV_PLAYERS || !GET_PLAYER((PlayerTypes)iPlayer).isAlive()) out << "no such player";
+	else
+	{
+		CvPlayerAI& k = GET_PLAYER((PlayerTypes)iPlayer);
+		std::string spec(szSpec != NULL ? szSpec : "");
+		size_t i = 0;
+		while (i < spec.size())
+		{
+			size_t j = spec.find(';', i);
+			if (j == std::string::npos) j = spec.size();
+			const std::string item = spec.substr(i, j - i);
+			i = j + 1;
+			const size_t e = item.find('=');
+			if (e == std::string::npos) continue;
+			const std::string key = item.substr(0, e), val = item.substr(e + 1);
+			CvCity* pCapital = k.getCapitalCity();
+			if (key == "gold") { k.changeGold(atoi(val.c_str())); out << "gold " << val << "; "; }
+			else if (key == "tech")
+			{
+				size_t a = 0;
+				while (a < val.size())
+				{
+					size_t b = val.find(',', a); if (b == std::string::npos) b = val.size();
+					const std::string t = val.substr(a, b - a); a = b + 1;
+					const int eT = GC.getInfoTypeForString(t.c_str(), true);
+					if (eT < 0) { out << "unknown tech " << t << "; "; continue; }
+					GET_TEAM(k.getTeam()).setHasTech((TechTypes)eT, true, (PlayerTypes)iPlayer, false, false);
+					out << "tech " << t << "; ";
+				}
+			}
+			else if (key == "pop")
+			{
+				int iCity, n = 0;
+				for (CvCity* pCity = k.firstCity(&iCity); pCity != NULL; pCity = k.nextCity(&iCity)) { pCity->changePopulation(atoi(val.c_str())); ++n; }
+				out << "pop " << val << " in " << n << " cities; ";
+			}
+			else if ((key == "settler" || key == "worker") && pCapital != NULL)
+			{
+				const int eU = GC.getInfoTypeForString(key == "settler" ? "UNIT_SETTLER" : "UNIT_WORKER", true);
+				const int eAI = GC.getInfoTypeForString(key == "settler" ? "UNITAI_SETTLE" : "UNITAI_WORKER", true);
+				for (int n = 0; n < atoi(val.c_str()); ++n) k.initUnit((UnitTypes)eU, pCapital->getX_INLINE(), pCapital->getY_INLINE(), (UnitAITypes)eAI);
+				out << key << " x" << val << "; ";
+			}
+			else if (key == "civics")
+			{
+				std::vector<CivicTypes> a(GC.getNumCivicOptionInfos());
+				for (int o = 0; o < GC.getNumCivicOptionInfos(); ++o) a[o] = k.getCivics((CivicOptionTypes)o);
+				size_t p = 0;
+				while (p < val.size())
+				{
+					size_t q = val.find(',', p); if (q == std::string::npos) q = val.size();
+					const std::string c = val.substr(p, q - p); p = q + 1;
+					const int eC = GC.getInfoTypeForString(c.c_str(), true);
+					if (eC < 0) { out << "unknown civic " << c << "; "; continue; }
+					a[GC.getCivicInfo((CivicTypes)eC).getCivicOptionType()] = (CivicTypes)eC;
+				}
+				if (k.canRevolution(&a[0])) { k.revolution(&a[0]); out << "revolution (" << k.getAnarchyTurns() << " anarchy turns); "; }
+				else out << "revolution not possible now (anarchy " << k.isAnarchy() << ", timer " << k.getRevolutionTimer() << "); ";
+			}
+			else out << "unknown item " << item << "; ";
+		}
+	}
+	const std::string r = out.str();
+	const int n = std::min((int)r.size(), iSize - 1);
+	memcpy(szOut, r.c_str(), n);
+	szOut[n] = 0;
+	return n;
+}

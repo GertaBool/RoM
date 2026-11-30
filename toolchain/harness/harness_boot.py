@@ -188,9 +188,24 @@ def harness_rev_watch():
         (pCity, it) = pPlayer.nextCity(it, False)
     text = u'\n'.join([unicode(x) for x in out])
     # The screen marks each factor's weight by its grey shade (brighter = stronger): keep the shade as a number
-    text = _re.sub(u'<color=(\\d+),\\d+,\\d+,\\d+>([^<,\\n]*)', lambda m: u'%s(weight %s)' % (m.group(2).strip(), m.group(1)) if m.group(1) != u'255' else m.group(2), text)
+    def _weight(m):   # Python 2.4: no conditional expressions
+        if m.group(1) == u'255': return m.group(2)
+        return u'%s(weight %s)' % (m.group(2).strip(), m.group(1))
+    text = _re.sub(u'<color=(\\d+),\\d+,\\d+,\\d+>([^<,\\n]*)', _weight, text)
     return text.encode('ascii', 'replace')
 CvAppInterface.harness_rev_watch = harness_rev_watch
+
+# HH_pyGameLoad (save mode): the OnLoad event of a loaded game, with the data onSave hands out now.
+def harness_on_load():
+    import CvEventInterface
+    try:
+        import cPickle as pickle
+    except ImportError:
+        import pickle
+    data = CvAppInterface.onSave()
+    CvAppInterface.onLoad([data])
+    return 1
+CvAppInterface.harness_on_load = harness_on_load
 
 # HARNESS_PY_PROBE=<file>: run that file now (diagnostics: wrap mod functions, count events).
 if os.environ.get('HARNESS_PY_PROBE'):

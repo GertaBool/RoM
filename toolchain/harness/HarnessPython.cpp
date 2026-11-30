@@ -165,3 +165,19 @@ extern "C" __declspec(dllexport) int HH_pyGameStart()
 	CvEventReporter::getInstance().gameStart();
 	return iPre;
 }
+
+// What the executable does when a save is loaded: the Python side gets the OnLoad event with the data its own
+// onSave handed to the save (here the data its onSave hands out now: the handlers' current state), so every handler
+// that initialises on a load (the Revolution mod, for one) does. The saved game itself, scripted data included, is
+// in the DLL's stream, which HH_loadSave has read. Returns 1 when the helper ran.
+extern "C" __declspec(dllexport) int HH_pyGameLoad()
+{
+	if (!g_bPython) return 0;
+	if (GC.getGameINLINE().getActivePlayer() == NO_PLAYER)
+	{
+		GC.getGameINLINE().setActivePlayer((PlayerTypes)(getenv("HARNESS_ACTIVE") != NULL ? atoi(getenv("HARNESS_ACTIVE")) : 0), false);
+	}
+	long l = 0;
+	HH_pyCall("CvAppInterface", "preGameStart", NULL, 0, NULL, NULL);
+	return HH_pyCall("CvAppInterface", "harness_on_load", NULL, 1, &l, NULL) == 1 ? (int)l : 0;
+}

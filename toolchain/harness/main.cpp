@@ -425,11 +425,32 @@ static void saveRun(const char* szInit, const char* szGame, int iTurns, const ch
 	const int iAlive = HH_loadSave(szInit, szGame, log, sizeof(log));
 	harnessLog("save %s: result %d\n%s", szGame, iAlive, log);
 	if (iAlive <= 0) return;
+	// HARNESS_PYTHON: the mod's Python gets the OnLoad event the executable fires on a load (HarnessPython.cpp),
+	// before the human seats are handed to the AI, as in the game.
+	if (getenv("HARNESS_PYTHON") != NULL)
+	{
+		typedef int (*LoadFn)();
+		HMODULE hDll = GetModuleHandleA("CvGameCoreDLL.dll");
+		const LoadFn pfn = hDll != NULL ? (LoadFn)GetProcAddress(hDll, "HH_pyGameLoad") : NULL;
+		harnessLog("python: OnLoad %s\n", (pfn != NULL && pfn() == 1) ? "fired" : "failed");
+	}
 	// The harness cannot press "end turn": human seats play as AI (autorun).
 	// With HARNESS_PLAY the seat stays human and is played from files (PlaySeat); other human seats are not expected.
 	if (getenv("HARNESS_PLAY") == NULL)
 	harnessLog("autoplay: %d human seat(s) handed to the AI\n", HH_autoPlayHumans(iTurns + 1));
 
+	// HARNESS_PERTURB=<spec>, HARNESS_PERTURB_PLAYER=<player>: one-time changes to that player after the load (HarnessPlay.cpp,
+	// HH_perturb: gold, technologies, citizens per city, Settlers, Workers, a civic switch): the value of each lever in the economy.
+	if (getenv("HARNESS_PERTURB") != NULL && getenv("HARNESS_PERTURB_PLAYER") != NULL)
+	{
+		typedef int (*PerturbFn)(int, const char*, char*, int);
+		HMODULE hDll = GetModuleHandleA("CvGameCoreDLL.dll");
+		const PerturbFn pfn = hDll != NULL ? (PerturbFn)GetProcAddress(hDll, "HH_perturb") : NULL;
+		char szDone[2048];
+		if (pfn == NULL) { harnessLog("HARNESS_PERTURB: this DLL has no HH_perturb\n"); return; }
+		pfn(atoi(getenv("HARNESS_PERTURB_PLAYER")), getenv("HARNESS_PERTURB"), szDone, sizeof(szDone));
+		harnessLog("perturbation of player %s: %s\n", getenv("HARNESS_PERTURB_PLAYER"), szDone);
+	}
 	// HARNESS_GRAPHICS=1: graphics initialised as by the executable after loading, with a moving camera
 	// (HarnessHooks.cpp); HARNESS_DEFINES overrides defines, e.g. GRAPHICS_PAGING=0.
 	const bool bGraphics = getenv("HARNESS_GRAPHICS") != NULL;
