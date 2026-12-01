@@ -21,6 +21,7 @@ Screens:
   digest     the strategic picture (picture.py): cities' limits and potential, worker jobs, sites, regions, rivals, our units by
              plot, the frontier, attention
   region.png the seat's region as a picture in layers (render.py)
+  operations the worker schedule, settler operations and shared tiles (operations.py)
   tech       every tech that can be researched, with turns and all it unlocks; then the major unlocks still
              ahead (civics, the civilization's own units and buildings, religions, wonders) with path and turns
   cities     each city: yields, growth, happiness, health, culture, revolution index, buildings, every plot of
@@ -311,7 +312,7 @@ class Screens:
             yr = c['yieldRate']
             L.append(f"  {c['id']} {c['name']} ({c['x']},{c['y']}) pop{c['pop']} food{c['foodDiff']:+d} hammers{yr[1]} commerce{yr[2]} happy{c['happy']}/{c['unhappy']} health{c['goodHealth']}/{c['badHealth']} rev{c['revolutionIndex']}({c.get('revPerTurn', 0):+d}){'' if c.get('connectedToCapital', True) else ' UNCONNECTED'} def{c['defense']}%: {q}")
         L.append('\nUNITS ' + ' '.join(f"{u['id']}:{short(u['type'])}({u['x']},{u['y']}){'*' if u.get('automated') else ''}" for u in S['units']))
-        L.append('\nscreens: digest diplomacy civics tiles sites plans tech cities military world (files next to this one)')
+        L.append('\nscreens: digest operations region.png diplomacy civics tiles sites plans tech cities military world (files next to this one)')
         return '\n'.join(L)
 
     def threats(self):
@@ -776,6 +777,12 @@ def main():
     except Exception as ex:
         texts['digest'] = f'DIGEST unavailable: {type(ex).__name__}: {ex}'
     open(os.path.join(out, 'digest.txt'), 'w').write(texts['digest'] + '\n')
+    try:
+        import operations
+        texts['operations'] = operations.Operations(sc.R, st, d).text()
+    except Exception as ex:
+        texts['operations'] = f'OPERATIONS unavailable: {type(ex).__name__}: {ex}'
+    open(os.path.join(out, 'operations.txt'), 'w').write(texts['operations'] + '\n')
     try:
         import render
         render.render(sc.R, st, d, os.path.join(out, 'region.png'))

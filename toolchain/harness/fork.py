@@ -26,6 +26,7 @@ Triggers:
   idle <city>        at every view where that city's queue is empty
   city <n>           once, when the seat has n cities; $c = the newest city's id
   pop <city> <n>     once, when that city reaches population n
+  unit <id>          the task list of a unit that exists at the fork point, given as for 'new' ($u = its id)
 Orders are the play seat's orders (README.md, "The play seat"). A city may be named instead of its id (Rome, rome);
 $cap is the capital's id; 'research A B C' sets the research queue to A, B, C. An order the game refuses is reported in
 the plan's log and, in a task list, skipped.
@@ -94,8 +95,8 @@ class Plan:
             if ':' not in line: raise SystemExit(f'{path}:{i}: no trigger (trigger: orders)')
             trig, orders = line.split(':', 1)
             t = trig.split()
-            if not t or t[0] not in ('start', 'turn', 'tech', 'new', 'idle', 'city', 'pop'): raise SystemExit(f'{path}:{i}: unknown trigger {trig}')
-            need = {'start': (1,), 'turn': (2,), 'tech': (2,), 'new': (2, 3), 'idle': (2,), 'city': (2,), 'pop': (3,)}[t[0]]
+            if not t or t[0] not in ('start', 'turn', 'tech', 'new', 'idle', 'city', 'pop', 'unit'): raise SystemExit(f'{path}:{i}: unknown trigger {trig}')
+            need = {'start': (1,), 'turn': (2,), 'tech': (2,), 'new': (2, 3), 'idle': (2,), 'city': (2,), 'pop': (3,), 'unit': (2,)}[t[0]]
             if len(t) not in need: raise SystemExit(f'{path}:{i}: trigger {t[0]} takes {" or ".join(str(n - 1) for n in need)} argument(s)')
             self.rules.append(dict(kind=t[0], args=t[1:], orders=[o.strip() for o in orders.split(';') if o.strip()], line=i, done=False))
 
@@ -205,6 +206,10 @@ class Fork:
                 if c is not None and c['pop'] >= int(a[1]):
                     r['done'] = True
                     for o in r['orders']: L += self.resolve(o, S, c=c['id'])
+        for r in self.plan.rules:
+            if r['kind'] == 'unit' and not r['done'] and int(r['args'][0]) in units:
+                r['done'] = True
+                self.tasks.setdefault(int(r['args'][0]), []).extend(r['orders'])
         for uid, x in units.items():
             if uid in self.seen_units: continue
             self.seen_units.add(uid)

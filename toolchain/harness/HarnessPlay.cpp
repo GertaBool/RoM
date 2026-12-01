@@ -1532,6 +1532,74 @@ namespace
 		return o.str();
 	}
 
+	// Path turns between plots, for operations: the game's pathfinder (CvSelectionGroup::generatePath from a given plot) for
+	// a land unit of the seat with two moves, preferring one that builds improvements (named, with its moves now: the state
+	// is written at the start of the seat's turn, when units have their moves). jobPlots: the city plots and every plot of
+	// our cities where a worker can build an improvement now (buildNow), at most 40; jobTurns: row i, column j = turns from
+	// plot i to plot j (-1: no path). citySites: per city, [x, y, turns] to every revealed plot within 8 plots where the
+	// seat can found a city.
+	std::string routesJson()
+	{
+		CvPlayerAI& k = seat();
+		int iLoop;
+		CvUnit* pRef = NULL;
+		for (CvUnit* u = k.firstUnit(&iLoop); u != NULL; u = k.nextUnit(&iLoop))
+		{
+			if (u->getDomainType() != DOMAIN_LAND || u->getTransportUnit() != NULL || u->getGroup() == NULL || u->maxMoves() != 2 * GC.getMOVE_DENOMINATOR()) continue;
+			if (pRef == NULL || (u->getUnitInfo().getWorkRate() > 0 && pRef->getUnitInfo().getWorkRate() <= 0)) pRef = u;
+		}
+		JObj o;
+		if (pRef == NULL) { o.b("none", true); return o.str(); }
+		o.n("unit", pRef->getID()).s("type", tn(pRef->getUnitType(), "unit")).n("moves", pRef->movesLeft()).n("maxMoves", pRef->maxMoves());
+		std::vector<CvPlot*> pl;
+		std::set<int> seen;
+		for (CvCity* c = k.firstCity(&iLoop); c != NULL; c = k.nextCity(&iLoop))
+			if (seen.insert(GC.getMapINLINE().plotNum(c->getX_INLINE(), c->getY_INLINE())).second) pl.push_back(c->plot());
+		for (CvCity* c = k.firstCity(&iLoop); c != NULL && (int)pl.size() < 40; c = k.nextCity(&iLoop))
+			for (int i = 0; i < NUM_CITY_PLOTS && (int)pl.size() < 40; ++i)
+			{
+				CvPlot* q = c->getCityIndexPlot(i);
+				if (q == NULL || q->getOwnerINLINE() != g_iSeat || q->isWater() || q->isPeak() || q->isCity()) continue;
+				bool bJob = false;
+				for (int b = 0; b < GC.getNumBuildInfos() && !bJob; ++b)
+					if (GC.getBuildInfo((BuildTypes)b).getImprovement() != NO_IMPROVEMENT && GC.getBuildInfo((BuildTypes)b).getRoute() == NO_ROUTE && buildNow(q, (BuildTypes)b)) bJob = true;
+				if (bJob && seen.insert(GC.getMapINLINE().plotNum(q->getX_INLINE(), q->getY_INLINE())).second) pl.push_back(q);
+			}
+		JArr pp, tt;
+		for (size_t i = 0; i < pl.size(); ++i) { JArr e; e.add(jn(pl[i]->getX_INLINE())).add(jn(pl[i]->getY_INLINE())); pp.add(e.str()); }
+		for (size_t i = 0; i < pl.size(); ++i)
+		{
+			JArr row;
+			for (size_t j = 0; j < pl.size(); ++j)
+			{
+				int t = 0;
+				if (i == j) t = 0;
+				else if (!pRef->getGroup()->generatePath(pl[i], pl[j], 0, false, &t)) t = -1;
+				row.add(jn(t));
+			}
+			tt.add(row.str());
+		}
+		o.add("jobPlots", pp.str()).add("jobTurns", tt.str());
+		JArr cs;
+		for (CvCity* c = k.firstCity(&iLoop); c != NULL; c = k.nextCity(&iLoop))
+		{
+			JArr sites;
+			for (int dx = -8; dx <= 8; ++dx) for (int dy = -8; dy <= 8; ++dy)
+			{
+				CvPlot* q = plotXY(c->getX_INLINE(), c->getY_INLINE(), dx, dy);
+				if (q == NULL || !q->isRevealed(seatTeam(), false) || !k.canFound(q->getX_INLINE(), q->getY_INLINE())) continue;
+				int t = 0;
+				if (!pRef->getGroup()->generatePath(c->plot(), q, 0, false, &t)) continue;
+				JArr e; e.add(jn(q->getX_INLINE())).add(jn(q->getY_INLINE())).add(jn(t));
+				sites.add(e.str());
+			}
+			JObj ce; ce.n("city", c->getID()).add("sites", sites.str());
+			cs.add(ce.str());
+		}
+		o.add("citySites", cs.str());
+		return o.str();
+	}
+
 	std::string cityJson(CvCity* pCity)
 	{
 		CvPlayerAI& k = seat();
@@ -1628,6 +1696,9 @@ namespace
 			// CvPlot::isConnectedTo assumes an owned plot (it reads the plot group of the plot's owner): unowned plots are not
 			// connected to anything
 			e.b("connected", pPlot->isOwned() && pPlot->isConnectedTo(pCity));
+			// the city this plot belongs to now (CvPlot::getWorkingCity): only that city can work it (CvCity::canWork); a
+			// 'work' order from another city sets the plot's override first (CvCity::alterWorkingPlot)
+			e.n("workingCity", pPlot->getWorkingCity() != NULL ? pPlot->getWorkingCity()->getID() : -1);
 			if (pPlot->getRouteType() != NO_ROUTE) e.s("route", GC.getRouteInfo(pPlot->getRouteType()).getType());
 			if (pPlot->getImprovementType() != NO_IMPROVEMENT)
 			{
@@ -1977,6 +2048,7 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	}
 	root.add("foreignUnits", fu.str()).add("foreignCities", fc.str());
 	root.add("map", mapJson());
+	root.add("routes", routesJson());
 	root.s("events", g_events);
 
 	const std::string sOut = root.str();

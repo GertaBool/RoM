@@ -65,6 +65,7 @@ Each is written to `play/screens.<n>/<name>.txt` for view n; the overview is pri
 | Screen | What it answers | Where its numbers come from |
 |---|---|---|
 | digest | The strategic picture on one page: each city's limits (food going into production, no surplus, angry citizens or unhealth now or at the next size), growth and best tiles by ring; worker jobs, one per plot with its soonest worker, ranked by food gained per worker turn, with walk and build turns; sites with our founder's path turns and the nearest foreign city known (contested within 6 plots); regions; rivals; idle units, unconnected resources, shared tiles, foreign units within their moves of a city, map memory ages | `picture.py`: the game's path turns, build turns and city figures, each property defined in its docstring |
+| operations | The worker schedule (each worker's jobs in order, chosen by food gained per worker turn, walking job to job by the game's path turns, with the turn each is done); settler operations (each city's turns to a Settler, then path turns to each site and the turn the city would show); shared tiles (moving a worked tile between our cities: both cities' food surplus and turns to grow, now and after, with the orders that do it) | `operations.py`: the state's path turns (`routes`), build turns and city figures |
 | region.png | The seat's region as a picture in layers: terrain, hills, peaks, forest, rivers, borders by owner, resources, improvements, cities with their size (our capital starred), our units by role and count per plot, foreign units, the digest's sites numbered, plots not seen for 10+ turns greyed, unrevealed black, a grid with coordinates | `render.py` over the state's map, the memory and the digest |
 | overview | The turn at a glance; every alert (events, threats, idle units, empty queues, unhappiness, starvation, revolution risk, promotions, new techs, civics, units and buildings in reach, deals the AIs would make now); options now; one line per city | the seat's state |
 | sites | Where a city can be founded now, from what is revealed: per site the four best tiles workable now that our cities do not already cover, coast, river, fresh water, resources, plots shared or foreign, plots unrevealed, distances; which tiles come only at the next culture level (ring 2) | `CvPlayer::canFound`; display yields; builds as on `tiles`; culture levels from the records |
@@ -101,6 +102,11 @@ not shown; the digest 8 right, 1 wrong, 1 not shown; the screens 9 right, 0 wron
 digest's length. Every miss had a concrete cause, since fixed: the picture marked neither the capital nor the number of units
 on a plot and had no grid (a row misread); the digest listed no units and nothing about the unrevealed map; the screens
 show nothing spatial. Read the digest and the picture first, the screens for detail.
+
+**Moving a tile between cities.** A plot two of our cities share belongs to one of them (its working city); only that city can
+work it. The orders: the receiving city `work` on the tile it gives up, then `work` on the shared plot twice (the first order
+passes the plot to it and frees the other city's citizen, the second works it), then the giving city `work` on its free tile.
+The operations screen gives both cities' surplus after the move; the battery checks it against the game.
 
 ## 5. Plans: `fork.py`
 
@@ -139,6 +145,7 @@ tech SLAVERY: civics TRIBUTE OLIGARCHY
 | `idle <city>` | whenever the city's queue is empty |
 | `city <n>` | once, when the seat has n cities; `$c` is the newest city |
 | `pop <city> <n>` | once, when the city reaches population n |
+| `unit <id>` | the task list of a unit that exists at the fork point, as for `new` |
 
 Orders are the play seat's orders (section 6). Cities may be named (`Rome`); `$cap` is the capital; `research A B C`
 sets the research queue. A refused order is logged and, in a task list, skipped: read `plan.log` after a run, since a
@@ -181,7 +188,8 @@ its facts are. Turns ended by `auto` write no view and are not recorded.
 - `selftest.py <game root> <records.json> [--no-fork]`: every screen and the digest render from every state; the state carries the map
   and worker turns and the active player is the seat; each city's yields are rebuilt from their parts; the worker-turn
   formula equals the game's for every build; every listed site is foundable; two forks of one plan replay to the pending
-  state and report identical turns; the digest's top worker job lands on the exact turn its walk and build turns give; the
+  state and report identical turns; the digest's top worker job lands on the exact turn its walk and build turns give; a worker's first
+  two scheduled jobs land on their predicted turns; the
   digest's first site with a founder path shows its city on the exact turn its path turns and arrival moves give; the next sizes at today's size equal the city's figures; the
   memory holds every revealed plot; in a fork, `canfound` agrees with the map and `connected` with each city, and a moved unit
   stands at every end of turn `path` predicted. Run it at the start of a game, after a rebuild, and once the

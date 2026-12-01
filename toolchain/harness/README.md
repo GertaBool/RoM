@@ -293,7 +293,11 @@ the seat can found a city, and each land unit that builds improvements those to 
 each city plot says whether it is connected to that city (`isConnectedTo`, false for an unowned plot, which that function
 does not handle). `picture.py` builds the strategic picture from these: entities (cities with their limits and potential,
 worker jobs, sites, regions, rivals), their graph and derived properties, each defined in its docstring, rendered as the
-`digest` screen that `play.sh` prints after the overview.
+`digest` screen that `play.sh` prints after the overview. The state's `routes` give the game's path turns, for a two-move land unit of the seat, between
+the plots where workers can raise a yield now (and the city plots), and from each city to the foundable plots within 8 plots;
+each city plot gives its working city (`CvPlot::getWorkingCity`: only that city can work it). `operations.py` builds the
+worker schedule, settler operations and shared-tile moves from these (the `operations` screen); the order `work` on a plot
+another city owns passes the plot first (`CvCity::alterWorkingPlot`).
 
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
@@ -531,6 +535,7 @@ regression check, next to game outcomes and human play.
 | `HarnessPlay.cpp`, `play.sh` | The play seat: one seat played turn by turn from outside, as the human |
 | `play_screens.py`, `whatif.py`, `battery.py`, `battery.sh` | The play seat's screens, what-if sums and order battery |
 | `fork.py`, `newgame.sh`, `check_scenario.py`, `guide.py`, `selftest.py`, `GUIDE.md` | The decision package: plan forks, game start with the scenario check and the game's guide, the package's self-test, the guide |
+| `operations.py` | The worker schedule, settler operations and shared tiles, from the state's path turns and city figures |
 | `memory.py`, `picture.py`, `render.py`, `viewtest.py` | The seat's plot memory, the strategic picture (entities, graph, digest), the region picture, and the test of which view reads best |
 | `HarnessPeek.h` | Saves and restores the AI's caches around the telemetry and diagnostics |
 | `HarnessState.cpp` | The state files and their diagnostics |

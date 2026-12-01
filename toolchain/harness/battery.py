@@ -362,6 +362,28 @@ def run(seat, seed, R):
         cases.append(r)
     else: skip('civiccost query', 'no allowed civic to price')
 
+    # shared tile (operations.py): move a worked tile from city A to city B with the four work orders a player gives, then
+    # both cities' food surplus must be what operations.shared() predicted
+    S = seat.state()
+    try:
+        import operations as OPS, play_screens as PS
+        sh = [e for e in OPS.Operations(PS.Rules(seat.rec), S).shared() if e['Aafter'] is not None and e['Bafter'] is not None and e['Areplacement']]
+    except Exception as ex:
+        sh = []; skip('shared tile moved', f'operations failed: {ex}')
+    if sh:
+        e = rnd.choice(sh)
+        cA, cB = e['A'], e['B']
+        lines = [f"work {cB} {e['Bdrops'][0]} {e['Bdrops'][1]}", f"work {cB} {e['xy'][0]} {e['xy'][1]}", f"work {cB} {e['xy'][0]} {e['xy'][1]}",
+                 f"work {cA} {e['Areplacement'][0]} {e['Areplacement'][1]}"]
+        reply, after = seat.order(*lines)
+        fa = next(c['foodDiff'] for c in after['cities'] if c['id'] == cA); fb = next(c['foodDiff'] for c in after['cities'] if c['id'] == cB)
+        ok = (fa, fb) == (e['Aafter'], e['Bafter'])
+        r = dict(name='shared tile moved', order=' | '.join(lines), reply=reply.strip()[:600], refused=False, changed=True, expect=True,
+                 consistent=ok, expected=ok, legal=not legal(after, R), problems=legal(after, R) + ([] if ok else [f'predicted surplus {e["Aafter"]}/{e["Bafter"]}, game {fa}/{fb}']))
+        r['passed'] = r['consistent'] and r['expected'] and r['legal']
+        cases.append(r)
+    elif not any(c.get('name') == 'shared tile moved' for c in cases): skip('shared tile moved', 'no worked tile two of our cities share with both surpluses known')
+
     # a technology the other side denies (trade judged by AI_considerOffer)
     S = seat.state()
     denied = [(p['id'], t['tech']) for p in S['players'] for t in p.get('techsTheyHave', []) if t.get('denial') not in (None, 'OK', 'NO_DENIAL')]
@@ -387,7 +409,8 @@ def run(seat, seed, R):
 
 if __name__ == '__main__':
     d, seed, rec, outp = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
-    res = run(Seat(d), seed, records(rec))
+    st = Seat(d); st.rec = rec
+    res = run(st, seed, records(rec))
     json.dump(res, open(outp, 'w'), indent=1)
     for c in res['cases']:
         if 'skipped' in c: print(f"  skip  {c['name']}: {c['skipped']}")

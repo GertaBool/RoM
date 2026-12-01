@@ -22,6 +22,7 @@ Checks, each reported pass/FAIL with what it compared:
   canfound    in a fork: canfound agrees with the map's foundable flag on a sample of revealed land plots
   connected   in a fork: connected agrees with each city's own connection flag
   path        in a fork: a land unit is moved after its path is asked, and stands at each turn's predicted end plot
+  schedule    in a fork: an idle worker's first two scheduled jobs (operations.py) stand on their plots on the predicted turns
   improve     if the seat has an idle worker with a build it can do now on a plot it owns: a fork orders 'improve' there and
               the improvement must first stand on the plot at the fork turn + path turns + build turns, exactly
 """
@@ -61,7 +62,11 @@ def main():
             import picture
             picture.Picture(R, st, play).digest()
         except Exception as ex: bad.append(f'state {n} digest: {type(ex).__name__}: {ex}')
-    check('screens', not bad, f'{len(ns)} states x 11 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
+        try:
+            import operations
+            operations.Operations(R, st, play).text()
+        except Exception as ex: bad.append(f'state {n} operations: {type(ex).__name__}: {ex}')
+    check('screens', not bad, f'{len(ns)} states x 12 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
     S = P.load_state(play, ns[-1])
     g = S['game']
     try:
@@ -160,6 +165,29 @@ def main():
         check('improve', not rep['error'] and appeared == pred,
               f"the picture's top job, {j['build']} at {j['xy']} by unit {j['unit']}: walk {j['walk']} + build {j['build_turns']}, so at turn {pred}; on the plot at turn {appeared}"
               + (f"; fork error {rep['error']}" if rep['error'] else ''))
+    # schedule: a worker's first two jobs (operations.py) against the turns their improvements first stand in a fork
+    import operations as OPS
+    sch = {w: js for w, js in OPS.Operations(R, S, play).schedule().items() if len(js) >= 2 and w in idle}
+    if not sch:
+        check('schedule', True, 'skipped: no idle worker with two scheduled jobs')
+    else:
+        wid, js = next(iter(sch.items()))
+        j1, j2 = js[0], js[1]
+        planf = os.path.join(tmp, 'schedule.plan')
+        open(planf, 'w').write(f"name schedule\nturns {j2['done'] - point[1] + 2}\nunit {wid}: improve $u {j1['xy'][0]} {j1['xy'][1]} {j1['build']}; improve $u {j2['xy'][0]} {j2['xy'][1]} {j2['build']}\n")
+        f = F.Fork(root, outd, F.Plan(planf), None, game, point)
+        f.go()
+        seen = {}
+        if not f.err:
+            for k in sorted(int(mm.group(1)) for x in os.listdir(f.play) for mm in [re.match(r'state\.(\d+)\.json$', x)] if mm):
+                st = json.load(open(os.path.join(f.play, f'state.{k}.json'), encoding='latin-1'))
+                for jj in (j1, j2):
+                    pl = next((q for c in st['cities'] for q in c['plots'] if (q['x'], q['y']) == jj['xy']), None)
+                    if pl and pl.get('improvement') and jj['xy'] not in seen: seen[jj['xy']] = st['game']['turn']
+        got = (seen.get(j1['xy']), seen.get(j2['xy']))
+        check('schedule', not f.err and got == (j1['done'], j2['done']),
+              f"unit {wid}: {j1['build']} {j1['xy']} predicted turn {j1['done']}, then {j2['build']} {j2['xy']} predicted turn {j2['done']}; game {got[0]} and {got[1]}"
+              + (f"; fork error {f.err}" if f.err else ''))
     # settle: the picture's first site with a founder path, against the turn the city stands in a fork
     sites = [x for x in pic.sites() if x['ours']]
     if not sites:
