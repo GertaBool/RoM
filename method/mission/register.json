@@ -1168,5 +1168,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P37",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Stage A of the play seat's strategic picture: exact spatial primitives and data with time. HarnessPlay.cpp: queries path (the game's pathfinder: turns, where each turn ends, and the first rule that blocks when there is no path), reach (the plots a unit reaches within N turns by that pathfinder), connected (whether a plot is in the trade network of the capital and of each city, CvPlot::isConnectedTo), canfound (CvPlayer::canFound with the failing rule), odds against every defender on a plot; the map gives each plot's area (landmass or water body). memory.py keeps each plot's last-seen turn and contents (updated by play.sh at every view); whatif.py gives each city's growth path (the game's growth threshold per size and the turns at the current surplus) and its binding limits (food, happiness, health); the battery takes its refused improvements from the records' validity rules; selftest.py checks the primitives against forks. With HARNESS_PLAY unset the seat code is not reached, so all-AI games complete as before. Arm a: the harness built with this change; arm b: the harness of commit 98f41fc; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
