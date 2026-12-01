@@ -1210,5 +1210,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P39",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Stage C of the play seat's strategic picture: render.py draws the seat's region as a picture in layers (terrain, hills and peaks, features, rivers, borders by owner, resources, improvements, our cities with their size, foreign cities, our units by role, foreign units, the digest's sites numbered, plots unrevealed or not seen for a while), written next to the screens at every view; viewtest.py asks questions whose answers it computes from the state and scores answers given from the picture, the digest or the screens, for the test of which view the player reads best. Python only; the harness and DLL are unchanged, so all-AI games complete as before. Arm a: the harness of this commit; arm b: the harness of commit c231e61; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
