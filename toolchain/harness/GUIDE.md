@@ -1,0 +1,173 @@
+# The play package: a guide
+
+This package lets one seat of a Rise of Mankind game be played from outside, as the human player, with every number
+taken from the game itself. Its purpose is to win: to see what a human player sees, decide at the level of the whole
+game, and test whole plans against the game before committing to one. `newgame.sh` writes this guide into every game
+folder, after a section on that game's setup.
+
+## 1. How to decide
+
+A strategy game is not won by choosing each variable on its own (one tile, one civic, one build) at its local best. A
+decision is a plan: where the cities go and in what order, what feeds and grows them, what the workers build, which techs
+come in which order, which civics are held together, and what the units do. The micro choices follow from the plan and
+are checked against it. The package is built for that loop:
+
+1. **Setup first.** Read the "This game" section above: traits (with their effects from the records), options,
+   victories, the civilization's own units and buildings, the start. Rules come from the records (`pedia.py <TYPE>`) and
+   the DLL's code, never from memory of the base game.
+2. **Describe before inferring.** Read the screens: `sites` (where cities can go), `tiles` (what each tile gives now and
+   after each build), `cities`, `tech`, `civics`, the map. Note facts with their turn; keep reasons apart from them.
+3. **Write two to four plans** that differ in one strategic choice (research order, first city site, grow before or
+   after the settler, which civics together). Each plan is a short file (section 5).
+4. **Play them forward** with `fork.py`: each plan runs in its own copy of the game from the current turn, with the real
+   AI opponents, and the plans are compared turn by turn (cities, population, yields, food surplus, techs, events).
+5. **Choose, play the turns, re-plan** when the facts change: new land seen, a contact, a war, a tech arriving earlier,
+   a plan's assumption failing. A plan is a hypothesis; the game's outcome judges it.
+
+What the forks taught in the first test (Rome, turn 0 of the test game): with the first Worker and every later Worker or
+Settler built back to back, the capital stayed at size 1 for sixty turns whatever the research order, because a Worker
+or Settler eats the whole food surplus while it is built (`bFood`). Growth is a plan-level choice; the forks make its cost
+visible.
+
+## 2. Starting a game
+
+```bash
+source <toolchain environment>      # VCTOOLKIT_DIR, PSDK_DIR, BTS_SDK_DIR, WINEPREFIX (toolchain/README.md)
+export PLAYBUILD=<build dir> HARNESS_PY24=<python 2.4> HARNESS_BASE_PYTHON="<BTS Python>:<Civ4 Python>" HARNESS_WORK=<work dir>
+newgame.sh <game root> <scenario.scn> <seat> [seed] [speed] [handicap] [turns]
+```
+
+- `check_scenario.py` first checks that the mod knows every type the scenario names (civics, options, techs, units,
+  civilizations). A scenario made for another version of the mod is refused, with the unknown names and their lines.
+- The game root gets `game.json` (build, mod, seat, environment: what `fork.py` needs), a snapshot of every turn
+  (`play.sh` keeps the last two and every 25th), `play/` (the seat's files) and `GUIDE.md`.
+- Scenarios are made from WorldBuilder files by `wbs2scn.py` (README.md, "WorldBuilder scenarios").
+
+## 3. Each turn
+
+```bash
+export PLAYDIR=<game root>/play
+play.sh                      # the overview of the pending view
+play.sh screen sites         # one screen
+play.sh "order" "order" ...  # orders, one per argument; the replies and the next view follow
+```
+
+- Orders without `end` are run and a new view of the same turn is written; `end` ends the turn; `auto <k>` ends k turns
+  unless something needs the player (combat or war events, a city without orders, no research, an idle unit, enemy units
+  seen near our cities).
+- Every reply ends with what the game holds after the order (the queue, the position, the civics, the research), so a
+  reply cannot claim what did not happen. A refused order changes nothing.
+
+## 4. The screens
+
+Each is written to `play/screens.<n>/<name>.txt` for view n; the overview is printed after every set of orders.
+
+| Screen | What it answers | Where its numbers come from |
+|---|---|---|
+| overview | The turn at a glance; every alert (events, threats, idle units, empty queues, unhappiness, starvation, revolution risk, promotions, new techs, civics, units and buildings in reach, deals the AIs would make now); options now; one line per city | the seat's state |
+| sites | Where a city can be founded now, from what is revealed: per site the four best tiles workable now that our cities do not already cover, coast, river, fresh water, resources, plots shared or foreign, plots unrevealed, distances; which tiles come only at the next culture level (ring 2) | `CvPlayer::canFound`; display yields; builds as on `tiles`; culture levels from the records |
+| tiles | Each tile of each city: yield now, the improvement and when it grows, every build with the yield of each stage, worker turns, and when an unowned plot comes inside our borders | `calculateNatureYield` + `calculateImprovementYieldChange`; `getBuildTurnsLeft`; the DLL's upgrade clock; `CvCity::doPlotCulture` |
+| cities | Each city: yields, growth, happiness, health, culture, buildings, plots, queue with production stored, needed and per turn, build menu with turns and production needed | `CvCity` |
+| civics | Every civic: what switching to it changes on our empire (yields, happiness, maintenance, upkeep), its anarchy, the cost of that anarchy in this turn's output and the turns the gain needs to repay it, worker turns with its worker speed | `whatif.py` on the city parts; `getCivicAnarchyLength`, `getCivicUpkeep` |
+| tech | Each tech in reach: turns, what it unlocks, the builds it opens on our tiles, its civics measured; the major unlocks ahead with path and turns | records; research rate |
+| plans | The latest comparison of plans run by `fork.py` for this game | `plans/latest.txt` |
+| diplomacy | Every player met: attitude and its parts, wars, pacts, civics, power, score, tradeable gold, techs each side lacks with the AI's denial | `CvPlayerAI` |
+| military | Own units by stack, threats to each city, foreign units seen | the state |
+| world | Religions, wonders, rankings, foreign cities known | the state |
+
+Facts the screens rest on, from the DLL's code and the records:
+
+- A citizen eats `FOOD_CONSUMPTION_PER_POPULATION` food (GlobalDefines). A Worker or Settler (`bFood`) takes the food
+  surplus into production while it is built, so the city does not grow meanwhile.
+- Anarchy stops a city's food surplus, production and commerce (`CvCity::isDisorder`).
+- Tile yields are before the city's modifiers (civics such as Oral Law, the capital, buildings); city yields are after.
+- A plot no one owns is shown as the game shows it to the player: as if the seat owned it, so its resource counts.
+- Improvements are built only inside one's own borders; sea units may enter impassable water there (`CvUnit::canMoveInto`),
+  so a work boat reaches an ocean resource once it is inside our borders.
+- A city's culture claims the plots at culture distance (max(dx, dy) + min(dx, dy) / 2, at least 1) up to its culture
+  level; a new city claims the first ring at once and the second at the next level.
+
+## 5. Plans: `fork.py`
+
+```bash
+fork.py <game root> <out dir> <plan file>... [--turns N] [--jobs J] [--keep]
+```
+
+Each plan starts from the latest snapshot at or before the pending view's turn; the orders the game already received since
+are fed again, and the seat's whole state reached must equal the pending view's state (else the plan is not run). Then
+the plan gives the orders, one view per turn. `<out dir>/plans.txt` and the game's `plans/latest.txt` (the `plans`
+screen) compare the plans every 10 turns and at the end; each plan's folder has `plan.log` (every order and its reply)
+and `report.json` (per turn: cities, population, yields, food surplus, techs, gold, score, units; events: units built,
+cities founded, techs learned, civics changed).
+
+A plan file:
+
+```
+name grow-then-settle
+turns 60
+start: research AGRICULTURE POTTERY SLAVERY; build Rome WORKER
+new WORKER 1: improve $u 26 31 CAMP; improve $u 25 32 CAMP; improve $u 26 30 FARM
+new WORKER 2: improve $u 24 32 CAMP
+new SETTLER: settle $u 27 34
+pop Rome 3: build Rome SETTLER
+idle Rome: build Rome WARRIOR
+tech POTTERY: civics TABLETS
+tech SLAVERY: civics TRIBUTE OLIGARCHY
+```
+
+| Trigger | When |
+|---|---|
+| `start` | at the fork point |
+| `turn <k>` | at game turn fork turn + k |
+| `tech <TECH>` | once, when the seat knows the tech |
+| `new <UNIT> [k]` | for each new unit of the type (or only the k-th); its orders are the unit's task list, given one at a time whenever it is idle; `$u` is its id |
+| `idle <city>` | whenever the city's queue is empty |
+| `city <n>` | once, when the seat has n cities; `$c` is the newest city |
+| `pop <city> <n>` | once, when the city reaches population n |
+
+Orders are the play seat's orders (section 6). Cities may be named (`Rome`); `$cap` is the capital; `research A B C`
+sets the research queue. A refused order is logged and, in a task list, skipped: read `plan.log` after a run, since a
+plan full of refusals tests nothing. Plans see the real AI, so what they show includes the opponents' moves; they do
+not react to what their triggers do not name. Early turns are fast (three plans of sixty turns took under a minute in
+the test game); later turns take longer as the AI grows.
+
+## 6. Orders
+
+| Order | Effect |
+|---|---|
+| `research <TECH> [append]` | set (or append to) the research queue; a tech further on queues its prerequisites |
+| `slider <research> <gold> <culture> <espionage>` | the commerce slider, summing to 100 |
+| `build <city> <TYPE>...`, `queue <city> <TYPE>...` | replace or extend the queue with the items the city can make; refused items are named and leave the queue as it was |
+| `move`, `attack <unit> <x> <y>` | only with a path; replies with its turns and where the unit is after this turn |
+| `improve <unit> <x> <y> <BUILD>` | move there, then build; tested on the target plot and for a path first; replies with path and build turns |
+| `settle <unit> <x> <y>` | move there, then found a city; tested at the target and for a path first |
+| `found <unit>`, `buildimp <unit> <BUILD>` | found or build where the unit stands; the reply says whether it happened now or waits for the unit's next turn |
+| `fortify`, `sleep`, `skip`, `heal`, `sentry`, `pillage`, `bombard <unit>`; `mission <unit> <MISSION> [d1 d2]` | missions |
+| `automate <unit> build\|explore`, `command <unit> <COMMAND> [data]` | automation, promotions, upgrades |
+| `group <unit> <unit>...`, `split <unit>`, `load <unit> <transport>`, `unload <unit>` | stacks and transport |
+| `work <city> <x> <y>` | toggle a worked plot |
+| `hurry <city> GOLD\|POPULATION`, `specialist <city> <TYPE> <change>` | hurry the item in production; specialists |
+| `civics <CIVIC>...` | a revolution to these civics together (one anarchy); replies with the civics and anarchy after |
+| `civiccost <CIVIC>...` | a query: the anarchy and upkeep of a set of civics, and whether the change is possible now |
+| `trade <player> give <items> get <items> [dry]`, `declare`, `peace`, `openborders <player>` | diplomacy through the AI's own judgement |
+| `city <id>`, `plot <x> <y>`, `units <x> <y>`, `map [x0 y0 x1 y1]`, `odds <unit> <x> <y>`, `revwatch` | queries |
+
+## 7. Checking the package
+
+- `selftest.py <game root> <records.json> [--no-fork]`: every screen renders from every state; the state carries the map
+  and worker turns and the active player is the seat; each city's yields are rebuilt from their parts; the worker-turn
+  formula equals the game's for every build; every listed site is foundable; two forks of one plan replay to the pending
+  state and report identical turns; with an idle worker, an `improve` lands on the exact turn the game predicted; with a
+  settler, a `settle` founds the city by the predicted turn. Run it at the start of a game, after a rebuild, and once the
+  first worker and settler exist.
+- `battery.sh <build> <run dir> <seed> <records.json> <snapshot>...`: the order battery from a snapshot: every order's
+  reply against the state after it and against the game's rules (builds, processes, moves, research, civics, trades,
+  loading, `improve`, `settle`, `civiccost`).
+
+## 8. Limits (open)
+
+- `sites` judges tiles by what can be built now; techs ahead and trade routes are not counted. Its sort is by food of
+  the four best tiles (food first, as food works the tiles); read the other columns before choosing.
+- There is no what-if for trade routes and connections yet; the cities screen gives each city's routes and their yield.
+- A plan runs only the orders its triggers give; anything else it would need (a war, a new contact) it does not answer.
+- The `map` of a state is kept only in the last three states; older states keep everything else.

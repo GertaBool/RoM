@@ -824,8 +824,94 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			CvUnit* pUnit = ownUnit(id);
 			if (pUnit == NULL) out << "no unit " << id;
 			else if (eMission < 0) out << "unknown mission " << mt;
-			else if (!pUnit->getGroup()->canStartMission(eMission, d1, d2, pUnit->plot())) out << mt << " not possible here";
-			else { pUnit->getGroup()->pushMission((MissionTypes)eMission, d1, d2, 0, false, true); out << mt << " started"; }
+			else if (!pUnit->getGroup()->canStartMission(eMission, d1, d2, pUnit->plot()))
+				out << mt << " not possible at (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ")";
+			else
+			{
+				// What happened, not what was asked: a unit without moves left holds the mission and acts at its next turn
+				const int x = pUnit->getX_INLINE(), y = pUnit->getY_INLINE();
+				const bool bMoves = pUnit->canMove();
+				pUnit->getGroup()->pushMission((MissionTypes)eMission, d1, d2, 0, false, true);
+				CvUnit* pAfter = ownUnit(id);
+				CvPlot* pAt = GC.getMapINLINE().plot(x, y);
+				if (eMission == MISSION_FOUND)
+				{
+					if (pAt->isCity() && pAt->getOwnerINLINE() == g_iSeat) out << "city founded at (" << x << "," << y << ")";
+					else out << "MISSION_FOUND held at (" << x << "," << y << "): " << (bMoves ? "the city was not founded" : "no moves left; it founds at its next turn");
+				}
+				else if (eMission == MISSION_BUILD && pAfter != NULL)
+				{
+					if (pAfter->getBuildType() == (BuildTypes)d1)
+						out << "building " << shortName(GC.getBuildInfo((BuildTypes)d1).getType()) << " at (" << x << "," << y << "), "
+						    << pAt->getBuildTurnsLeft((BuildTypes)d1, 0, 0, true) << " turn(s) with the workers on it";
+					else out << "MISSION_BUILD held at (" << x << "," << y << "): " << (bMoves ? "not started" : "no moves left; it starts at its next turn");
+				}
+				else out << mt << " started at (" << x << "," << y << ")" << (bMoves ? "" : "; no moves left, it acts at its next turn");
+			}
+		}
+		else if (cmd == "improve" || cmd == "settle")
+		{
+			// improve <unit> <x> <y> <BUILD>: move there, then build (MISSION_MOVE_TO, then MISSION_BUILD appended);
+			// settle <unit> <x> <y>: move there, then found a city (MISSION_FOUND appended). Each is tested first where it
+			// will happen (CvUnit::canBuild on the target plot; CvPlayer::canFound and the unit's bFound), then the path
+			// (CvUnit::generatePath); nothing is ordered if either fails.
+			int id = -1, x = -1, y = -1; std::string b; in >> id >> x >> y; if (cmd == "improve") in >> b;
+			CvUnit* pUnit = ownUnit(id);
+			CvPlot* pTo = GC.getMapINLINE().plot(x, y);
+			const int eBuild = cmd == "improve" ? (parseType("BUILD_" + b) >= 0 ? parseType("BUILD_" + b) : parseType(b)) : -1;
+			int iTurns = 0;
+			if (pUnit == NULL) out << "no unit " << id;
+			else if (pTo == NULL) out << "no plot (" << x << "," << y << ")";
+			else if (cmd == "improve" && eBuild < 0) out << "unknown build " << b;
+			else if (cmd == "improve" && !pUnit->canBuild(pTo, (BuildTypes)eBuild)) out << "unit " << id << " cannot build " << b << " at (" << x << "," << y << ")";
+			else if (cmd == "settle" && !pUnit->isFound()) out << "unit " << id << " cannot found cities";
+			else if (cmd == "settle" && !k.canFound(x, y)) out << "cannot found a city at (" << x << "," << y << ")";
+			else if (!pUnit->atPlot(pTo) && !pUnit->generatePath(pTo, 0, false, &iTurns))
+				out << "no path for unit " << id << " to (" << x << "," << y << "); not ordered";
+			else
+			{
+				const MissionTypes eM = cmd == "improve" ? MISSION_BUILD : MISSION_FOUND;
+				CvSelectionGroup* pGroup = pUnit->getGroup();
+				pGroup->clearMissionQueue();
+				if (!pUnit->atPlot(pTo)) pGroup->pushMission(MISSION_MOVE_TO, x, y, 0, false, true);
+				CvUnit* pAfter = ownUnit(id);
+				if (pAfter == NULL) { out << "unit " << id << " is gone"; }
+				else
+				{
+					pAfter->getGroup()->pushMission(eM, eBuild, -1, 0, true, true);
+					pAfter = ownUnit(id);
+					out << cmd << " (" << x << "," << y << "): path " << iTurns << " turn(s)";
+					if (cmd == "improve") out << ", then " << shortName(GC.getBuildInfo((BuildTypes)eBuild).getType()) << " " << pTo->getBuildTurnsLeft((BuildTypes)eBuild, (PlayerTypes)g_iSeat) << " turn(s) for one worker";
+					if (pAfter == NULL) out << "; the unit is gone (a city was founded)" << (pTo->isCity() ? " at the target" : "");
+					else
+					{
+						out << "; now at (" << pAfter->getX_INLINE() << "," << pAfter->getY_INLINE() << ")";
+						if (pAfter->getBuildType() != NO_BUILD) out << ", building " << shortName(GC.getBuildInfo(pAfter->getBuildType()).getType());
+						else if (pAfter->getGroup()->getLengthMissionQueue() > 0) out << ", " << pAfter->getGroup()->getLengthMissionQueue() << " mission(s) held";
+						else out << ", no mission held (the game dropped it)";
+					}
+				}
+			}
+		}
+		else if (cmd == "civiccost")
+		{
+			// civiccost <CIVIC>...: the anarchy and civic upkeep the game computes for the seat's civics with these replaced
+			// (CvPlayer::getCivicAnarchyLength, getCivicUpkeep), and whether the revolution is possible now (canRevolution)
+			std::vector<CivicTypes> a(GC.getNumCivicOptionInfos());
+			for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) a[i] = k.getCivics((CivicOptionTypes)i);
+			std::vector<CivicTypes> cur = a;
+			std::string t; bool bAll = true;
+			while (in >> t)
+			{
+				const int e = parseType("CIVIC_" + t) >= 0 ? parseType("CIVIC_" + t) : parseType(t);
+				if (e < 0) { out << "unknown civic " << t << "; "; bAll = false; continue; }
+				if (!k.canDoCivics((CivicTypes)e)) { out << t << " not allowed yet; "; bAll = false; }
+				a[GC.getCivicInfo((CivicTypes)e).getCivicOptionType()] = (CivicTypes)e;
+			}
+			out << "civics:";
+			for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) out << " " << shortName(typeName(a[i], "civic"));
+			out << "; anarchy " << k.getCivicAnarchyLength(&a[0]) << " turn(s); upkeep " << k.getCivicUpkeep(&cur[0], true) << " -> " << k.getCivicUpkeep(&a[0], true)
+			    << " gold/turn; " << (bAll && k.canRevolution(&a[0]) ? "possible now" : (bAll ? "not possible now (revolution timer or anarchy)" : "not possible (civics not allowed)"));
 		}
 		else if (cmd == "automate")
 		{
@@ -991,7 +1077,7 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 				    << " bonus " << shortName(typeName(pPlot->getBonusType(seatTeam()), "bonus"))
 				    << " improvement " << shortName(typeName(pPlot->getRevealedImprovementType(seatTeam(), false), "improvement"))
 				    << " owner P" << pPlot->getRevealedOwner(seatTeam(), false)
-				    << " yield " << pPlot->getYield(YIELD_FOOD) << "/" << pPlot->getYield(YIELD_PRODUCTION) << "/" << pPlot->getYield(YIELD_COMMERCE)
+				    << " yield " << pPlot->calculateYield(YIELD_FOOD, true) << "/" << pPlot->calculateYield(YIELD_PRODUCTION, true) << "/" << pPlot->calculateYield(YIELD_COMMERCE, true)
 				    << " defence " << pPlot->defenseModifier(seatTeam(), false) << "%"
 				    << (seat().canFound(x, y) ? " can found" : "");
 			}
@@ -1154,11 +1240,31 @@ namespace
 
 	std::string tn(int iInfo, const char* kind) { return typeName(iInfo, kind); }
 
+	// A plot's yield as the game shows it to the seat (CvPlot::calculateYield with bDisplay: for a plot no one owns, as if
+	// the active player, the seat, owned it, so its resource counts; else as the plot is)
 	std::string plotYields(CvPlot* pPlot)
 	{
 		JArr a;
-		for (int y = 0; y < NUM_YIELD_TYPES; ++y) a.add(jn(pPlot->getYield((YieldTypes)y)));
+		for (int y = 0; y < NUM_YIELD_TYPES; ++y) a.add(jn(pPlot->calculateYield((YieldTypes)y, true)));
 		return a.str();
+	}
+
+	// Could the seat's workers build this today? On the seat's own plots the game's test (CvPlayer::canBuild). On a plot no one
+	// owns, where improvements may not be built until it is inside the seat's borders, the same tests without that rule:
+	// CvPlot::canBuild with bTestVisible (which skips only the borders rule and the irrigation need), canHaveImprovement
+	// without bPotential (the irrigation need again), and the build's and the feature's techs. Plots of other players: no.
+	bool buildNow(CvPlot* pPlot, BuildTypes eBuild)
+	{
+		const PlayerTypes eOwner = pPlot->getOwnerINLINE();
+		if (eOwner == g_iSeat) return seat().canBuild(pPlot, eBuild);
+		if (eOwner != NO_PLAYER) return false;
+		const CvBuildInfo& kB = GC.getBuildInfo(eBuild);
+		CvTeamAI& kTeam = GET_TEAM(seatTeam());
+		if (kB.getTechPrereq() != NO_TECH && !kTeam.isHasTech((TechTypes)kB.getTechPrereq())) return false;
+		if (pPlot->getFeatureType() != NO_FEATURE && kB.getFeatureTech(pPlot->getFeatureType()) != NO_TECH && !kTeam.isHasTech((TechTypes)kB.getFeatureTech(pPlot->getFeatureType()))) return false;
+		if (!pPlot->canBuild(eBuild, (PlayerTypes)g_iSeat, true)) return false;
+		if (kB.getImprovement() != NO_IMPROVEMENT && !pPlot->canHaveImprovement((ImprovementTypes)kB.getImprovement(), seatTeam(), false)) return false;
+		return true;
 	}
 
 	// An improvement and every stage it grows into, on this plot, for the seat: each stage's yield (the plot's
@@ -1202,17 +1308,84 @@ namespace
 			if (kB.getRoute() != NO_ROUTE) continue;
 			if (eImp == NO_IMPROVEMENT && !bRemove) continue;
 			if (eImp != NO_IMPROVEMENT && pPlot->getImprovementType() == eImp) continue;
-			if (!pPlot->canBuild((BuildTypes)b, (PlayerTypes)g_iSeat, false)) continue;
+			// listed: what the plot allows (as owned by the seat for a plot no one owns: bTestVisible skips the borders rule)
+			if (!pPlot->canBuild((BuildTypes)b, (PlayerTypes)g_iSeat, pPlot->getOwnerINLINE() == NO_PLAYER)) continue;
 			JArr needs;
 			if (kB.getTechPrereq() != NO_TECH && !GET_TEAM(seatTeam()).isHasTech((TechTypes)kB.getTechPrereq())) needs.s(tn(kB.getTechPrereq(), "tech"));
 			if (bRemove && kB.getFeatureTech(pPlot->getFeatureType()) != NO_TECH && !GET_TEAM(seatTeam()).isHasTech((TechTypes)kB.getFeatureTech(pPlot->getFeatureType())))
 				needs.s(tn(kB.getFeatureTech(pPlot->getFeatureType()), "tech"));
-			JObj e; e.s("build", kB.getType()).b("now", k.canBuild(pPlot, (BuildTypes)b)).b("removesFeature", bRemove).add("needs", needs.str());
+			JObj e; e.s("build", kB.getType()).b("now", buildNow(pPlot, (BuildTypes)b)).b("onceOwned", pPlot->getOwnerINLINE() == NO_PLAYER).b("removesFeature", bRemove).add("needs", needs.str());
+			// worker turns: the build's time on this plot less its progress (CvPlot::getBuildTime, getBuildProgress), and the turns
+			// one worker of the seat needs now (CvPlot::getBuildTurnsLeft at CvPlayer::getWorkRate), as the game's interface shows them
+			e.n("time", std::max(0, pPlot->getBuildTime((BuildTypes)b) - pPlot->getBuildProgress((BuildTypes)b)));
+			{ const int iRate = k.getWorkRate((BuildTypes)b); e.n("workRate", iRate).n("turns", iRate > 0 ? pPlot->getBuildTurnsLeft((BuildTypes)b, (PlayerTypes)g_iSeat) : -1); }
 			if (eImp != NO_IMPROVEMENT) e.add("stages", improvementChain(pPlot, eImp, bRemove, 0));
 			else { JArr yy; for (int y = 0; y < NUM_YIELD_TYPES; ++y) yy.add(jn(pPlot->calculateNatureYield((YieldTypes)y, seatTeam(), true))); e.add("yieldAfter", yy.str()); }
 			a.add(e.str());
 		}
 		return a.str();
+	}
+
+	// The map as the seat's team has revealed it, one array per revealed plot:
+	//   [x, y, terrain, kind (w water, p peak, h hills, f flat), feature, river 0/1, resource the team sees, improvement and
+	//    route as revealed, revealed owner (-1 none), food, hammers, commerce as the game shows them to the seat (plotYields),
+	//    coastal land 0/1
+	//    (CvPlot::isCoastalLand), fresh water 0/1, the seat can found a city there 0/1 (CvPlayer::canFound), city 0/1,
+	//    visible now 0/1, builds]
+	// builds: for a plot that no other player owns (land or water; not a peak or a city), each improvement the seat's workers can build there today
+	// (buildNow: on a plot no one owns, once it is inside the seat's borders) as [build, food, hammers, commerce, worker turns]:
+	// the yield is the plot's nature yield for the seat's team (without
+	// the feature if the build removes it) plus CvPlot::calculateImprovementYieldChange for the seat; the turns are
+	// CvPlot::getBuildTurnsLeft for one worker. Types are given without their prefix.
+	std::string mapJson()
+	{
+		CvPlayerAI& k = seat();
+		const TeamTypes eTeam = seatTeam();
+		const CvMap& kMap = GC.getMapINLINE();
+		JArr pl;
+		for (int i = 0; i < kMap.numPlotsINLINE(); ++i)
+		{
+			CvPlot* pPlot = kMap.plotByIndexINLINE(i);
+			if (!pPlot->isRevealed(eTeam, false)) continue;
+			JArr e;
+			e.add(jn(pPlot->getX_INLINE())).add(jn(pPlot->getY_INLINE()));
+			e.s(shortName(typeName(pPlot->getTerrainType(), "terrain")));
+			e.s(pPlot->isWater() ? "w" : (pPlot->isPeak() ? "p" : (pPlot->isHills() ? "h" : "f")));
+			e.s(pPlot->getFeatureType() != NO_FEATURE ? shortName(typeName(pPlot->getFeatureType(), "feature")) : std::string(""));
+			e.add(jn(pPlot->isRiver() ? 1 : 0));
+			e.s(pPlot->getBonusType(eTeam) != NO_BONUS ? shortName(typeName(pPlot->getBonusType(eTeam), "bonus")) : std::string(""));
+			const ImprovementTypes eImp = pPlot->getRevealedImprovementType(eTeam, false);
+			e.s(eImp != NO_IMPROVEMENT ? shortName(typeName(eImp, "improvement")) : std::string(""));
+			const RouteTypes eRoute = pPlot->getRevealedRouteType(eTeam, false);
+			e.s(eRoute != NO_ROUTE ? shortName(GC.getRouteInfo(eRoute).getType()) : std::string(""));
+			const PlayerTypes eOwner = pPlot->getRevealedOwner(eTeam, false);
+			e.add(jn(eOwner));
+			for (int y = 0; y < NUM_YIELD_TYPES; ++y) e.add(jn(pPlot->calculateYield((YieldTypes)y, true)));
+			e.add(jn(pPlot->isCoastalLand() ? 1 : 0)).add(jn(pPlot->isFreshWater() ? 1 : 0));
+			e.add(jn(k.canFound(pPlot->getX_INLINE(), pPlot->getY_INLINE()) ? 1 : 0)).add(jn(pPlot->isCity() ? 1 : 0)).add(jn(pPlot->isVisible(eTeam, false) ? 1 : 0));
+			JArr bl;
+			if (!pPlot->isPeak() && !pPlot->isCity() && (eOwner == NO_PLAYER || eOwner == g_iSeat))
+			{
+				for (int b = 0; b < GC.getNumBuildInfos(); ++b)
+				{
+					const CvBuildInfo& kB = GC.getBuildInfo((BuildTypes)b);
+					const ImprovementTypes eNew = (ImprovementTypes)kB.getImprovement();
+					if (eNew == NO_IMPROVEMENT || kB.getRoute() != NO_ROUTE || pPlot->getImprovementType() == eNew) continue;
+					if (!buildNow(pPlot, (BuildTypes)b)) continue;
+					const bool bRemove = pPlot->getFeatureType() != NO_FEATURE && kB.isFeatureRemove(pPlot->getFeatureType());
+					JArr x; x.s(shortName(kB.getType()));
+					for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+						x.add(jn(pPlot->calculateNatureYield((YieldTypes)y, eTeam, bRemove) + pPlot->calculateImprovementYieldChange(eNew, (YieldTypes)y, (PlayerTypes)g_iSeat)));
+					x.add(jn(k.getWorkRate((BuildTypes)b) > 0 ? pPlot->getBuildTurnsLeft((BuildTypes)b, (PlayerTypes)g_iSeat) : -1));
+					bl.add(x.str());
+				}
+			}
+			e.add(bl.str());
+			pl.add(e.str());
+		}
+		JObj o; o.n("w", kMap.getGridWidthINLINE()).n("h", kMap.getGridHeightINLINE()).b("wrapX", kMap.isWrapXINLINE()).b("wrapY", kMap.isWrapYINLINE());
+		o.add("plots", pl.str());
+		return o.str();
 	}
 
 	std::string cityJson(CvCity* pCity)
@@ -1264,9 +1437,14 @@ namespace
 			q.add(e.str());
 		}
 		o.add("queue", q.str());
-		JArr tr; for (int u = 0; u < GC.getNumUnitInfos(); ++u) if (pCity->canTrain((UnitTypes)u)) { JObj e; e.s("type", tn(u, "unit")).n("turns", pCity->getProductionTurnsLeft((UnitTypes)u, 0)); tr.add(e.str()); }
+		// production stored, needed for the item in production, and added per turn (CvCity::getCurrentProductionDifference:
+		// with the food surplus for a food-production item such as a Settler or Worker)
+		o.n("production", pCity->getProduction()).n("productionNeeded", pCity->getOrderQueueLength() > 0 ? pCity->getProductionNeeded() : 0)
+		 .n("productionDiff", pCity->getCurrentProductionDifference(false, false)).n("hammersDiff", pCity->getCurrentProductionDifference(true, false))
+		 .b("foodProduction", pCity->isFoodProduction());
+		JArr tr; for (int u = 0; u < GC.getNumUnitInfos(); ++u) if (pCity->canTrain((UnitTypes)u)) { JObj e; e.s("type", tn(u, "unit")).n("turns", pCity->getProductionTurnsLeft((UnitTypes)u, 0)).n("needed", pCity->getProductionNeeded((UnitTypes)u)).b("food", pCity->isFoodProduction((UnitTypes)u)); tr.add(e.str()); }
 		o.add("canTrain", tr.str());
-		JArr cb; for (int b = 0; b < GC.getNumBuildingInfos(); ++b) if (pCity->canConstruct((BuildingTypes)b)) { JObj e; e.s("type", tn(b, "building")).n("turns", pCity->getProductionTurnsLeft((BuildingTypes)b, 0)); cb.add(e.str()); }
+		JArr cb; for (int b = 0; b < GC.getNumBuildingInfos(); ++b) if (pCity->canConstruct((BuildingTypes)b)) { JObj e; e.s("type", tn(b, "building")).n("turns", pCity->getProductionTurnsLeft((BuildingTypes)b, 0)).n("needed", pCity->getProductionNeeded((BuildingTypes)b)); cb.add(e.str()); }
 		o.add("canBuild", cb.str());
 		JArr cm; for (int m = 0; m < GC.getNumProcessInfos(); ++m) if (pCity->canMaintain((ProcessTypes)m)) cm.s(tn(m, "process"));
 		o.add("canMaintain", cm.str());
@@ -1446,6 +1624,8 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	CvGame& g = GC.getGameINLINE();
 	JObj root;
 	JObj game;
+	// activeIsSeat: the plot yields shown for plots no one owns are computed for the game's active player (HARNESS_ACTIVE)
+	game.b("activeIsSeat", g.getActivePlayer() == g_iSeat);
 	game.n("turn", g.getGameTurn()).n("year", g.getGameTurnYear()).n("seat", g_iSeat).s("speed", GC.getGameSpeedInfo(g.getGameSpeedType()).getType());
 	JArr opts; for (int i = 0; i < GC.getNumGameOptionInfos(); ++i) if (g.isOption((GameOptionTypes)i)) opts.s(GC.getGameOptionInfo((GameOptionTypes)i).getType());
 	game.add("options", opts.str());
@@ -1494,6 +1674,7 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 		JArr tym; for (int y = 0; y < NUM_YIELD_TYPES; ++y) tym.add(jn(k.getTradeYieldModifier((YieldTypes)y)));
 		me.add("tradeYieldModifiers", tym.str());
 		me.n("maintNumCitiesModifier", k.getNumCitiesMaintenanceModifier()).n("maintDistanceModifier", k.getDistanceMaintenanceModifier()).n("upgradeRateModifier", k.getImprovementUpgradeRateModifier());
+		me.n("workerSpeedModifier", k.getWorkerSpeedModifier());
 	}
 	JArr refused; for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) if (!k.canDoCivics(k.getCivics((CivicOptionTypes)i))) refused.s(tn(k.getCivics((CivicOptionTypes)i), "civic"));
 	me.add("civicsRefused", refused.str());
@@ -1592,6 +1773,7 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 		}
 	}
 	root.add("foreignUnits", fu.str()).add("foreignCities", fc.str());
+	root.add("map", mapJson());
 	root.s("events", g_events);
 
 	const std::string sOut = root.str();

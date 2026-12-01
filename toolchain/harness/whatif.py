@@ -17,7 +17,7 @@ modifiers, specialists, hurry, ...). check() rebuilds every city's current yield
 """
 
 YIELDS = ('food', 'hammers', 'commerce')
-HANDLED = {'ImprovementYieldChanges', 'YieldModifiers', 'CapitalYieldModifiers', 'TradeYieldModifiers', 'BuildingHappinessChanges',
+HANDLED = {'iWorkerSpeedModifier', 'ImprovementYieldChanges', 'YieldModifiers', 'CapitalYieldModifiers', 'TradeYieldModifiers', 'BuildingHappinessChanges',
            'iHappyPerMilitaryUnit', 'iLargestCityHappiness', 'iNumCitiesMaintenanceModifier', 'iDistanceMaintenanceModifier',
            'Upkeep', 'iAnarchyLength', 'TechPrereq', 'CivicOptionType'}
 META = ('Type', 'Description', 'Civilopedia', 'Strategy', 'Button', 'Help', '_index', '_sources', 'Text', 'iAIWeight', 'Flavor', 'Weight')
@@ -46,6 +46,38 @@ def _bhc(civic):
 
 def _empty(v):
     return v in (None, '', 0, '0', [], {}, 'NONE', False, [0, 0, 0], [0, 0, 0, 0])
+
+
+def build_turns(time, rate):
+    """Worker turns for a build with `time` left at work rate `rate`: CvPlot::getBuildTurnsLeft(eBuild, ePlayer), one unit
+    (iNowExtra = iThenExtra = rate, units on the plot not counted)."""
+    if rate <= 0: return None
+    left = max(0, time - rate)
+    return max(1, -(-left // rate) + 1)
+
+
+def scaled_rate(base, modifier):
+    """AICivicPolicy::scaledWorkRate for a human player: base x max(10, modifier + 100) / 100, at least 1."""
+    if base <= 0: return 0
+    return max(1, base * max(10, modifier + 100) // 100)
+
+
+def base_rate(rate, modifier):
+    """The unit's own work rate behind a scaled rate, or None if no base reproduces it."""
+    guess = rate * 100 // max(10, modifier + 100)
+    for b in range(max(1, guess - 3), guess + 4):
+        if scaled_rate(b, modifier) == rate: return b
+    return None
+
+
+def output(state):
+    """What one turn of the seat's cities yields now, as anarchy would stop it (CvCity::isDisorder: no food surplus, no
+    production, no commerce): food surplus kept for growth, production (with the food a food-production item eats),
+    commerce."""
+    f = sum(max(0, c['foodDiff']) for c in state['cities'])
+    h = sum(c.get('productionDiff', c['yieldRate'][1]) for c in state['cities'])
+    c_ = sum(c['yieldRate'][2] for c in state['cities'])
+    return [f, h, c_]
 
 
 class WhatIf:
@@ -126,8 +158,23 @@ class WhatIf:
             a, b = N.get(k), H.get(k)
             if a == b or (_empty(a) and _empty(b)): continue
             other.append(f"{k}: {('-' if _empty(b) else b)} -> {('-' if _empty(a) else a)}")
-        return dict(civic=new, option=opt, held=old, total=tot, perCity=per, happy=happy, maintenance=maint,
+        wsD = int(N.get('iWorkerSpeedModifier') or 0) - int(H.get('iWorkerSpeedModifier') or 0)
+        return dict(civic=new, option=opt, held=old, total=tot, perCity=per, happy=happy, maintenance=maint, workerSpeedDelta=wsD,
                     upkeepDelta=w.get('upkeepDelta'), anarchy=w.get('anarchy'), allowed=w.get('allowed', False), other=other)
+
+    def worker_turns(self, delta):
+        """For the builds workers can do now on the seat's city plots: (city, x, y, build, turns now, turns with the
+        worker speed modifier changed by delta)."""
+        mod = self.me.get('workerSpeedModifier', 0)
+        out = []
+        for c in self.cities:
+            for p in c['plots']:
+                for b in p.get('builds') or []:
+                    if not b.get('now') or 'time' not in b: continue
+                    base = base_rate(b['workRate'], mod)
+                    if base is None: continue
+                    out.append((c['name'], p['x'], p['y'], b['build'], b['turns'], build_turns(b['time'], scaled_rate(base, mod + delta))))
+        return out
 
     def all_civics(self):
         out = []

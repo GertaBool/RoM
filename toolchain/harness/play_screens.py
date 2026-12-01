@@ -15,6 +15,9 @@ Screens:
              can trade, the techs each side lacks with the AI's denial, open borders, maps and peace
   civics     every civic of every option: held, adoptable now (anarchy alone and upkeep, from the DLL), or the
              missing techs with their cost and turns at the current research rate; and every effect
+  tiles      each city's plots: yield now, improvement stages, every build with its yields and worker turns
+  sites      every plot where a city can be founded now, by the four best tiles workable now, coast, fresh water, resources
+  plans      the latest comparison of written plans played forward by fork.py
   tech       every tech that can be researched, with turns and all it unlocks; then the major unlocks still
              ahead (civics, the civilization's own units and buildings, religions, wonders) with path and turns
   cities     each city: yields, growth, happiness, health, culture, revolution index, buildings, every plot of
@@ -305,7 +308,7 @@ class Screens:
             yr = c['yieldRate']
             L.append(f"  {c['id']} {c['name']} ({c['x']},{c['y']}) pop{c['pop']} food{c['foodDiff']:+d} hammers{yr[1]} commerce{yr[2]} happy{c['happy']}/{c['unhappy']} health{c['goodHealth']}/{c['badHealth']} rev{c['revolutionIndex']}({c.get('revPerTurn', 0):+d}){'' if c.get('connectedToCapital', True) else ' UNCONNECTED'} def{c['defense']}%: {q}")
         L.append('\nUNITS ' + ' '.join(f"{u['id']}:{short(u['type'])}({u['x']},{u['y']}){'*' if u.get('automated') else ''}" for u in S['units']))
-        L.append('\nscreens: diplomacy civics tech cities military world (files next to this one)')
+        L.append('\nscreens: diplomacy civics tiles sites plans tech cities military world (files next to this one)')
         return '\n'.join(L)
 
     def threats(self):
@@ -366,6 +369,9 @@ class Screens:
         bad = W.check()
         if bad: L.append('WARNING: the parts do not reproduce these city yields, so the sums are off: ' + '; '.join(f'{c} {y} game {g} parts {p}' for c, y, g, p in bad))
         res = {r['civic']: r for r in W.all_civics()}
+        out = whatif.output(S)
+        L.append(f"This turn's output that anarchy would stop: food surplus {out[0]}, production {out[1]}, commerce {out[2]}. A set of civics changed")
+        L.append("together costs one anarchy: order 'civiccost <CIVIC>...' gives the game's anarchy and upkeep for any set.")
         opts = {}
         for t, (kind, r) in self.R.recs.items():
             if kind == 'CivicInfo': opts.setdefault(r.get('CivicOptionType'), []).append(t)
@@ -388,6 +394,14 @@ class Screens:
                 hp = ', '.join(f"{n.split('_')[-1].title()} {v:+d}" for n, v in r['happy'].items() if v) or '0'
                 L.append(f"  {short(c):20s} [{status}] food {d[0]:+d} hammers {d[1]:+d} commerce {d[2]:+d}; happy {hp}; maintenance {r['maintenance']:+.1f}; upkeep {r['upkeepDelta']:+d}; anarchy {r['anarchy']}")
                 if r['other']: L.append('      also: ' + '; '.join(r['other'][:8]))
+                if r['allowed'] and r['anarchy']:
+                    cost = [v * r['anarchy'] for v in out]
+                    pay = [f"{n} in {-(-cost[i] // d[i])} turns" for i, n in enumerate(('food', 'hammers', 'commerce')) if d[i] > 0 and cost[i] > 0]
+                    L.append(f"      cost of its anarchy alone: {r['anarchy']} turns x this turn's output = food {cost[0]}, hammers {cost[1]}, commerce {cost[2]}"
+                             + (f"; the yield gain repays " + ', '.join(pay) if pay else '; no yield gain to repay it'))
+                if r.get('workerSpeedDelta'):
+                    wt = W.worker_turns(r['workerSpeedDelta'])
+                    if wt: L.append('      worker turns (now -> with it): ' + ', '.join(f"{short(b)} ({x},{y}) {a} -> {b2}" for _, x, y, b, a, b2 in wt[:8]))
         return '\n'.join(L)
 
     def tiles(self):
@@ -396,7 +410,9 @@ class Screens:
         civics and techs, before the city's modifiers) and the worked turns between stages."""
         S = self.S
         L = [f"TILES, turn {S['game']['turn']}. Yields are food/hammers/commerce of the tile itself; the city's modifiers come on top.",
-             "Stages grow only while the tile is worked; 'n t' = worked turns to the next stage. Builds marked NOW the workers can do today."]
+             "Stages grow only while the tile is worked; 'n t' = worked turns to the next stage. Builds marked NOW the workers can do today,",
+             "with the turns one worker needs (the game's CvPlot::getBuildTurnsLeft; two workers on one plot add their rates). On a plot not yet",
+             "ours, NOW means once it is inside our borders (improvements are built only there; sea units may enter impassable water there)."]
         try: W = whatif.WhatIf(self.R, S)
         except ValueError as ex: return f'TILES: {ex}'
 
@@ -409,7 +425,8 @@ class Screens:
             for p in rows:
                 desc = short(p.get('terrain', '?')) + (' hills' if p.get('hills') else '') + (' river' if p.get('river') else '') + \
                        (' ' + short(p['feature']) if p.get('feature') else '') + (' ' + short(p['bonus']) if p.get('bonus') else '')
-                now = f"({p['x']},{p['y']}) {desc}: {fmt(p['yield'])}" + (' WORKED' if p.get('worked') else '') + ('' if p.get('owner') == S['game']['seat'] else ' (unowned)')
+                now = f"({p['x']},{p['y']}) {desc}: {fmt(p['yield'])}" + (' WORKED' if p.get('worked') else '') + \
+                      ('' if p.get('owner') == S['game']['seat'] else (' (unowned' + self.border_note(c, p['x'], p['y']) + ')' if p.get('owner', -1) < 0 else f" (owned by {self.player_name(p['owner'])})"))
                 if p.get('chain'): now += '  ' + chain(p['chain'])
                 L.append('  ' + now)
                 builds = p.get('builds') or []
@@ -428,11 +445,150 @@ class Screens:
                     if pth is not None and self.turns(pth) <= 100: near.append((self.turns(pth), b))
                     else: hidden += 1
                 for tu, b in sorted(near, key=lambda x: (x[0] > 0,) + key(x[1])):
-                    tag = 'NOW' if b['now'] else 'needs ' + ' '.join(short(t) for t in b['needs']) + f' (~{tu} turns)'
+                    tag = (f"NOW, {b['turns']} worker turns" if 'turns' in b else 'NOW') if b['now'] else 'needs ' + ' '.join(short(t) for t in b['needs']) + f' (~{tu} turns)'
                     if b.get('stages'): L.append(f"      {short(b['build'])} [{tag}]{' (removes the feature)' if b.get('removesFeature') else ''}: {chain(b['stages'])}")
                     else: L.append(f"      {short(b['build'])} [{tag}]: tile after {fmt(b.get('yieldAfter', []))}")
                 if hidden: L.append(f"      ({hidden} more builds need techs further than ~100 turns)")
         return '\n'.join(L)
+
+    # ------------------------------------------------------------------ map
+    MAPF = ('x', 'y', 'terrain', 'kind', 'feature', 'river', 'bonus', 'improvement', 'route', 'owner', 'food', 'hammers', 'commerce',
+            'coastal', 'fresh', 'canFound', 'city', 'visible', 'builds')
+    CROSS = [(dx, dy) for dx in range(-2, 3) for dy in range(-2, 3) if not (abs(dx) == 2 and abs(dy) == 2)]
+
+    def plots(self):
+        """The revealed map as {(x, y): plot dict}, or None for a state without it (a DLL before the decision package)."""
+        if getattr(self, '_plots', None) is not None: return self._plots
+        M = self.S.get('map')
+        if not M: return None
+        self._w, self._h, self._wx, self._wy = M['w'], M['h'], M['wrapX'], M['wrapY']
+        self._plots = {(p[0], p[1]): dict(zip(self.MAPF, p)) for p in M['plots']}
+        return self._plots
+
+    def wrap(self, x, y):
+        if self._wx: x %= self._w
+        if self._wy: y %= self._h
+        return (x, y) if 0 <= x < self._w and 0 <= y < self._h else None
+
+    def dist(self, a, b):
+        dx, dy = abs(a[0] - b[0]), abs(a[1] - b[1])
+        if self._wx: dx = min(dx, self._w - dx)
+        if self._wy: dy = min(dy, self._h - dy)
+        return max(dx, dy)
+
+    @staticmethod
+    def culture_distance(dx, dy):
+        """CvCity::cultureDistance: max(1, plotDistance), plotDistance = max(dx, dy) + min(dx, dy) / 2. A city's culture claims the
+        plots whose culture distance is at most its culture level (CvCity::doPlotCulture)."""
+        dx, dy = abs(dx), abs(dy)
+        return max(1, max(dx, dy) + min(dx, dy) // 2)
+
+    def culture_levels(self):
+        """[(level index, level type, culture threshold at this game speed)] from the records, by index."""
+        speed = self.S['game']['speed']
+        out = []
+        for t, (kind, r) in self.R.recs.items():
+            if kind != 'CultureLevelInfo': continue
+            thr = next((x['iThreshold'] for x in (r.get('SpeedThresholds') or []) if isinstance(x, dict) and x.get('GameSpeedType') == speed), None)
+            out.append((r.get('_index'), t, thr))
+        return sorted(out)
+
+    def border_note(self, city, x, y):
+        """When an unowned plot of the city comes inside our borders by the city's culture: '' if it reaches it now."""
+        need = self.culture_distance(x - city['x'], y - city['y'])
+        lv = dict((t, i) for i, t, _ in self.culture_levels()).get(city['cultureLevel'], 0)
+        if need <= lv: return ''
+        L = {i: (t, thr) for i, t, thr in self.culture_levels()}
+        if need not in L: return f'; culture distance {need}: beyond every culture level'
+        t, thr = L[need]
+        rate = city['commerceRate'][2]
+        left = max(0, thr - city['culture'])
+        when = f"in ~{-(-left // rate)} turns at +{rate} culture/turn" if rate > 0 else 'no culture now'
+        return f"; inside our borders at {short(t)}: culture {city['culture']}/{thr}, {when}"
+
+    @staticmethod
+    def best_now(p):
+        """The plot's best yield workable now: as it is, or after one improvement the workers can build today; food first,
+        then hammers, then commerce. (yield, build or None, worker turns)"""
+        best = ((p['food'], p['hammers'], p['commerce']), None, 0)
+        for b in p.get('builds') or []:
+            y = (b[1], b[2], b[3])
+            if y > best[0]: best = (y, b[0], b[4])
+        return best
+
+    def sites(self):
+        """Every plot where the seat could found a city now (CvPlayer::canFound), described by its 21 plots as revealed:
+        the best four tiles workable now (food first), coast, fresh water, river, hills, resources, plots shared with our
+        cities or owned by others, plots not yet revealed, and the distance in plots from our cities."""
+        S = self.S
+        P = self.plots()
+        if P is None: return 'SITES: this state has no map (a DLL before the decision package)'
+        seat = S['game']['seat']
+        L = [f"SITES, turn {S['game']['turn']}: where the seat can found a city now, from the plots revealed. Each site's 21 plots: the four",
+             "best tiles workable now (each at its best yield as it is or after one improvement buildable today, food first, before the city's",
+             "modifiers), their sums, and what the rest holds. A citizen eats 3 food (FOOD_CONSUMPTION_PER_POPULATION). Sorted by the food of",
+             "the four best tiles; a site next to a better one listed is left out. 'unrevealed' plots may hold anything. Tiles our cities",
+             "already cover are left out of the four and counted as shared. Improvements count as built once the plot is inside our borders."]
+        lv = self.culture_levels()
+        if len(lv) > 2:
+            L.append(f"A new city's culture claims the plots at culture distance 1 at once ({short(lv[1][1])}) and 'ring2' plots (distance 2) at "
+                     f"{short(lv[2][1])}, {lv[2][2]} culture on this speed (CvCity::doPlotCulture, the records' thresholds).")
+        own = [(c['x'], c['y']) for c in S['cities']]
+        ownRadius = set()
+        for c in own:
+            for dx, dy in self.CROSS:
+                q = self.wrap(c[0] + dx, c[1] + dy)
+                if q: ownRadius.add(q)
+        cap = next(((c['x'], c['y']) for c in S['cities'] if c['capital']), own[0] if own else None)
+        settlers = [(u['x'], u['y']) for u in S['units'] if self.R.rec(u['type']).get('bFound')]
+        rows = []
+        for xy, p in P.items():
+            if not p['canFound']: continue
+            tiles, res, unrev, shared, foreign, water = [], [], 0, 0, 0, 0
+            for dx, dy in self.CROSS:
+                q = self.wrap(xy[0] + dx, xy[1] + dy)
+                if q is None: continue
+                t = P.get(q)
+                if t is None: unrev += 1; continue
+                if t['kind'] == 'w': water += 1
+                if t['bonus']: res.append(t['bonus'] + ('' if (dx, dy) != (0, 0) else '(centre)'))
+                if (dx, dy) == (0, 0): continue
+                if t['owner'] not in (-1, seat): foreign += 1; continue
+                if q in ownRadius: shared += 1; continue
+                y, b, tu = self.best_now(t)
+                tiles.append((y, q, b, t, self.culture_distance(dx, dy)))
+            tiles.sort(key=lambda r: r[0], reverse=True)
+            top = tiles[:4]
+            food4 = sum(r[0][0] for r in top); ham4 = sum(r[0][1] for r in top); com4 = sum(r[0][2] for r in top)
+            rows.append(dict(xy=xy, p=p, top=top, food4=food4, ham4=ham4, com4=com4, res=res, unrev=unrev, shared=shared, foreign=foreign,
+                             water=water, n3=sum(1 for r in tiles if r[0][0] >= 3)))
+        rows.sort(key=lambda r: (r['food4'], r['p']['coastal'], r['p']['fresh'], r['ham4'], r['com4']), reverse=True)
+        shown = []
+        for r in rows:
+            if any(self.dist(r['xy'], q['xy']) <= 1 for q in shown): continue
+            shown.append(r)
+            if len(shown) >= 15: break
+        if not shown: L.append('\nno plot revealed where a city can be founded now')
+        for r in shown:
+            p, xy = r['p'], r['xy']
+            where = []
+            if cap: where.append(f"{self.dist(xy, cap)} from the capital")
+            if own: where.append(f"{min(self.dist(xy, c) for c in own)} from our nearest city")
+            if settlers: where.append(f"{min(self.dist(xy, u) for u in settlers)} from our nearest settler")
+            centre = f"{p['terrain']}{' hills' if p['kind'] == 'h' else ''}{' ' + p['feature'] if p['feature'] else ''}"
+            flags = ', '.join(x for x in ('COAST' if p['coastal'] else 'inland', 'river' if p['river'] else '', 'fresh water' if p['fresh'] else 'no fresh water') if x)
+            L.append(f"\n({xy[0]},{xy[1]}) {centre}: {flags}; {', '.join(where)}")
+            L.append(f"  best four now: food {r['food4']} hammers {r['ham4']} commerce {r['com4']}: " +
+                     ', '.join(f"({q[0]},{q[1]}) {y[0]}/{y[1]}/{y[2]}" + (f" {b} {tu}t" if b else '') + (' ring2' if ring > 1 else '') for y, q, b, tu, ring in [(t[0], t[1], t[2], self.best_now(t[3])[2], t[4]) for t in r['top']]))
+            L.append(f"  tiles of 3+ food now: {r['n3']}; water plots {r['water']}; resources: {', '.join(r['res']) or 'none seen'}; "
+                     f"shared with our cities {r['shared']}, owned by others {r['foreign']}, unrevealed {r['unrev']}")
+        return '\n'.join(L)
+
+    def plans(self):
+        """The latest comparison of written plans for this game (fork.py), if any."""
+        p = os.path.join(self.dir, '..', 'plans', 'latest.txt') if getattr(self, 'dir', None) else None
+        if not p or not os.path.exists(p): return 'PLANS: none run for this game yet (fork.py <game root> <out dir> <plan>...)'
+        return open(p).read().rstrip()
 
     def tech(self):
         S, me = self.S, self.S['me']
@@ -509,7 +665,10 @@ class Screens:
                 L.append("  hurry now: " + (', '.join(f"{short(h['type'])} ({h['gold']} gold, {h['population']} pop)" for h in c['hurry']) or 'none')
                          + "; specialists that can be added: " + (' '.join(short(x) for x in c.get('specialistsAddable', [])) or 'none')
                          + "; processes: " + (' '.join(short(x) for x in c.get('canMaintain', [])) or 'none'))
-            L.append('  queue: ' + (' '.join(e['item'] + (f"({e['turns']})" if 'turns' in e else '') for e in c['queue']) or 'EMPTY'))
+            L.append('  queue: ' + (' '.join(e['item'] + (f"({e['turns']})" if 'turns' in e else '') for e in c['queue']) or 'EMPTY')
+                     + (f"; production {c['production']}/{c['productionNeeded']}, +{c['productionDiff']}/turn"
+                        + (f" (hammers {c['hammersDiff']}, the rest is the food surplus: a food-production item)" if c.get('foodProduction') else '')
+                        if 'production' in c and c['queue'] else ''))
             L.append('  plots (x,y food/hammers/commerce, W = worked):')
             for p in sorted(c['plots'], key=lambda p: (-p['worked'], -(p['yield'][0] * 3 + p['yield'][1] * 2 + p['yield'][2]))):
                 tags = ' '.join(x for x in (p.get('bonus') and short(p['bonus']), p.get('improvement') and short(p['improvement']), p.get('feature') and short(p['feature']), short(p['terrain']) + ('-hills' if p['hills'] else '') + ('-river' if p['river'] else '')) if x)
@@ -518,10 +677,12 @@ class Screens:
             nb = prevB.get(c['id'])
             L.append('  can train:')
             for u in c['canTrain']:
-                L.append(f"    {'+' if nb is not None and u['type'] not in nb else ' '}{self.unit_line(u['type'])} ({u['turns']} turns): {self.R.effects(u['type'], 8, rev=False)}")
+                need = f", needs {u['needed']}" + (', eats the food surplus' if u.get('food') else '') if 'needed' in u else ''
+                L.append(f"    {'+' if nb is not None and u['type'] not in nb else ' '}{self.unit_line(u['type'])} ({u['turns']} turns{need}): {self.R.effects(u['type'], 8, rev=False)}")
             L.append('  can build:')
             for b in c['canBuild']:
-                L.append(f"    {'+' if nb is not None and b['type'] not in nb else ' '}{short(b['type'])} ({b['turns']} turns): {self.R.effects(b['type'], 10, rev=False)}")
+                need = f", needs {b['needed']}" if 'needed' in b else ''
+                L.append(f"    {'+' if nb is not None and b['type'] not in nb else ' '}{short(b['type'])} ({b['turns']} turns{need}): {self.R.effects(b['type'], 10, rev=False)}")
         return '\n'.join(L)
 
     def military(self):
@@ -579,10 +740,11 @@ def main():
         prev = load_state(d, m)
         if prev is not None and prev['game']['turn'] < st['game']['turn']: break
     sc = Screens(Rules(records), st, prev)
+    sc.dir = d
     out = os.path.join(d, f'screens.{n}')
     os.makedirs(out, exist_ok=True)
     texts = {}
-    for name in ('overview', 'diplomacy', 'civics', 'tiles', 'tech', 'cities', 'military', 'world'):
+    for name in ('overview', 'diplomacy', 'civics', 'tiles', 'sites', 'plans', 'tech', 'cities', 'military', 'world'):
         texts[name] = getattr(sc, name)()
         open(os.path.join(out, name + '.txt'), 'w').write(texts[name] + '\n')
     print(texts['overview'])

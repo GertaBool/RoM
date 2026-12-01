@@ -4,7 +4,9 @@
 # overview screen (play_screens.py; PLAYSCREENS="diplomacy military ..." prints more screens each turn).
 #   play.sh [show]          the current overview
 #   play.sh - < orders      orders from stdin, one per line
-#   play.sh screen <name>   one screen: overview diplomacy civics tech cities military world
+#   play.sh screen <name>   one screen: overview diplomacy civics tiles sites plans tech cities military world
+# After each view: per-turn snapshots (newgame.sh writes one every turn, for fork.py) are kept only for the last two turns and every
+# 25th; the revealed map is kept only in the last three states (the screens read it from the current one).
 D=${PLAYDIR:?the play folder: <game root>/play}
 n=$(ls $D/view.*.txt 2>/dev/null | sed 's/.*view\.\([0-9]*\)\.txt/\1/' | sort -n | tail -1)
 [ -z "$n" ] && { echo "no view yet"; exit 1; }
@@ -28,3 +30,20 @@ for i in $(seq 1 3000); do
 done
 echo "=== replies"; cat $D/reply.$n.txt 2>/dev/null
 echo "=== turn view $m"; [ -e $D/view.$m.txt ] && show $m
+python3 - "$D" $m <<'PRUNE' 2>/dev/null || true
+import json, os, re, sys
+d, m = sys.argv[1], int(sys.argv[2])
+root = os.path.dirname(os.path.abspath(d))
+st = os.path.join(d, f'state.{m}.json')
+if os.path.exists(st):
+    T = int(re.search(r'"turn":(\d+)', open(st, encoding='latin-1').read(400)).group(1))
+    for f in os.listdir(root):
+        x = re.match(r'run\.jsonl\.t(\d+)\.(init|game|game\.idx)$', f)
+        if x and int(x.group(1)) % 25 and int(x.group(1)) < T - 1: os.remove(os.path.join(root, f))
+for k in range(max(0, m - 12), m - 2):
+    p = os.path.join(d, f'state.{k}.json')
+    if not os.path.exists(p): continue
+    S = json.load(open(p, encoding='latin-1'))
+    if 'map' in S:
+        del S['map']; json.dump(S, open(p, 'w'))
+PRUNE

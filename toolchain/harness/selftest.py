@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Check the play package against the game: the screens, the what-if sums, the worker turns and the plan forks.
+
+usage: selftest.py <game root> <records.json> [--no-fork]
+  (run with the toolchain environment, as fork.py; the game must be waiting at a view of the seat)
+
+Checks, each reported pass/FAIL with what it compared:
+  screens     every screen renders from every state in play/ (old states without the map included)
+  state       the latest state: the active player is the seat (the shown yields of unowned plots are computed for it), it
+              has the map, and every city plot's builds carry worker turns
+  whatif      whatif.check(): each city's yields rebuilt from their parts equal the game's
+  turns       for every build of the latest state: whatif.build_turns(time, work rate) equals the game's own turns, and the
+              work rate rebuilt from the worker speed modifier (whatif.base_rate, scaled_rate) equals the game's
+  sites       every site the sites screen lists is a plot of the map where the seat can found a city
+  fork        two forks of one plan (the orders the game would get if the seat only ended turns, for 3 turns): each must
+              replay to the game's pending view exactly, and both must report the same turns (the game is deterministic
+              across processes)
+  settle      if the seat has a unit that founds cities: a fork orders 'settle' to the first site the sites screen lists, and
+              the city must stand there by the turn after the path's turns
+  improve     if the seat has an idle worker with a build it can do now on a plot it owns: a fork orders 'improve' there and
+              the improvement must first stand on the plot at the fork turn + path turns + build turns, exactly
+"""
+import json, os, re, shutil, subprocess, sys, tempfile
+
+H = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, H)
+import play_screens as P
+import whatif
+import fork as F
+
+results = []
+
+
+def check(name, ok, detail):
+    results.append((name, ok, detail))
+    print(f"{'pass' if ok else 'FAIL'}  {name}: {detail}", flush=True)
+
+
+def main():
+    args = sys.argv[1:]
+    nofork = '--no-fork' in args
+    args = [a for a in args if a != '--no-fork']
+    root, rec = os.path.abspath(args[0]), args[1]
+    play = os.path.join(root, 'play')
+    R = P.Rules(rec)
+    ns = sorted(int(m.group(1)) for f in os.listdir(play) for m in [re.match(r'state\.(\d+)\.json$', f)] if m)
+    # screens
+    bad = []
+    for n in ns:
+        st, prev = P.load_state(play, n), (P.load_state(play, n - 1) if n else None)
+        sc = P.Screens(R, st, prev); sc.dir = play
+        for name in ('overview', 'diplomacy', 'civics', 'tiles', 'sites', 'plans', 'tech', 'cities', 'military', 'world'):
+            try: getattr(sc, name)()
+            except Exception as ex: bad.append(f'state {n} {name}: {type(ex).__name__}: {ex}')
+    check('screens', not bad, f'{len(ns)} states x 10 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
+    S = P.load_state(play, ns[-1])
+    g = S['game']
+    nb = sum(1 for c in S['cities'] for p in c['plots'] for b in p.get('builds') or [])
+    nt = sum(1 for c in S['cities'] for p in c['plots'] for b in p.get('builds') or [] if 'turns' in b)
+    check('state', g.get('activeIsSeat') is True and 'map' in S and nb == nt,
+          f"activeIsSeat {g.get('activeIsSeat')}, map {'present' if 'map' in S else 'missing'} ({len(S.get('map', {}).get('plots', []))} plots), builds with turns {nt}/{nb}")
+    W = whatif.WhatIf(R, S)
+    badw = W.check()
+    check('whatif', not badw, 'every city yield rebuilt from its parts' if not badw else str(badw))
+    # worker turns: the formula against the game
+    mod = S['me'].get('workerSpeedModifier', 0)
+    mism, n = [], 0
+    for c in S['cities']:
+        for p in c['plots']:
+            for b in p.get('builds') or []:
+                if b.get('turns', -1) < 0: continue
+                n += 1
+                if whatif.build_turns(b['time'], b['workRate']) != b['turns']: mism.append(f"({p['x']},{p['y']}) {b['build']} time {b['time']} rate {b['workRate']}: {whatif.build_turns(b['time'], b['workRate'])} vs game {b['turns']}")
+                base = whatif.base_rate(b['workRate'], mod)
+                if base is None or whatif.scaled_rate(base, mod) != b['workRate']: mism.append(f"{b['build']}: no base rate reproduces {b['workRate']} at modifier {mod}")
+    check('turns', not mism, (f'{n} builds: formula equals the game' if n else 'skipped: no city plot with builds yet') if not mism else '; '.join(mism[:4]))
+    # sites
+    sc = P.Screens(R, S, None); sc.dir = play
+    txt = sc.sites()
+    listed = [(int(a), int(b)) for a, b in re.findall(r'^\((\d+),(\d+)\) ', txt, re.M)]
+    plots = sc.plots() or {}
+    badsite = [xy for xy in listed if not plots.get(xy, {}).get('canFound')]
+    check('sites', listed and not badsite, f'{len(listed)} sites listed, all foundable on the map' if not badsite else f'not foundable: {badsite}')
+    if nofork: return finish()
+    # forks: determinism and the replay
+    game = json.load(open(os.path.join(root, 'game.json')))
+    point = F.fork_point(root)
+    tmp = tempfile.mkdtemp(prefix='selftest-')
+    plan = os.path.join(tmp, 'endonly.plan')
+    open(plan, 'w').write('name endonly\nturns 3\n')
+    plan2 = os.path.join(tmp, 'endonly2.plan')
+    open(plan2, 'w').write('name endonly2\nturns 3\n')
+    outd = os.path.join(tmp, 'out')
+    forks = [F.Fork(root, outd, F.Plan(p), None, game, point) for p in (plan, plan2)]
+    import threading
+    th = [threading.Thread(target=f.go) for f in forks]
+    for t in th: t.start()
+    for t in th: t.join()
+    reps = [json.load(open(os.path.join(f.dir, 'report.json'))) for f in forks]
+    errs = [r['error'] for r in reps if r['error']]
+    same = not errs and [m for m in reps[0]['metrics']] == [m for m in reps[1]['metrics']]
+    check('fork', not errs and same and len(reps[0]['metrics']) == 4,
+          (f"both forks replayed to view {point[0]} (turn {point[1]}) from the turn {point[2]} snapshot and played 3 turns with identical "
+           f"reports" if not errs and same else f"errors {errs}" if errs else 'the two forks differ'))
+    # improve: predicted turns against the game
+    cand = None
+    for u in S['units']:
+        if 'mission' in u or not u['canMove'] or u.get('automated') or not R.rec(u['type']).get('iWorkRate'): continue
+        for c in S['cities']:
+            for p in c['plots']:
+                if p.get('owner') != g['seat'] or p.get('improvement'): continue
+                for b in p.get('builds') or []:
+                    if b['now'] and b.get('stages') and b.get('turns', -1) > 0:
+                        cand = (u, p, b); break
+                if cand: break
+            if cand: break
+        if cand: break
+    if cand is None:
+        check('improve', True, 'skipped: no idle worker with a build it can do now on a plot of ours')
+    else:
+        u, p, b = cand
+        planf = os.path.join(tmp, 'improve.plan')
+        bname = b['build'].replace('BUILD_', '')
+        open(planf, 'w').write(f"name improve\nturns 25\nstart: improve {u['id']} {p['x']} {p['y']} {bname}\n")
+        f = F.Fork(root, outd, F.Plan(planf), None, game, point)
+        f.go()
+        rep = json.load(open(os.path.join(f.dir, 'report.json')))
+        logt = open(os.path.join(f.dir, 'plan.log')).read()
+        m = re.search(r'path (\d+) turn\(s\), then \S+ (\d+) turn\(s\)', logt)
+        imp = b['stages'][0]['imp']
+        # the turn the improvement appeared: from the fork's states
+        appeared = None
+        if not rep['error']:
+            for k in sorted(int(mm.group(1)) for x in os.listdir(f.play) for mm in [re.match(r'state\.(\d+)\.json$', x)] if mm):
+                st = json.load(open(os.path.join(f.play, f'state.{k}.json'), encoding='latin-1'))
+                pl = next((q for c in st['cities'] for q in c['plots'] if (q['x'], q['y']) == (p['x'], p['y'])), None)
+                if pl and pl.get('improvement') == imp: appeared = st['game']['turn']; break
+        if rep['error'] or not m: check('improve', False, f"fork error {rep['error']} or no reply: {logt[-300:]}")
+        else:
+            pred = point[1] + int(m.group(1)) + int(m.group(2))
+            check('improve', appeared == pred,
+                  f"{bname} at ({p['x']},{p['y']}) by unit {u['id']}: predicted at turn {pred} (path {m.group(1)} + build {m.group(2)}), on the plot at turn {appeared}")
+    # settle: the best site the sites screen lists, for the nearest unit that founds cities
+    founders = [u for u in S['units'] if R.rec(u['type']).get('bFound') and 'mission' not in u]
+    if not founders or not listed:
+        check('settle', True, 'skipped: no unit that founds cities, or no site listed')
+    else:
+        x, y = listed[0]
+        u = min(founders, key=lambda u: max(abs(u['x'] - x), abs(u['y'] - y)))
+        planf = os.path.join(tmp, 'settle.plan')
+        open(planf, 'w').write(f"name settle\nturns 15\nstart: settle {u['id']} {x} {y}\n")
+        f = F.Fork(root, outd, F.Plan(planf), None, game, point)
+        f.go()
+        rep = json.load(open(os.path.join(f.dir, 'report.json')))
+        logt = open(os.path.join(f.dir, 'plan.log')).read()
+        m = re.search(r'path (\d+) turn', logt)
+        founded = next((e['turn'] for e in rep['events'] if e['event'] == 'city' and (e['x'], e['y']) == (x, y)), None)
+        if rep['error'] or not m: check('settle', False, f"fork error {rep['error']} or no reply: {logt[-300:]}")
+        else:
+            pred = point[1] + int(m.group(1))
+            check('settle', founded is not None and founded <= pred + 1,
+                  f"unit {u['id']} to ({x},{y}): path {m.group(1)} turn(s), so founded by turn {pred + 1} at the latest; founded at turn {founded}")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return finish()
+
+
+def finish():
+    fails = [r for r in results if not r[1]]
+    print(f"selftest: {len(results) - len(fails)}/{len(results)} passed")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()

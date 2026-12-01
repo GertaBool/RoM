@@ -187,8 +187,11 @@ happen. `battery.sh` checks this (below).
 | `load <unit> <transport>`, `unload <unit>` | `canLoadUnit` then `setTransportUnit` (the unit and the transport on one plot); `canUnload` then `unload` |
 | `hurry <city> GOLD\|POPULATION` | `canHurry` then `hurry` on the item in production; replies with the gold and population it cost |
 | `specialist <city> <TYPE> <change>` | `isSpecialistValid` (to add) then `alterSpecialistCount`; replies with the count, happiness and food after |
-| `fortify`, `sleep`, `skip`, `heal`, `sentry`, `found`, `pillage`, `bombard <unit>` | the mission of that name |
-| `buildimp <unit> <BUILD>`, `mission <unit> <MISSION> [d1 d2]` | any mission |
+| `fortify`, `sleep`, `skip`, `heal`, `sentry`, `found`, `pillage`, `bombard <unit>` | the mission of that name; `found` replies whether the city stands now, or that the unit has no moves left and founds at its next turn |
+| `buildimp <unit> <BUILD>`, `mission <unit> <MISSION> [d1 d2]` | any mission, tested where the unit stands; `buildimp` replies whether the unit is building (with the turns) or holds the mission until its next turn |
+| `improve <unit> <x> <y> <BUILD>` | move there, then build: `CvUnit::canBuild` on the target plot and the path first, nothing ordered if either fails; replies with the path's turns and the build's turns for one worker |
+| `settle <unit> <x> <y>` | move there, then found a city: the unit's `bFound`, `CvPlayer::canFound` at the target and the path first |
+| `civiccost <CIVIC>...` | a query: the anarchy (`getCivicAnarchyLength`) and civic upkeep (`getCivicUpkeep`) of the seat's civics with these replaced, and whether the revolution is possible now |
 | `automate <unit> build\|explore`, `command <unit> <COMMAND> [data]` | `setAutomateType`, `doCommand` (promotions, upgrades) |
 | `group <unit> <unit>...`, `split <unit>` | `joinGroup` (a land unit does not board a ship this way: `load`) |
 | `work <city> <x> <y>` | `alterWorkingPlot` |
@@ -261,6 +264,21 @@ rebuilds every city's yields from the parts and warns if they do not match the g
 measured, NOW or the tech it needs), tiles (each tile now, its improvement's growth, every build now and those whose
 techs are within ~100 turns, stage by stage), tech (each tech in reach: the builds it opens on our tiles with their
 yields, its yield changes to our improvements, its civics measured), and the overview's best civic changes now.
+
+**The decision package.** The state also gives the revealed map (`map`: each plot's terrain, feature, river, resource,
+improvement, route, owner, yield as the game shows it to the seat, coast, fresh water, whether the seat can found a city
+there, and the improvements its workers can build there today, on a plot no one owns once it is inside the seat's
+borders, with their yields and worker turns), each build's worker turns (`CvPlot::getBuildTurnsLeft`) and work rate, the
+seat's worker speed modifier, and each city's production stored, needed and added per turn. Plot yields are the display
+yields (`CvPlot::calculateYield` with `bDisplay`): a plot no one owns is computed as if the active player owned it, so its
+resource counts; `activeIsSeat` says the active player is the seat. Screens added: `sites` (every plot where a city can be
+founded now, by the four best tiles workable now that our cities do not already cover, coast, fresh water, resources,
+ring-2 plots claimed at the next culture level), worker turns and border timing on `tiles`, the cost and payback of each
+civic's anarchy and its worker turns on `civics`, production on `cities`, and `plans`. `fork.py` plays written plans
+forward from the game's snapshot in separate harnesses, the game itself as the model; `newgame.sh` starts a game after
+`check_scenario.py` finds every type the scenario names in the mod, snapshots every turn (`play.sh` keeps the last two
+turns and every 25th, and strips the map from states three views old), and writes the game's guide (`guide.py`, with
+`GUIDE.md`); `selftest.py` checks the package against the game. `GUIDE.md` is the user's guide to the whole package.
 
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
@@ -496,6 +514,8 @@ regression check, next to game outcomes and human play.
 | `HarnessRoM.cpp`, `gen_rom_tables.py` | The C++ forms of RoM's building rules and events, and the table generator |
 | `HarnessOracle.cpp` | The expert oracle: decision records scored against a one-turn expert policy |
 | `HarnessPlay.cpp`, `play.sh` | The play seat: one seat played turn by turn from outside, as the human |
+| `play_screens.py`, `whatif.py`, `battery.py`, `battery.sh` | The play seat's screens, what-if sums and order battery |
+| `fork.py`, `newgame.sh`, `check_scenario.py`, `guide.py`, `selftest.py`, `GUIDE.md` | The decision package: plan forks, game start with the scenario check and the game's guide, the package's self-test, the guide |
 | `HarnessPeek.h` | Saves and restores the AI's caches around the telemetry and diagnostics |
 | `HarnessState.cpp` | The state files and their diagnostics |
 | `sav2dat.py`, `wbs2scn.py` | Save and WorldBuilder converters |

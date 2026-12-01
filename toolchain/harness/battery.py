@@ -230,6 +230,88 @@ def run(seat, seed, R):
         case('load onto a ship', [f"load {lu['id']} {sh['id']}"], True, loaded)
     else: skip('load onto a ship', 'no ship with a land unit on its plot')
 
+    # improve: a worker to a plot of ours with a build it can do now (move, then build), and with one it cannot do yet
+    S = seat.state()
+    def unit_changed(uid):
+        def f(b, a):
+            ub = next((x for x in b['units'] if x['id'] == uid), None); ua = next((x for x in a['units'] if x['id'] == uid), None)
+            key = lambda u: None if u is None else ((u['x'], u['y']), u.get('mission'), u.get('toX'), u.get('toY'), u.get('activity'), u['moves'])
+            return key(ua) != key(ub)
+        return f
+    def unit_builds(u):
+        bl = R['UnitInfo'][u['type']].get('Builds') or []
+        return {b.get('BuildType') for b in (bl if isinstance(bl, list) else [bl]) if isinstance(b, dict) and b.get('bBuild', True)}
+    workers = [u for u in S['units'] if unit_builds(u) and u['moves'] > 0 and not u.get('automated') and 'transport' not in u
+               and R['UnitInfo'][u['type']].get('Domain') == 'DOMAIN_LAND']
+    seatid = S['game']['seat']
+    ok, no = [], []
+    for w in workers:
+        for c in S['cities']:
+            for pl in c['plots']:
+                if pl.get('owner') != seatid: continue
+                for b in pl.get('builds') or []:
+                    if not b.get('stages') or b['build'] not in unit_builds(w): continue
+                    (ok if b['now'] else no).append((w['id'], pl['x'], pl['y'], b['build'].replace('BUILD_', '')))
+    if ok:
+        # one of the three nearest targets of a unit chosen by the seed; a target the game's pathfinder cannot reach is a setup
+        # miss, not a failure (the move cases test the pathfinder's refusals)
+        uid = rnd.choice(sorted({o[0] for o in ok}))
+        u0 = next(u for u in S['units'] if u['id'] == uid)
+        near = sorted((max(abs(o[1] - u0['x']), abs(o[2] - u0['y'])), o) for o in ok if o[0] == uid)[:3]
+        _, (uid, x, y, b) = rnd.choice(near)
+        after = case('improve valid', [f"improve {uid} {x} {y} {b}"], True, unit_changed(uid))
+        if 'no path for unit' in cases[-1]['reply'] and not cases[-1]['changed']:
+            cases[-1] = dict(name='improve valid', skipped=f'target ({x},{y}) unreachable for unit {uid} (the pathfinder says no path; nothing ordered)')
+    else: skip('improve valid', 'no land unit with moves and a build of its own it can do now on our plots')
+    if no:
+        uid, x, y, b = rnd.choice(sorted(no))
+        case('improve refused', [f"improve {uid} {x} {y} {b}"], False, unit_changed(uid))
+    else:
+        # else a land improvement on a water plot of ours (CvUnit::canBuild refuses it)
+        wat = sorted((pl['x'], pl['y']) for c in S['cities'] for pl in c['plots'] if pl.get('owner') == seatid and 'COAST' in pl.get('terrain', ''))
+        # any unit that builds cottages (a refused order changes nothing, whether the unit is automated or has moved)
+        cot = [w for w in S['units'] if 'BUILD_COTTAGE' in unit_builds(w) and 'transport' not in w]
+        if wat and cot:
+            (x, y), w = rnd.choice(wat), rnd.choice(cot)
+            case('improve refused', [f"improve {w['id']} {x} {y} COTTAGE"], False, unit_changed(w['id']))
+        else: skip('improve refused', 'no build waiting for a tech and no coast plot with a cottage builder')
+
+    # settle: a unit that founds cities, to a plot where the seat can found one (move, then found), and to a water plot
+    S = seat.state()
+    founders = [u for u in S['units'] if R['UnitInfo'][u['type']].get('bFound') and u['moves'] > 0 and 'transport' not in u]
+    mp = S.get('map', {}).get('plots', [])
+    if founders and mp:
+        f0 = rnd.choice(founders)
+        sites = sorted((max(abs(p[0] - f0['x']), abs(p[1] - f0['y'])), p[0], p[1]) for p in mp if p[15] and (p[0], p[1]) != (f0['x'], f0['y']))
+        if sites:
+            _, x, y = sites[0]
+            case('settle valid', [f"settle {f0['id']} {x} {y}"], True, lambda b, a, uid=f0['id']: unit_changed(uid)(b, a) or len(a['cities']) > len(b['cities']))
+        else: skip('settle valid', 'no foundable plot other than its own')
+        water = sorted((p[0], p[1]) for p in mp if p[3] == 'w')
+        if water:
+            x, y = rnd.choice(water)
+            case('settle refused', [f"settle {f0['id']} {x} {y}"], False, unit_changed(f0['id']))
+    else:
+        skip('settle valid', 'no unit that founds cities, or no map'); skip('settle refused', 'no unit that founds cities, or no map')
+
+    # civiccost: a query; the reply's anarchy must equal the state's what-if anarchy for that civic, and nothing may change
+    S = seat.state()
+    held = set(S['me']['civics'].values())
+    opts = sorted(x['civic'] for x in S['me']['civicsAllowed'] if x['civic'] not in held)
+    if opts:
+        c = rnd.choice(opts)
+        want = next((e['anarchy'] for e in S['me']['civicWhatIf'] if e['civic'] == c), None)
+        before = S
+        reply, after = seat.order(f'civiccost {short(c)}')
+        m = re.search(r'anarchy (\d+) turn', reply)
+        got = int(m.group(1)) if m else None
+        unchanged = after['me']['civics'] == before['me']['civics'] and after['me']['anarchyTurns'] == before['me']['anarchyTurns']
+        r = dict(name='civiccost query', order=f'civiccost {short(c)}', reply=reply.strip()[:600], refused=False, changed=not unchanged, expect=False,
+                 consistent=(got == want), expected=unchanged, legal=not legal(after, R), problems=legal(after, R))
+        r['passed'] = r['consistent'] and r['expected'] and r['legal']
+        cases.append(r)
+    else: skip('civiccost query', 'no allowed civic to price')
+
     # a technology the other side denies (trade judged by AI_considerOffer)
     S = seat.state()
     denied = [(p['id'], t['tech']) for p in S['players'] for t in p.get('techsTheyHave', []) if t.get('denial') not in (None, 'OK', 'NO_DENIAL')]
