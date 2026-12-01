@@ -1252,5 +1252,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P41",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Stage E of the play seat's strategic picture: memory, synthesis and yardsticks. journal.py keeps the game's journal (<root>/journal.json): our trajectory and each met rival's visible figures every turn; beliefs, each with the facts it rests on and a condition over the state, the picture and the memory that would contradict it, checked at every view; the current plan with the beliefs it assumes; and a sweep every 10 turns of what changed since the last (contacts, rivals' ranks, foreign cities seen, techs, civics, our trajectory, contradicted beliefs), independent of the plan. yardstick.py sets our figures beside the human's and the median AI's in the logged human games (the trajectory tables of research/ai-warfare study/win.fig.json and games/game5/game.fig.json) at the same turn. The digest shows contradicted beliefs, the plan's assumptions and the yardstick; selftest.py checks the journal's checks and the yardstick's figures. Python only; the harness and DLL are unchanged, so all-AI games complete as before. Arm a: the harness of this commit; arm b: the harness of commit ee424a5; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
