@@ -265,7 +265,7 @@ class Fork:
                 for x, rep in zip(todo, parts):
                     o, _, txt = rep.partition('\n')
                     bad = bool(REFUSED.search(txt))
-                    self.say(f"T{S['game']['turn']} {'REFUSED ' if bad else ''}{o} -> {txt.strip()[:300]}")
+                    self.say(f"T{S['game']['turn']} {'REFUSED ' if bad else ''}{o} -> {txt.strip()[:3000]}")
                 j += 1
                 S = self.state(j)
                 for t in sorted(set(S['me']['techs']) - techs0):

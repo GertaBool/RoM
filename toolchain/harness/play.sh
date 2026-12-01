@@ -47,3 +47,4 @@ for k in range(max(0, m - 12), m - 2):
     if 'map' in S:
         del S['map']; json.dump(S, open(p, 'w'))
 PRUNE
+[ -e $D/state.$m.json ] && python3 "$H/memory.py" "$D" $m 2>/dev/null || true

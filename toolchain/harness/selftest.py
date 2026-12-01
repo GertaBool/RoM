@@ -17,6 +17,11 @@ Checks, each reported pass/FAIL with what it compared:
               across processes)
   settle      if the seat has a unit that founds cities: a fork orders 'settle' to the first site the sites screen lists, and
               the city must stand there by the turn after the path's turns
+  sizes       the game's numbers for the next sizes, at today's size, equal the city's own threshold, angry citizens and food
+  memory      memory.json holds every revealed plot, and those visible now are marked seen this turn
+  canfound    in a fork: canfound agrees with the map's foundable flag on a sample of revealed land plots
+  connected   in a fork: connected agrees with each city's own connection flag
+  path        in a fork: a land unit is moved after its path is asked, and stands at each turn's predicted end plot
   improve     if the seat has an idle worker with a build it can do now on a plot it owns: a fork orders 'improve' there and
               the improvement must first stand on the plot at the fork turn + path turns + build turns, exactly
 """
@@ -81,6 +86,23 @@ def main():
     plots = sc.plots() or {}
     badsite = [xy for xy in listed if not plots.get(xy, {}).get('canFound')]
     check('sites', listed and not badsite, f'{len(listed)} sites listed, all foundable on the map' if not badsite else f'not foundable: {badsite}')
+    # sizes: the game's numbers for the city as it is (iExtra 0) equal the city's own figures
+    bads = []
+    for c in S['cities']:
+        z = (c.get('sizes') or [None])[0]
+        if z is None: bads.append(f"{c['name']}: no sizes"); continue
+        if z['threshold'] != c['growthThreshold']: bads.append(f"{c['name']} threshold {z['threshold']} vs {c['growthThreshold']}")
+        if z['angry'] != c['angry']: bads.append(f"{c['name']} angry {z['angry']} vs {c['angry']}")
+        if not c.get('foodProduction') and c['yieldRate'][0] - z['eats'] != c['foodDiff']: bads.append(f"{c['name']} food {c['yieldRate'][0]} - eats {z['eats']} vs surplus {c['foodDiff']}")
+    check('sizes', not bads, f"{len(S['cities'])} cities: threshold, angry citizens and food eaten at today's size equal the city's figures" if not bads else '; '.join(bads))
+    # memory: every revealed plot remembered, the visible ones seen this turn
+    import memory as MEM
+    Mm = MEM.load(play)
+    mpl = S.get('map', {}).get('plots', [])
+    miss = [f'{p[0]},{p[1]}' for p in mpl if f'{p[0]},{p[1]}' not in Mm['plots']]
+    stale = [f'{p[0]},{p[1]}' for p in mpl if p[17] and Mm['plots'].get(f'{p[0]},{p[1]}', {}).get('seen') != g['turn']]
+    check('memory', Mm['turn'] == g['turn'] and not miss and not stale,
+          f"memory at turn {Mm['turn']} (state turn {g['turn']}): {len(mpl)} plots revealed, {len(miss)} missing, {len(stale)} visible but not marked seen now")
     if nofork: return finish()
     # forks: determinism and the replay
     game = json.load(open(os.path.join(root, 'game.json')))
@@ -160,6 +182,55 @@ def main():
             pred = point[1] + int(m.group(1))
             check('settle', founded is not None and founded <= pred + 1,
                   f"unit {u['id']} to ({x},{y}): path {m.group(1)} turn(s), so founded by turn {pred + 1} at the latest; founded at turn {founded}")
+    # queries, inside a fork (the live game gets no extra views): canfound against the map's flag on a sample of plots;
+    # connected against each city's own flag; path against where the unit stands at the end of each turn after a real move
+    import random
+    rnd = random.Random(g['turn'])
+    land = sorted((p[0], p[1]) for p in mpl if p[3] != 'w')
+    sample = rnd.sample(land, min(40, len(land)))
+    flag = {(p[0], p[1]): p[15] for p in mpl}
+    lines = [f'canfound {x} {y}' for x, y in sample] + [f"connected {c['x']} {c['y']}" for c in S['cities']]
+    mover = next((u for u in S['units'] if u['moves'] > 0 and 'mission' not in u and not u.get('automated') and R.rec(u['type']).get('Domain') == 'DOMAIN_LAND'), None)
+    target = None
+    if mover:
+        kind = {(p[0], p[1]): p[3] for p in mpl}
+        area = {(p[0], p[1]): p[18] for p in mpl}
+        here = area.get((mover['x'], mover['y']))
+        far = sorted(((max(abs(x - mover['x']), abs(y - mover['y'])), x, y) for x, y in land
+                      if kind[(x, y)] in ('f', 'h') and area[(x, y)] == here and 3 <= max(abs(x - mover['x']), abs(y - mover['y'])) <= 6), reverse=True)
+        target = (far[0][1], far[0][2]) if far else None
+    if target: lines += [f"path {mover['id']} {target[0]} {target[1]}", f"move {mover['id']} {target[0]} {target[1]}"]
+    planq = os.path.join(tmp, 'queries.plan')
+    open(planq, 'w').write('name queries\nturns 8\nstart: ' + '; '.join(lines) + '\n')
+    fq = F.Fork(root, outd, F.Plan(planq), None, game, point)
+    fq.go()
+    logq = open(os.path.join(fq.dir, 'plan.log')).read()
+    if fq.err: check('queries', False, f'fork error {fq.err}')
+    else:
+        badc = []
+        for x, y in sample:
+            m = re.search(rf'canfound {x} {y} -> \({x},{y}\) can found: (yes|no)', logq)
+            if not m or (m.group(1) == 'yes') != bool(flag[(x, y)]): badc.append(f'({x},{y}) reply {m.group(1) if m else None} map {flag[(x, y)]}')
+        check('canfound', not badc, f'{len(sample)} plots: canfound agrees with the map' if not badc else '; '.join(badc[:5]))
+        badn = []
+        for c in S['cities']:
+            m = re.search(rf"connected {c['x']} {c['y']} -> .*?connected to the capital: (yes|no)", logq)
+            if not m or (m.group(1) == 'yes') != bool(c.get('connectedToCapital')): badn.append(f"{c['name']} reply {m.group(1) if m else None} state {c.get('connectedToCapital')}")
+        check('connected', not badn, f"{len(S['cities'])} cities: connected agrees with each city's flag" if not badn else '; '.join(badn))
+        if not target: check('path', True, 'skipped: no idle land unit with moves')
+        else:
+            m = re.search(r'path \d+ \d+ \d+ -> path for unit \d+ .*?: (\d+) turn\(s\).*?ends of turns:((?: T\d+ \(\d+,\d+\))+)', logq)
+            if not m: check('path', False, f"no path reported to passable land {target} on the unit's landmass: " + logq[logq.find('path '):][:200])
+            else:
+                ends = [(int(a), (int(b), int(c))) for a, b, c in re.findall(r'T(\d+) \((\d+),(\d+)\)', m.group(2))]
+                pos = {}
+                for k in sorted(int(mm.group(1)) for x in os.listdir(fq.play) for mm in [re.match(r'state\.(\d+)\.json$', x)] if mm):
+                    st = json.load(open(os.path.join(fq.play, f'state.{k}.json'), encoding='latin-1'))
+                    u = next((u for u in st['units'] if u['id'] == mover['id']), None)
+                    if u: pos[st['game']['turn']] = (u['x'], u['y'])
+                # the end of turn i of the path is where the unit stands at the start of game turn (fork turn + i)
+                wrong = [f"T{i}: predicted {xy}, at {pos.get(point[1] + i)}" for i, xy in ends if pos.get(point[1] + i) != xy]
+                check('path', not wrong, f"unit {mover['id']} to {target}: {m.group(1)} turn(s); the unit stood at every predicted end of turn" if not wrong else '; '.join(wrong))
     shutil.rmtree(tmp, ignore_errors=True)
     return finish()
 

@@ -52,7 +52,7 @@ def records(path):
     def recs(k):
         X = R[k]
         return list(X.values()) if isinstance(X, dict) else X
-    return {k: {r['Type']: r for r in recs(k) if isinstance(r, dict) and 'Type' in r} for k in ('CivicInfo', 'TechInfo', 'UnitInfo', 'BuildingInfo', 'ProcessInfo', 'CivilizationInfo')}
+    return {k: {r['Type']: r for r in recs(k) if isinstance(r, dict) and 'Type' in r} for k in ('CivicInfo', 'TechInfo', 'UnitInfo', 'BuildingInfo', 'ProcessInfo', 'CivilizationInfo', 'BuildInfo', 'ImprovementInfo', 'FeatureInfo')}
 
 
 def short(t):
@@ -244,14 +244,40 @@ def run(seat, seed, R):
     workers = [u for u in S['units'] if unit_builds(u) and u['moves'] > 0 and not u.get('automated') and 'transport' not in u
                and R['UnitInfo'][u['type']].get('Domain') == 'DOMAIN_LAND']
     seatid = S['game']['seat']
-    ok, no = [], []
+    mp = {(q[0], q[1]): q for q in S.get('map', {}).get('plots', [])}
+    def valid(bt, pl):
+        """The records clearly allow this build here now: its tech and the feature's tech known, no build cost, the
+        improvement valid on the plot by a rule the state settles (terrain, feature, hills, a valid-making resource), and
+        none of the rules the state cannot settle (irrigation, river side) involved."""
+        br = R['BuildInfo'].get(bt) or {}
+        imp = br.get('ImprovementType')
+        r = R['ImprovementInfo'].get(imp) or {}
+        known = S['me']['techs']
+        if br.get('PrereqTech') not in (None, 'NONE') and br['PrereqTech'] not in known: return False
+        if br.get('iCost'): return False
+        fs = br.get('FeatureStructs') or []
+        for f in (fs if isinstance(fs, list) else [fs]):
+            if isinstance(f, dict) and f.get('FeatureType') == pl.get('feature') and f.get('PrereqTech') not in (None, 'NONE') and f['PrereqTech'] not in known: return False
+        if pl.get('feature') and (R.get('FeatureInfo', {}).get(pl['feature']) or {}).get('bNoImprovement'): return False
+        water = 'COAST' in pl.get('terrain', '') or 'OCEAN' in pl.get('terrain', '')
+        if bool(r.get('bWater')) != water or r.get('bRequiresIrrigation') or r.get('bRequiresRiverSide'): return False
+        if r.get('bRequiresFlatlands') and pl.get('hills'): return False
+        if r.get('bRequiresFeature') and not pl.get('feature'): return False
+        if r.get('bNoFreshWater'): return False
+        if pl.get('bonus') and any(isinstance(b, dict) and b.get('BonusType') == pl['bonus'] and b.get('bBonusMakesValid') for b in (r.get('BonusTypeStructs') or [])): return True
+        if r.get('bHillsMakesValid') and pl.get('hills'): return True
+        if any(isinstance(t, dict) and t.get('TerrainType') == pl.get('terrain') and t.get('bMakesValid') for t in (r.get('TerrainMakesValids') or [])): return True
+        if pl.get('feature') and any(isinstance(f, dict) and f.get('FeatureType') == pl['feature'] and f.get('bMakesValid') for f in (r.get('FeatureMakesValids') or [])): return True
+        return False
+    ok = []
     for w in workers:
         for c in S['cities']:
             for pl in c['plots']:
-                if pl.get('owner') != seatid: continue
-                for b in pl.get('builds') or []:
-                    if not b.get('stages') or b['build'] not in unit_builds(w): continue
-                    (ok if b['now'] else no).append((w['id'], pl['x'], pl['y'], b['build'].replace('BUILD_', '')))
+                if pl.get('owner') != seatid or pl.get('improvement') or (pl['x'], pl['y']) == (c['x'], c['y']): continue
+                for bt in sorted(unit_builds(w)):
+                    imp = (R['BuildInfo'].get(bt) or {}).get('ImprovementType')
+                    if imp in (None, 'NONE') or not valid(bt, pl): continue
+                    ok.append((w['id'], pl['x'], pl['y'], bt.replace('BUILD_', '')))
     if ok:
         # one of the three nearest targets of a unit chosen by the seed; a target the game's pathfinder cannot reach is a setup
         # miss, not a failure (the move cases test the pathfinder's refusals)
@@ -259,22 +285,46 @@ def run(seat, seed, R):
         u0 = next(u for u in S['units'] if u['id'] == uid)
         near = sorted((max(abs(o[1] - u0['x']), abs(o[2] - u0['y'])), o) for o in ok if o[0] == uid)[:3]
         _, (uid, x, y, b) = rnd.choice(near)
-        after = case('improve valid', [f"improve {uid} {x} {y} {b}"], True, unit_changed(uid))
+        case('improve valid (records)', [f"improve {uid} {x} {y} {b}"], True, unit_changed(uid))
         if 'no path for unit' in cases[-1]['reply'] and not cases[-1]['changed']:
             cases[-1] = dict(name='improve valid', skipped=f'target ({x},{y}) unreachable for unit {uid} (the pathfinder says no path; nothing ordered)')
-    else: skip('improve valid', 'no land unit with moves and a build of its own it can do now on our plots')
-    if no:
-        uid, x, y, b = rnd.choice(sorted(no))
-        case('improve refused', [f"improve {uid} {x} {y} {b}"], False, unit_changed(uid))
-    else:
-        # else a land improvement on a water plot of ours (CvUnit::canBuild refuses it)
-        wat = sorted((pl['x'], pl['y']) for c in S['cities'] for pl in c['plots'] if pl.get('owner') == seatid and 'COAST' in pl.get('terrain', ''))
-        # any unit that builds cottages (a refused order changes nothing, whether the unit is automated or has moved)
-        cot = [w for w in S['units'] if 'BUILD_COTTAGE' in unit_builds(w) and 'transport' not in w]
-        if wat and cot:
-            (x, y), w = rnd.choice(wat), rnd.choice(cot)
-            case('improve refused', [f"improve {w['id']} {x} {y} COTTAGE"], False, unit_changed(w['id']))
-        else: skip('improve refused', 'no build waiting for a tech and no coast plot with a cottage builder')
+    else: skip('improve valid', 'the records clearly allow no build of a land unit with moves on our unimproved plots')
+
+    # refused, from the records alone (never from the DLL's answer): a build of the unit whose tech the seat lacks
+    # (BuildInfo PrereqTech), or an improvement none of whose validity rules (ImprovementInfo, as CvPlot::canHaveImprovement
+    # reads them) allows on the plot; rules the state cannot settle (river side, fresh water unknown) leave a plot out
+    def invalid(imp, pl):
+        r = R['ImprovementInfo'].get(imp) or {}
+        q = mp.get((pl['x'], pl['y']))
+        water = 'COAST' in pl.get('terrain', '') or 'OCEAN' in pl.get('terrain', '')
+        if bool(r.get('bWater')) != water: return 'the improvement is ' + ('for water' if r.get('bWater') else 'for land')
+        if pl.get('bonus') and any(isinstance(b, dict) and b.get('BonusType') == pl['bonus'] and b.get('bBonusMakesValid') for b in (r.get('BonusTypeStructs') or [])): return None
+        if r.get('bRequiresFlatlands') and pl.get('hills'): return 'it needs flat land'
+        if r.get('bRequiresFeature') and not pl.get('feature'): return 'it needs a feature'
+        if r.get('bRiverSideMakesValid') and pl.get('river'): return None
+        if r.get('bFreshWaterMakesValid') and (q is None or q[14]): return None
+        if r.get('bHillsMakesValid') and pl.get('hills'): return None
+        if any(isinstance(t, dict) and t.get('TerrainType') == pl.get('terrain') and t.get('bMakesValid') for t in (r.get('TerrainMakesValids') or [])): return None
+        if pl.get('feature') and any(isinstance(f, dict) and f.get('FeatureType') == pl['feature'] and f.get('bMakesValid') for f in (r.get('FeatureMakesValids') or [])): return None
+        return 'none of its validity rules allows this plot'
+    refuse = []
+    for w in [u for u in S['units'] if unit_builds(u) and 'transport' not in u and R['UnitInfo'][u['type']].get('Domain') == 'DOMAIN_LAND']:
+        for bt in sorted(unit_builds(w)):
+            br = R['BuildInfo'].get(bt) or {}
+            imp = br.get('ImprovementType')
+            if imp in (None, 'NONE'): continue
+            tech = br.get('PrereqTech')
+            for c in S['cities']:
+                for pl in c['plots']:
+                    if pl.get('owner') != seatid or pl.get('improvement') == imp: continue
+                    why = f'needs {tech}' if tech not in (None, 'NONE') and tech not in S['me']['techs'] else invalid(imp, pl)
+                    if why: refuse.append((w['id'], pl['x'], pl['y'], bt.replace('BUILD_', ''), why))
+    # one case of each kind the records give: a missing tech, and a plot the improvement's rules refuse
+    for kind, pick in (('tech', [r for r in refuse if r[4].startswith('needs ')]), ('plot', [r for r in refuse if not r[4].startswith('needs ')])):
+        if pick:
+            uid, x, y, b, why = rnd.choice(sorted(set(pick)))
+            case(f'improve refused ({why})', [f"improve {uid} {x} {y} {b}"], False, unit_changed(uid))
+        else: skip(f'improve refused ({kind})', f'the records name no build of ours that a plot of ours refuses by {kind}')
 
     # settle: a unit that founds cities, to a plot where the seat can found one (move, then found), and to a water plot
     S = seat.state()

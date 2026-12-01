@@ -67,7 +67,7 @@ Each is written to `play/screens.<n>/<name>.txt` for view n; the overview is pri
 | overview | The turn at a glance; every alert (events, threats, idle units, empty queues, unhappiness, starvation, revolution risk, promotions, new techs, civics, units and buildings in reach, deals the AIs would make now); options now; one line per city | the seat's state |
 | sites | Where a city can be founded now, from what is revealed: per site the four best tiles workable now that our cities do not already cover, coast, river, fresh water, resources, plots shared or foreign, plots unrevealed, distances; which tiles come only at the next culture level (ring 2) | `CvPlayer::canFound`; display yields; builds as on `tiles`; culture levels from the records |
 | tiles | Each tile of each city: yield now, the improvement and when it grows, every build with the yield of each stage, worker turns, and when an unowned plot comes inside our borders | `calculateNatureYield` + `calculateImprovementYieldChange`; `getBuildTurnsLeft`; the DLL's upgrade clock; `CvCity::doPlotCulture` |
-| cities | Each city: yields, growth, happiness, health, culture, buildings, plots, queue with production stored, needed and per turn, build menu with turns and production needed | `CvCity` |
+| cities | Each city: yields, growth, happiness, health, culture, buildings, plots, queue with production stored, needed and per turn, build menu with turns and production needed; the next sizes as the game computes them (food to grow, food eaten, the first size with an angry citizen and with a health penalty) | `CvCity`, with `iExtra` citizens for the next sizes |
 | civics | Every civic: what switching to it changes on our empire (yields, happiness, maintenance, upkeep), its anarchy, the cost of that anarchy in this turn's output and the turns the gain needs to repay it, worker turns with its worker speed | `whatif.py` on the city parts; `getCivicAnarchyLength`, `getCivicUpkeep` |
 | tech | Each tech in reach: turns, what it unlocks, the builds it opens on our tiles, its civics measured; the major unlocks ahead with path and turns | records; research rate |
 | plans | The latest comparison of plans run by `fork.py` for this game | `plans/latest.txt` |
@@ -150,7 +150,16 @@ the test game); later turns take longer as the AI grows.
 | `civics <CIVIC>...` | a revolution to these civics together (one anarchy); replies with the civics and anarchy after |
 | `civiccost <CIVIC>...` | a query: the anarchy and upkeep of a set of civics, and whether the change is possible now |
 | `trade <player> give <items> get <items> [dry]`, `declare`, `peace`, `openborders <player>` | diplomacy through the AI's own judgement |
-| `city <id>`, `plot <x> <y>`, `units <x> <y>`, `map [x0 y0 x1 y1]`, `odds <unit> <x> <y>`, `revwatch` | queries |
+| `path <unit> <x> <y>` | the game's pathfinder, nothing ordered: turns and where each turn ends, or the first rule that blocks |
+| `reach <unit> <turns>` | every revealed plot the unit reaches within that many turns |
+| `connected <x> <y>` | is the plot in the trade network of the capital and of each city (a resource there counts for those cities) |
+| `canfound <x> <y>` | can a city be founded there, and if not, the rule that refuses |
+| `odds <unit> <x> <y>` | odds against the defender the game picks, and against every other defender there |
+| `city <id>`, `plot <x> <y>`, `units <x> <y>`, `map [x0 y0 x1 y1]`, `revwatch` | queries |
+
+**Memory.** `memory.py` records, for every revealed plot, the turn it was first revealed and last seen and what it held then
+(`<game root>/memory.json`; `memory.py <play dir> show` for a summary). Every reading built on the map can then say how old
+its facts are. Turns ended by `auto` write no view and are not recorded.
 
 ## 7. Checking the package
 
@@ -158,11 +167,14 @@ the test game); later turns take longer as the AI grows.
   and worker turns and the active player is the seat; each city's yields are rebuilt from their parts; the worker-turn
   formula equals the game's for every build; every listed site is foundable; two forks of one plan replay to the pending
   state and report identical turns; with an idle worker, an `improve` lands on the exact turn the game predicted; with a
-  settler, a `settle` founds the city by the predicted turn. Run it at the start of a game, after a rebuild, and once the
+  settler, a `settle` founds the city by the predicted turn; the next sizes at today's size equal the city's figures; the
+  memory holds every revealed plot; in a fork, `canfound` agrees with the map and `connected` with each city, and a moved unit
+  stands at every end of turn `path` predicted. Run it at the start of a game, after a rebuild, and once the
   first worker and settler exist.
 - `battery.sh <build> <run dir> <seed> <records.json> <snapshot>...`: the order battery from a snapshot: every order's
   reply against the state after it and against the game's rules (builds, processes, moves, research, civics, trades,
-  loading, `improve`, `settle`, `civiccost`).
+  loading, `improve`, `settle`, `civiccost`). The `improve` cases take their expectations from the records alone (the build's
+  tech, the improvement's validity rules), never from the DLL's own answer.
 
 ## 8. Limits (open)
 

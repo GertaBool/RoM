@@ -453,7 +453,7 @@ class Screens:
 
     # ------------------------------------------------------------------ map
     MAPF = ('x', 'y', 'terrain', 'kind', 'feature', 'river', 'bonus', 'improvement', 'route', 'owner', 'food', 'hammers', 'commerce',
-            'coastal', 'fresh', 'canFound', 'city', 'visible', 'builds')
+            'coastal', 'fresh', 'canFound', 'city', 'visible', 'area', 'builds')
     CROSS = [(dx, dy) for dx in range(-2, 3) for dy in range(-2, 3) if not (abs(dx) == 2 and abs(dy) == 2)]
 
     def plots(self):
@@ -462,7 +462,8 @@ class Screens:
         M = self.S.get('map')
         if not M: return None
         self._w, self._h, self._wx, self._wy = M['w'], M['h'], M['wrapX'], M['wrapY']
-        self._plots = {(p[0], p[1]): dict(zip(self.MAPF, p)) for p in M['plots']}
+        # states before the area field (19 entries) have builds last: map them by name either way
+        self._plots = {(p[0], p[1]): dict(zip(self.MAPF if len(p) == len(self.MAPF) else self.MAPF[:-2] + ('builds',), p)) for p in M['plots']}
         return self._plots
 
     def wrap(self, x, y):
@@ -660,6 +661,12 @@ class Screens:
             L.append(f"\n== {c['id']} {c['name']} ({c['x']},{c['y']}){' CAPITAL' if c['capital'] else ''}  pop {c['pop']}  food {c['food']}/{c['growthThreshold']} ({c['foodDiff']:+d}, grows in {c['foodTurns']})")
             L.append(f"  yields food {yr[0]} hammers {yr[1]} commerce {yr[2]}; gold {cr[0]} research {cr[1]} culture {cr[2]} espionage {cr[3]}; maintenance {c['maintenance']}; trade routes {c['tradeRoutes']}")
             L.append(f"  happy {c['happy']} unhappy {c['unhappy']} angry {c['angry']}; health {c['goodHealth']}/{c['badHealth']}; culture {c['culture']}/{c['cultureThreshold']} ({short(c['cultureLevel'])}); revolution index {c['revolutionIndex']}; defence {c['defense']}%{' DISORDER' if c['disorder'] else ''}")
+            lim = whatif.limits(c)
+            if lim:
+                beyond = lambda v: f"size {v}" if v is not None else f"none up to size {lim['sizes'][-1]['pop']}"
+                L.append(f"  next sizes (the game's numbers with more citizens, all else as now): first angry citizen at {beyond(lim['firstAngry'])}; "
+                         f"first health penalty at {beyond(lim['firstUnhealthy'])}; " +
+                         ', '.join(f"size {x['pop']} needs {x['threshold']} food to grow, eats {x['eats']}" for x in lim['sizes'][:4]))
             L.append(f"  religions: {' '.join(short(r) for r in c['religions']) or 'none'}; buildings: {' '.join(short(b) for b in c['buildings']) or 'none'}; specialists: {c['specialists'] or 'none'}")
             if 'hurry' in c:
                 L.append("  hurry now: " + (', '.join(f"{short(h['type'])} ({h['gold']} gold, {h['population']} pop)" for h in c['hurry']) or 'none')

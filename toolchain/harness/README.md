@@ -199,6 +199,11 @@ happen. `battery.sh` checks this (below).
 | `trade <player> give <items> get <items> [dry]` | judged by `AI_considerOffer`, carried out by `implementDeal`; replies with our technology count and gold after |
 | `declare <player>`, `peace <player>`, `openborders <player>` | `declareWar`; deals the other side accepts by `AI_considerOffer` |
 | `city <id>`, `plot <x> <y>`, `units <x> <y>`, `map [x0 y0 x1 y1]` | queries |
+| `path <unit> <x> <y>` | the game's pathfinder for the unit's group, nothing ordered: the turns and the plot where each turn ends, or the first rule that blocks (not revealed, water for a land unit, another landmass, closed borders, impassable terrain, `canMoveInto`) |
+| `reach <unit> <turns>` | every revealed plot the pathfinder reaches within that many turns, by turns |
+| `connected <x> <y>` | whether the plot is in the trade network of the capital (`CvPlot::isConnectedToCapital`) and of each city (`isConnectedTo`), and whether it carries the network itself |
+| `canfound <x> <y>` | `CvPlayer::canFound`, and the first of its rules that fails |
+| `odds <unit> <x> <y>` | the odds against the defender the game picks now, and against every other unit there that can defend |
 
 The state gives, per city, the processes it can maintain, the hurry options for the item in production with their cost,
 and the specialists that can be added; and the civics the seat holds that `canDoCivics` refuses (alerted).
@@ -279,6 +284,10 @@ forward from the game's snapshot in separate harnesses, the game itself as the m
 `check_scenario.py` finds every type the scenario names in the mod, snapshots every turn (`play.sh` keeps the last two
 turns and every 25th, and strips the map from states three views old), and writes the game's guide (`guide.py`, with
 `GUIDE.md`); `selftest.py` checks the package against the game. `GUIDE.md` is the user's guide to the whole package.
+Each city also gives `sizes`: for its size and the next five, the game's growth threshold, unhappiness, angry citizens,
+bad health and food eaten with that many more citizens (`CvCity` functions with `iExtra`, all else as now); the map gives
+each plot's area. `memory.py` keeps the turn each plot was first revealed and last seen and what it held then
+(`<root>/memory.json`, updated by `play.sh` at every view; turns ended by `auto` without a view are not seen).
 
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.

@@ -25,6 +25,8 @@
 #include "CvInfos.h"
 #include "AICivicPolicy.h"
 #include "CvInitCore.h"
+#include "CvDLLFAStarIFaceBase.h"
+#include "FAStarNode.h"
 #include "CvGameCoreUtils.h"
 #include "HarnessPeek.h"
 #include <cstdio>
@@ -368,6 +370,29 @@ namespace
 		#undef OPT
 		g_lastOptions = now;
 	}
+
+	// Why a unit has no path to a plot: the first of the game's own tests that fails, in the order the pathfinder meets
+	// them (CvUnit::canMoveInto and its parts); "" if none of these fails (the plot is shut off by plots in between)
+	std::string jnum(int i);
+	std::string noPathReason(CvUnit* pUnit, CvPlot* pTo)
+	{
+		const TeamTypes eTeam = seatTeam();
+		if (!pTo->isRevealed(eTeam, false)) return "the plot is not revealed";
+		if (pUnit->getDomainType() == DOMAIN_LAND && pTo->isWater() && !pUnit->canMoveAllTerrain()) return "a land unit cannot enter water (it needs a transport)";
+		if (pUnit->getDomainType() == DOMAIN_SEA && !pTo->isWater() && !pTo->isFriendlyCity(*pUnit, true)) return "a sea unit enters land only in a friendly coastal city";
+		if (pUnit->getDomainType() == DOMAIN_LAND && pTo->getArea() != pUnit->plot()->getArea()) return "the plot is on another landmass (area " + jnum(pTo->getArea()) + ", the unit's is " + jnum(pUnit->plot()->getArea()) + ")";
+		if (pTo->getTeam() != NO_TEAM && !pUnit->canEnterTerritory(pTo->getTeam())) return "the plot is in the borders of team " + jnum(pTo->getTeam()) + ", closed to us (no open borders, no war)";
+		if (pTo->getTerrainType() != NO_TERRAIN && pUnit->getUnitInfo().getTerrainImpassable(pTo->getTerrainType()))
+		{
+			const int eTech = pUnit->getUnitInfo().getTerrainPassableTech(pTo->getTerrainType());
+			if (eTech == NO_TECH || !GET_TEAM(eTeam).isHasTech((TechTypes)eTech)) return std::string("the unit cannot enter ") + GC.getTerrainInfo(pTo->getTerrainType()).getType() + (eTech != NO_TECH ? std::string(" before ") + GC.getTechInfo((TechTypes)eTech).getType() : std::string("")) + " (sea units may inside our borders)";
+		}
+		if (pTo->isImpassable()) return "the plot is impassable (a peak, or a feature no unit enters)";
+		if (!pUnit->canMoveInto(pTo)) return "the unit cannot enter the plot (CvUnit::canMoveInto: units or a city there)";
+		return "";
+	}
+
+	std::string jnum(int i) { char b[24]; sprintf(b, "%d", i); return b; }
 
 	bool dealWith(PlayerTypes eOther, TradeableItems eItem, int iData, bool bBothSides, std::string& out)
 	{
@@ -1082,6 +1107,108 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 				    << (seat().canFound(x, y) ? " can found" : "");
 			}
 		}
+		else if (cmd == "path")
+		{
+			// path <unit> <x> <y>: the game's pathfinder (CvSelectionGroup::generatePath) for the unit's group, nothing ordered:
+			// the turns, the plot where each turn ends (the path's nodes, FAStarNode turn counter), or why there is no path
+			int id = -1, x = -1, y = -1; in >> id >> x >> y;
+			CvUnit* pUnit = ownUnit(id);
+			CvPlot* pTo = GC.getMapINLINE().plot(x, y);
+			int iTurns = 0;
+			if (pUnit == NULL) out << "no unit " << id;
+			else if (pTo == NULL) out << "no plot (" << x << "," << y << ")";
+			else if (pUnit->atPlot(pTo)) out << "unit " << id << " is at (" << x << "," << y << "): 0 turns";
+			else if (!pUnit->getGroup()->generatePath(pUnit->plot(), pTo, 0, false, &iTurns))
+			{
+				const std::string why = noPathReason(pUnit, pTo);
+				out << "no path for unit " << id << " from (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ") to (" << x << "," << y << "): "
+				    << (why.empty() ? std::string("every way there is blocked by plots the unit cannot enter") : why);
+			}
+			else
+			{
+				std::vector<CvPlot*> plots; std::vector<int> turns;
+				for (FAStarNode* pN = gDLL->getFAStarIFace()->GetLastNode(&GC.getPathFinder()); pN != NULL; pN = pN->m_pParent)
+				{ plots.push_back(GC.getMapINLINE().plotINLINE(pN->m_iX, pN->m_iY)); turns.push_back(pN->m_iData2); }
+				out << "path for unit " << id << " (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ") -> (" << x << "," << y << "): " << iTurns << " turn(s), " << (int)plots.size() - 1 << " step(s); ends of turns:";
+				for (int i = (int)plots.size() - 1; i >= 0; --i)
+					if (i == 0 || turns[i - 1] != turns[i]) out << " T" << turns[i] << " (" << plots[i]->getX_INLINE() << "," << plots[i]->getY_INLINE() << ")";
+			}
+		}
+		else if (cmd == "reach")
+		{
+			// reach <unit> <turns>: every revealed plot the game's pathfinder reaches within that many turns, by turns
+			int id = -1, n = 1; in >> id >> n;
+			CvUnit* pUnit = ownUnit(id);
+			if (pUnit == NULL) out << "no unit " << id;
+			else
+			{
+				n = std::max(1, std::min(n, 10));
+				const int r = std::min(24, n * std::max(1, pUnit->maxMoves() / GC.getMOVE_DENOMINATOR()) * 3);
+				std::map<int, std::vector<std::string> > by;
+				for (int dx = -r; dx <= r; ++dx) for (int dy = -r; dy <= r; ++dy)
+				{
+					CvPlot* p = plotXY(pUnit->getX_INLINE(), pUnit->getY_INLINE(), dx, dy);
+					if (p == NULL || !p->isRevealed(seatTeam(), false) || p == pUnit->plot()) continue;
+					int t = 0;
+					if (pUnit->getGroup()->generatePath(pUnit->plot(), p, 0, false, &t) && t <= n)
+					{ char b[24]; sprintf(b, "(%d,%d)", p->getX_INLINE(), p->getY_INLINE()); by[t].push_back(b); }
+				}
+				out << "reach of unit " << id << " from (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ") within " << n << " turn(s), revealed plots within " << r << " plots:";
+				for (std::map<int, std::vector<std::string> >::iterator it = by.begin(); it != by.end(); ++it)
+				{
+					out << "\n  T" << it->first << " (" << it->second.size() << "):";
+					for (size_t i = 0; i < it->second.size(); ++i) out << " " << it->second[i];
+				}
+			}
+		}
+		else if (cmd == "connected")
+		{
+			// connected <x> <y>: is the plot in the trade network of the capital (CvPlot::isConnectedToCapital) and of each of
+			// the seat's cities (CvPlot::isConnectedTo): a resource there counts for the cities it is connected to
+			int x = -1, y = -1; in >> x >> y;
+			CvPlot* p = GC.getMapINLINE().plot(x, y);
+			if (p == NULL) out << "no plot (" << x << "," << y << ")";
+			else
+			{
+				out << "(" << x << "," << y << ") connected to the capital: " << (p->isConnectedToCapital((PlayerTypes)g_iSeat) ? "yes" : "no") << "; to cities:";
+				int iLoop, n = 0;
+				for (CvCity* c = k.firstCity(&iLoop); c != NULL; c = k.nextCity(&iLoop)) if (p->isConnectedTo(c)) { out << " " << c->getID(); ++n; }
+				if (n == 0) out << " none";
+				out << "; the plot carries the trade network: " << (p->isTradeNetwork(seatTeam()) ? "yes" : "no") << " (route " << (p->getRouteType() != NO_ROUTE ? GC.getRouteInfo(p->getRouteType()).getType() : "none") << ", river " << (p->isRiver() ? "yes" : "no") << ")";
+			}
+		}
+		else if (cmd == "canfound")
+		{
+			// canfound <x> <y>: CvPlayer::canFound, and the first of its rules that fails, in its own order
+			int x = -1, y = -1; in >> x >> y;
+			CvPlot* p = GC.getMapINLINE().plot(x, y);
+			if (p == NULL) out << "no plot (" << x << "," << y << ")";
+			else
+			{
+				const bool bOk = k.canFound(x, y);
+				std::string why;
+				if (!bOk)
+				{
+					const CvTerrainInfo& kT = GC.getTerrainInfo(p->getTerrainType());
+					if (p->isImpassable()) why = "impassable";
+					else if (p->getFeatureType() != NO_FEATURE && GC.getFeatureInfo(p->getFeatureType()).isNoCity()) why = std::string("the feature ") + GC.getFeatureInfo(p->getFeatureType()).getType() + " allows no city";
+					else if (p->isOwned() && p->getOwnerINLINE() != g_iSeat) why = "owned by player " + jnum(p->getOwnerINLINE());
+					else if (!kT.isFound() && !(kT.isFoundCoast() && p->isCoastalLand()) && !(kT.isFoundFreshWater() && p->isFreshWater()))
+						why = std::string(kT.getType()) + " allows a city " + (kT.isFoundCoast() ? "only on the coast" : (kT.isFoundFreshWater() ? "only with fresh water" : "nowhere"));
+					else
+					{
+						const int r = GC.getMIN_CITY_RANGE();
+						for (int dx = -r; dx <= r && why.empty(); ++dx) for (int dy = -r; dy <= r && why.empty(); ++dy)
+						{
+							CvPlot* q = plotXY(x, y, dx, dy);
+							if (q != NULL && q->isCity() && q->area() == p->area()) why = "a city at (" + jnum(q->getX_INLINE()) + "," + jnum(q->getY_INLINE()) + ") is within " + jnum(r) + " plots (MIN_CITY_RANGE)";
+						}
+					}
+					if (why.empty()) why = "a rule not listed here (a Python callback or the one-city challenge)";
+				}
+				out << "(" << x << "," << y << ") can found: " << (bOk ? "yes" : "no: " + why);
+			}
+		}
 		else if (cmd == "units")
 		{
 			int x, y; in >> x >> y;
@@ -1163,9 +1290,22 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			{
 				CvUnit* pDef = pPlot->getBestDefender(NO_PLAYER, (PlayerTypes)g_iSeat, pUnit, true);
 				if (pDef == NULL) out << "no defender there";
-				else out << "odds " << getCombatOdds(pUnit, pDef) / 10.0 << "% against P" << pDef->getOwnerINLINE() << " "
-				         << shortName(GC.getUnitInfo(pDef->getUnitType()).getType()) << " (str " << pDef->baseCombatStr() << ", hp "
-				         << (pDef->maxHitPoints() - pDef->getDamage()) << ")";
+				else
+				{
+					out << "odds " << getCombatOdds(pUnit, pDef) / 10.0 << "% against P" << pDef->getOwnerINLINE() << " "
+					    << shortName(GC.getUnitInfo(pDef->getUnitType()).getType()) << " (str " << pDef->baseCombatStr() << ", hp "
+					    << (pDef->maxHitPoints() - pDef->getDamage()) << "), the defender the game picks now (CvPlot::getBestDefender)";
+					// against each other unit there that could defend, each as if it defended alone (getCombatOdds)
+					CLLNode<IDInfo>* pNode = pPlot->headUnitNode();
+					while (pNode != NULL)
+					{
+						CvUnit* pU = ::getUnit(pNode->m_data);
+						pNode = pPlot->nextUnitNode(pNode);
+						if (pU == NULL || pU == pDef || pU->isInvisible(seatTeam(), false) || !pU->canDefend()) continue;
+						out << "\n  " << getCombatOdds(pUnit, pU) / 10.0 << "% against P" << pU->getOwnerINLINE() << " " << shortName(GC.getUnitInfo(pU->getUnitType()).getType())
+						    << " (str " << pU->baseCombatStr() << ", hp " << (pU->maxHitPoints() - pU->getDamage()) << ")";
+					}
+				}
 			}
 		}
 		else out << "unknown order " << cmd;
@@ -1331,7 +1471,7 @@ namespace
 	//    route as revealed, revealed owner (-1 none), food, hammers, commerce as the game shows them to the seat (plotYields),
 	//    coastal land 0/1
 	//    (CvPlot::isCoastalLand), fresh water 0/1, the seat can found a city there 0/1 (CvPlayer::canFound), city 0/1,
-	//    visible now 0/1, builds]
+	//    visible now 0/1, area (CvPlot::getArea: the landmass or body of water), builds]
 	// builds: for a plot that no other player owns (land or water; not a peak or a city), each improvement the seat's workers can build there today
 	// (buildNow: on a plot no one owns, once it is inside the seat's borders) as [build, food, hammers, commerce, worker turns]:
 	// the yield is the plot's nature yield for the seat's team (without
@@ -1363,6 +1503,7 @@ namespace
 			for (int y = 0; y < NUM_YIELD_TYPES; ++y) e.add(jn(pPlot->calculateYield((YieldTypes)y, true)));
 			e.add(jn(pPlot->isCoastalLand() ? 1 : 0)).add(jn(pPlot->isFreshWater() ? 1 : 0));
 			e.add(jn(k.canFound(pPlot->getX_INLINE(), pPlot->getY_INLINE()) ? 1 : 0)).add(jn(pPlot->isCity() ? 1 : 0)).add(jn(pPlot->isVisible(eTeam, false) ? 1 : 0));
+			e.add(jn(pPlot->getArea()));
 			JArr bl;
 			if (!pPlot->isPeak() && !pPlot->isCity() && (eOwner == NO_PLAYER || eOwner == g_iSeat))
 			{
@@ -1401,6 +1542,19 @@ namespace
 		o.add("commerceRate", cr.str());
 		o.n("happy", pCity->happyLevel()).n("unhappy", pCity->unhappyLevel(0)).n("angry", pCity->angryPopulation());
 		o.n("goodHealth", pCity->goodHealth()).n("badHealth", pCity->badHealth(false));
+		// the next sizes as the game computes them with that many more citizens and all else as now (the iExtra arguments):
+		// growth threshold, unhappiness, angry citizens (they work no tile), bad health, food eaten (with the health penalty)
+		{
+			JArr gs;
+			for (int e = 0; e <= 5; ++e)
+			{
+				JObj x; x.n("pop", pCity->getPopulation() + e).n("threshold", k.getGrowthThreshold(pCity->getPopulation() + e)).n("happy", pCity->happyLevel())
+				 .n("unhappy", pCity->unhappyLevel(e)).n("angry", pCity->angryPopulation(e)).n("badHealth", pCity->badHealth(false, e))
+				 .n("goodHealth", pCity->goodHealth()).n("eats", pCity->foodConsumption(false, e));
+				gs.add(x.str());
+			}
+			o.add("sizes", gs.str());
+		}
 		o.n("culture", pCity->getCulture((PlayerTypes)g_iSeat)).n("cultureThreshold", pCity->getCultureThreshold());
 		o.s("cultureLevel", pCity->getCultureLevel() >= 0 ? GC.getCultureLevelInfo(pCity->getCultureLevel()).getType() : "NONE");
 		o.n("revolutionIndex", pCity->getRevolutionIndex()).n("defense", pCity->getDefenseModifier(false));
@@ -1626,6 +1780,7 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	JObj game;
 	// activeIsSeat: the plot yields shown for plots no one owns are computed for the game's active player (HARNESS_ACTIVE)
 	game.b("activeIsSeat", g.getActivePlayer() == g_iSeat);
+	game.s("startEra", GC.getEraInfo(g.getStartEra()).getType());
 	game.n("turn", g.getGameTurn()).n("year", g.getGameTurnYear()).n("seat", g_iSeat).s("speed", GC.getGameSpeedInfo(g.getGameSpeedType()).getType());
 	JArr opts; for (int i = 0; i < GC.getNumGameOptionInfos(); ++i) if (g.isOption((GameOptionTypes)i)) opts.s(GC.getGameOptionInfo((GameOptionTypes)i).getType());
 	game.add("options", opts.str());

@@ -80,6 +80,17 @@ def output(state):
     return [f, h, c_]
 
 
+def limits(city):
+    """From the game's own numbers for the next sizes (the state's 'sizes': CvCity functions with iExtra citizens, all else
+    as now): the first size with an angry citizen (it works no tile but eats), the first with more bad health than good
+    (each point beyond costs a food), and the food each size eats. None for a state without them."""
+    S = city.get('sizes')
+    if not S: return None
+    angry = next((x['pop'] for x in S if x['angry'] > 0), None)
+    sick = next((x['pop'] for x in S if x['badHealth'] > x['goodHealth']), None)
+    return dict(firstAngry=angry, firstUnhealthy=sick, sizes=S)
+
+
 class WhatIf:
     def __init__(self, rules, state):
         if state['cities'] and 'baseYield' not in state['cities'][0]:
