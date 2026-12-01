@@ -251,6 +251,16 @@ class Picture:
                     dd = dirs[int(((math.degrees(math.atan2(y - cap[1], x - cap[0])) % 360 + 22.5) % 360) // 45)]
                     if dd not in near or dxy < near[dd][0]: near[dd] = (dxy, (x, y))
             L.append('  ' + (', '.join(f"{dd} {near[dd][0]} at {near[dd][1]}" for dd in ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] if dd in near) or 'the whole map is revealed'))
+        if self.sc.dir:
+            try:
+                import journal
+                L.append('\nJOURNAL (journal.py: beliefs checked against this state; the plan and its assumptions)')
+                L.append(journal.text(self.R, self.sc.dir, S))
+            except Exception as ex: L.append(f'\nJOURNAL unavailable: {type(ex).__name__}: {ex}')
+        try:
+            import yardstick
+            L.append('\n' + yardstick.text(S))
+        except Exception as ex: L.append(f'\nYARDSTICK unavailable: {type(ex).__name__}: {ex}')
         d = self.derived()
         L.append('\nATTENTION')
         L.append('  idle units: ' + (', '.join(f"{i} {t} {xy}" for i, t, xy in d['idle']) or 'none'))

@@ -108,6 +108,26 @@ work it. The orders: the receiving city `work` on the tile it gives up, then `wo
 passes the plot to it and frees the other city's citizen, the second works it), then the giving city `work` on its free tile.
 The operations screen gives both cities' surplus after the move; the battery checks it against the game.
 
+**The journal.** `journal.py` (`<game root>/journal.json`) records our trajectory and each met rival's visible figures every turn,
+and holds what the player believes: each belief with the facts it rests on and a condition that would contradict it,
+written as an expression over the state, the picture, the operations and the memory (with `dist`, `city`, `rival`,
+`foreign_cities`). Every view checks every held belief; the digest shows the contradicted ones and those whose condition
+fails to evaluate, and the current plan with the state of each belief it assumes:
+
+```bash
+journal.py believe "$PLAYDIR" "site (26,33) is ours to take" --rests "no foreign city within 8 plots, turn 40" --contradicted-if "any(dist(f, (26, 33)) <= 6 for f in foreign_cities())"
+journal.py plan "$PLAYDIR" plans/grow.plan --assumes B1,B2
+journal.py retire "$PLAYDIR" B1 "a Greek city was founded at (24,35)"
+```
+
+Every 10 turns `play.sh` prints a sweep, whatever the plan: our trajectory since the last sweep, new contacts, moved score
+ranks, foreign cities newly known, techs learned, civics changed, and the beliefs contradicted or failing.
+
+**The yardstick.** The digest sets our cities, total commerce, research and power beside the human's and the median AI's
+in the three logged human games with trajectory tables (games 3, 4 and 5 of `research/ai-warfare`, read from their figure
+registries at the same turn). Commerce is the player's total commerce of every kind after modifiers, as those games' logs
+define it. Those games were on other maps (game 4 at Monarch); they show a strong human game's pace, not a target.
+
 ## 5. Plans: `fork.py`
 
 ```bash
@@ -192,7 +212,8 @@ its facts are. Turns ended by `auto` write no view and are not recorded.
   two scheduled jobs land on their predicted turns; the
   digest's first site with a founder path shows its city on the exact turn its path turns and arrival moves give; the next sizes at today's size equal the city's figures; the
   memory holds every revealed plot; in a fork, `canfound` agrees with the map and `connected` with each city, and a moved unit
-  stands at every end of turn `path` predicted. Run it at the start of a game, after a rebuild, and once the
+  stands at every end of turn `path` predicted; the journal's belief checks behave (true contradicts, false holds, broken
+  is an error); the yardstick's tables read back exactly. Run it at the start of a game, after a rebuild, and once the
   first worker and settler exist.
 - `battery.sh <build> <run dir> <seed> <records.json> <snapshot>...`: the order battery from a snapshot: every order's
   reply against the state after it and against the game's rules (builds, processes, moves, research, civics, trades,

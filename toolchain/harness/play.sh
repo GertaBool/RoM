@@ -48,3 +48,10 @@ for k in range(max(0, m - 12), m - 2):
         del S['map']; json.dump(S, open(p, 'w'))
 PRUNE
 [ -e $D/state.$m.json ] && python3 "$H/memory.py" "$D" $m 2>/dev/null || true
+[ -e $D/state.$m.json ] && python3 "$H/journal.py" update "$D" $m 2>/dev/null || true
+[ -e $D/state.$m.json ] && python3 - "$H" "$D" $m "$RECORDS" <<'SWEEP' 2>/dev/null || true
+import sys; sys.path.insert(0, sys.argv[1])
+import journal, play_screens as P
+t = journal.sweep(P.Rules(sys.argv[4]), sys.argv[2], int(sys.argv[3]))
+if t: print('\n' + t)
+SWEEP

@@ -35,5 +35,6 @@ win=$(echo "Z:$root/scenario.scn" | tr / '\\')
 for i in $(seq 1 600); do [ -e "$root/play/view.0.txt" ] && break; sleep 1; done
 [ -e "$root/play/view.0.txt" ] || { echo "newgame: no first view after 600 s"; tail -5 "$root/run.log"; exit 1; }
 python3 "$H/memory.py" "$root/play" 0
+python3 "$H/journal.py" update "$root/play" 0
 python3 "$H/guide.py" "$root" "$REC"
 echo "newgame: $root started, seat $seat; guide $root/GUIDE.md; play with PLAYDIR=$root/play $H/play.sh"

@@ -1968,6 +1968,8 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	me.s("stateReligion", k.getStateReligion() != NO_RELIGION ? GC.getReligionInfo(k.getStateReligion()).getType() : "NONE");
 	me.s("era", GC.getEraInfo((EraTypes)k.getCurrentEra()).getType()).n("score", g.getPlayerScore((PlayerTypes)g_iSeat)).n("power", k.getPower());
 	me.n("population", k.getTotalPopulation()).n("cities", k.getNumCities());
+	// the player's commerce of every kind after modifiers (CvPlayer::calculateTotalCommerce), as the war log's M lines give it
+	me.n("totalCommerce", k.calculateTotalCommerce());
 	JArr bon; for (int i = 0; i < GC.getNumBonusInfos(); ++i) if (k.getNumAvailableBonuses((BonusTypes)i) > 0) { JObj e; e.s("bonus", tn(i, "bonus")).n("count", k.getNumAvailableBonuses((BonusTypes)i)); bon.add(e.str()); }
 	me.add("bonuses", bon.str());
 	root.add("me", me.str());

@@ -23,6 +23,8 @@ Checks, each reported pass/FAIL with what it compared:
   connected   in a fork: connected agrees with each city's own connection flag
   path        in a fork: a land unit is moved after its path is asked, and stands at each turn's predicted end plot
   schedule    in a fork: an idle worker's first two scheduled jobs (operations.py) stand on their plots on the predicted turns
+  journal     belief checks on a temporary journal: a true condition contradicts, a false one holds, a broken one is an error
+  yardstick   the logged games' trajectory tables read back exactly at their own turns
   improve     if the seat has an idle worker with a build it can do now on a plot it owns: a fork orders 'improve' there and
               the improvement must first stand on the plot at the fork turn + path turns + build turns, exactly
 """
@@ -118,6 +120,28 @@ def main():
     stale = [f'{p[0]},{p[1]}' for p in mpl if p[17] and Mm['plots'].get(f'{p[0]},{p[1]}', {}).get('seen') != g['turn']]
     check('memory', Mm['turn'] == g['turn'] and not miss and not stale,
           f"memory at turn {Mm['turn']} (state turn {g['turn']}): {len(mpl)} plots revealed, {len(miss)} missing, {len(stale)} visible but not marked seen now")
+    # journal: a true condition contradicts, a false one holds, a broken one is an error (on a temporary journal)
+    import journal as JR, tempfile as _tf2
+    jdir = _tf2.mkdtemp(prefix='journal-')
+    saved = JR.path
+    JR.path = lambda _p: os.path.join(jdir, 'journal.json')
+    try:
+        J = JR.load(play)
+        J['beliefs'] = [dict(id='B1', text='true', rests='', contradictedIf='T >= 0', turn=0), dict(id='B2', text='false', rests='', contradictedIf='T < 0', turn=0),
+                        dict(id='B3', text='broken', rests='', contradictedIf='nosuchname > 1', turn=0),
+                        dict(id='B4', text='helpers', rests='', contradictedIf='len(foreign_cities()) < 0 or dist((0, 0), (0, 0)) != 0', turn=0)]
+        JR.save(play, J)
+        res = {b['id']: r for b, r in JR.check(R, play, None, S)}
+        ok = res.get('B1') == 'contradicted' and res.get('B2') == 'holds' and str(res.get('B3', '')).startswith('error') and res.get('B4') == 'holds'
+        check('journal', ok, f'belief checks: {res}')
+    finally:
+        JR.path = saved
+    # yardstick: at each table row's own turn the value read is the row's
+    import yardstick as YS
+    badv = [f'{name} turn {r["turn"]} {col}' for name, _, _, rows in YS.tables() for r in rows for col in YS.COLS
+            for side in ('human_', 'ai_') if abs((YS.at(rows, r['turn'], side + col) or -1) - r[side + col]) > 1e-9]
+    nt = sum(len(rows) for _, _, _, rows in YS.tables())
+    check('yardstick', nt > 0 and not badv, f'{len(YS.tables())} tables, {nt} rows read back exactly' if not badv else '; '.join(badv[:5]))
     if nofork: return finish()
     # forks: determinism and the replay
     game = json.load(open(os.path.join(root, 'game.json')))
