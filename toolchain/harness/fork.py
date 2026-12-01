@@ -23,7 +23,7 @@ Triggers:
   new <UNIT> [k]     for every unit of that type that appears after the fork point (with k: only the k-th of them); its
                      orders form the unit's task list, given one at a time whenever the unit is idle (no mission, awake,
                      not automated, moves left); $u = its id
-  idle <city>        at every view where that city's queue is empty
+  idle <city>        at every view where that city's queue is empty and no other rule orders it a build in that view
   city <n>           once, when the seat has n cities; $c = the newest city's id
   pop <city> <n>     once, when that city reaches population n
   unit <id>          the task list of a unit that exists at the fork point, given as for 'new' ($u = its id)
@@ -195,7 +195,9 @@ class Fork:
                 for o in r['orders']: L += self.resolve(o, S)
             elif k == 'idle':
                 c = cities_by_key.get(a[0].lower()) or next((x for x in S['cities'] if str(x['id']) == a[0]), None)
-                if c is not None and not c['queue']:
+                # not for a city another rule already gives a build or queue order in this view (the queue read is before them)
+                ordered = any(isinstance(o, str) and o.split()[:1] in (['build'], ['queue']) and o.split()[1:2] == [str(c['id']) if c else ''] for o in L)
+                if c is not None and not c['queue'] and not ordered:
                     for o in r['orders']: L += self.resolve(o, S, c=c['id'])
             elif k == 'city' and not r['done'] and len(S['cities']) >= int(a[0]):
                 r['done'] = True

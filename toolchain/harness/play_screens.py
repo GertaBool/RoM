@@ -461,10 +461,13 @@ class Screens:
     CROSS = [(dx, dy) for dx in range(-2, 3) for dy in range(-2, 3) if not (abs(dx) == 2 and abs(dy) == 2)]
 
     def plots(self):
-        """The revealed map as {(x, y): plot dict}, or None for a state without it (a DLL before the decision package)."""
+        """The revealed map as {(x, y): plot dict}, or None for a state without it (a DLL before the decision package, or a
+        state whose map play.sh stripped); distances then count without wrapping."""
         if getattr(self, '_plots', None) is not None: return self._plots
         M = self.S.get('map')
-        if not M: return None
+        if not M:
+            self._w = self._h = 10 ** 6; self._wx = self._wy = False
+            return None
         self._w, self._h, self._wx, self._wy = M['w'], M['h'], M['wrapX'], M['wrapY']
         # states before the area field (19 entries) have builds last: map them by name either way
         self._plots = {(p[0], p[1]): dict(zip(self.MAPF if len(p) == len(self.MAPF) else self.MAPF[:-2] + ('builds',), p)) for p in M['plots']}
@@ -476,6 +479,7 @@ class Screens:
         return (x, y) if 0 <= x < self._w and 0 <= y < self._h else None
 
     def dist(self, a, b):
+        if not hasattr(self, '_wx'): self.plots()
         dx, dy = abs(a[0] - b[0]), abs(a[1] - b[1])
         if self._wx: dx = min(dx, self._w - dx)
         if self._wy: dy = min(dy, self._h - dy)

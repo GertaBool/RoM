@@ -238,7 +238,7 @@ class Picture:
             by.setdefault((u['x'], u['y']), {}).setdefault(role, 0); by[(u['x'], u['y'])][role] += 1
         L.append('  ' + ('; '.join(f"{xy} {''.join(f'{r}{n}' for r, n in sorted(rs.items()))}" + (f" ({self.sc.dist(xy, cap)})" if cap else '')
                                    for xy, rs in sorted(by.items(), key=lambda kv: self.sc.dist(kv[0], cap) if cap else 0)) or 'none'))
-        if cap:
+        if cap and 'map' in S:
             L.append('\nFRONTIER (the nearest unrevealed plot from our capital in each direction, in plots)')
             import math
             dirs = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE']

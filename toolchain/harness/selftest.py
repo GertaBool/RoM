@@ -139,10 +139,11 @@ def main():
         J = JR.load(play)
         J['beliefs'] = [dict(id='B1', text='true', rests='', contradictedIf='T >= 0', turn=0), dict(id='B2', text='false', rests='', contradictedIf='T < 0', turn=0),
                         dict(id='B3', text='broken', rests='', contradictedIf='nosuchname > 1', turn=0),
-                        dict(id='B4', text='helpers', rests='', contradictedIf='len(foreign_cities()) < 0 or dist((0, 0), (0, 0)) != 0', turn=0)]
+                        dict(id='B4', text='helpers', rests='', contradictedIf='len(foreign_cities()) < 0 or dist((0, 0), (0, 0)) != 0', turn=0),
+                        dict(id='B5', text='generator', rests='', contradictedIf='any(dist(f, (0, 0)) < 0 for f in [(1, 1)] + foreign_cities())', turn=0)]
         JR.save(play, J)
         res = {b['id']: r for b, r in JR.check(R, play, None, S)}
-        ok = res.get('B1') == 'contradicted' and res.get('B2') == 'holds' and str(res.get('B3', '')).startswith('error') and res.get('B4') == 'holds'
+        ok = res.get('B1') == 'contradicted' and res.get('B2') == 'holds' and str(res.get('B3', '')).startswith('error') and res.get('B4') == 'holds' and res.get('B5') == 'holds'
         check('journal', ok, f'belief checks: {res}')
     finally:
         JR.path = saved

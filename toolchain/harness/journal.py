@@ -88,7 +88,8 @@ def check(R, play, n, S=None):
     for b in J['beliefs']:
         if b.get('retired'): continue
         if ctx is None: ctx = context(R, S, play)
-        try: res = 'contradicted' if eval(b['contradictedIf'], {'__builtins__': {}}, ctx) else 'holds'
+        # the names go in as globals: a generator or comprehension in the condition cannot see an eval's locals
+        try: res = 'contradicted' if eval(b['contradictedIf'], dict(ctx, __builtins__={})) else 'holds'
         except Exception as ex: res = f'error: {type(ex).__name__}: {ex}'
         out.append((b, res))
     return out
