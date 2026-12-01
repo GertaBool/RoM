@@ -1231,5 +1231,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P40",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Stage D of the play seat's strategic picture: operations. HarnessPlay.cpp: the state gives the game's path turns, for a land unit of the seat with two moves (named, with its moves), between every two plots of our cities where a worker can raise the yield now (and the city plots), and from each city to every plot within 10 plots where the seat can found a city. operations.py: a worker schedule (each worker's jobs in order, chosen by food gained per worker turn, walking from job to job by those path turns, one worker per plot, with the turn each job is done), settler operations (each city's turns to a Settler, then its path turns to each site, then the founding turn by the arrival rule), and shared tiles (for a plot two of our cities can work: each city's food surplus and turns to grow now and if the tile changed city, from the cities' base yields and modifiers); a digest section; selftest.py checks a worker's two-job schedule and a tile moved between cities against forks. With HARNESS_PLAY unset the seat code is not reached, so all-AI games complete as before. Arm a: the harness built with this change; arm b: the harness of commit f759fdc; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
