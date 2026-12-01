@@ -1189,5 +1189,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P38",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Stage B of the play seat's strategic picture: entities, their graph and the digest. HarnessPlay.cpp: the state gives, for each unit that founds cities, the game's path turns to every plot within reach where the seat can found one, and for each unit that builds improvements, the path turns to every plot of the seat's cities; each city plot says whether it is connected to that city (CvPlot::isConnectedTo). picture.py builds the entities from the state, the records and the plot memory: cities (potential by ring, the next sizes, the binding limit by definition), worker jobs (walk turns, build turns, the yield gain, whether a resource on the plot is connected), sites (the sites screen's measures, our path turns, the nearest known foreign city), regions (areas: land revealed, foundable plots, cities), rivals (cities known, sizes, when last seen); the graph of their relations (paths, shared tiles, connection, reach of foreign units) with derived properties defined in the code (contested sites, unconnected resources, shared tiles, idle units, foreign units within reach of a city); a digest screen; selftest.py checks the entities against the game. With HARNESS_PLAY unset the seat code is not reached, so all-AI games complete as before. Arm a: the harness built with this change; arm b: the harness of commit bf38641; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
