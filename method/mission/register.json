@@ -1300,5 +1300,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P43",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Stage F of the play seat's strategic picture: military and trade. HarnessPlay.cpp: the state gives, for each of our units that can attack, every visible plot within 6 plots holding units or a city of a team at war with us that the game's pathfinder reaches (with the attack flag), with the path turns and the game's combat odds against the defender it would meet (CvPlot::getBestDefender, getCombatOdds); for each of our cities, its best defender and the odds of every visible foreign unit that can attack within 4 plots if it attacked the city now; for each city, its trade partners as CvCity::updateTradeRoutes chooses them (the same conditions, calculateTradeProfit), limited to cities whose plot we have revealed, with the profit of each and whether it is a current route. operations.py: attack options, city defence, the value of one more trade route per city and the techs, buildings and civics that give routes (records) with their turns; selftest.py checks the attack odds against the odds query and the current routes against the city's trade profit. With HARNESS_PLAY unset the seat code is not reached, so all-AI games complete as before. Arm a: the harness built with this change; arm b: the harness of commit 91f6ad2; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
