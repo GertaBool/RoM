@@ -1126,5 +1126,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P35",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The play seat's what-if layer (HarnessPlay.cpp: per city the parts of its yields and costs, per plot every build the plot allows with the yield of each stage and the worked turns between stages, per civic not held the game's anarchy and civic upkeep for that change; whatif.py and play_screens.py: the civics, tiles and tech screens measured on the seat's empire). With HARNESS_PLAY unset the seat code is not reached, so all-AI games complete as before. Arm a: the harness built with this change; arm b: the harness of commit 473f2a7; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
