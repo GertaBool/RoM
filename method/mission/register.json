@@ -1147,5 +1147,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P36",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The play seat's decision package. HarnessPlay.cpp: the state gives the revealed map (each plot's terrain, feature, river, resource, improvement, route, owner, yield, coast, fresh water, whether the seat can found there, and the improvements its workers can build there now with their yields), each build's worker turns (CvPlot::getBuildTurnsLeft) and the seat's work-rate parts, each city's production stored and needed; new orders improve (move, then build), settle (move, then found) and civiccost (the game's anarchy and upkeep for a set of civics); found and buildimp say when the unit acts only next turn. fork.py runs written plans from the game's own snapshot in separate harnesses and compares them turn by turn; play_screens.py adds a sites screen, worker turns, the cost and payback of civic changes and a plans screen; newgame.sh starts a game after checking the scenario against the mod and writes the game's guide; selftest.sh checks the package against the game. With HARNESS_PLAY unset the seat code is not reached, so all-AI games complete as before. Arm a: the harness built with this change; arm b: the harness of commit d0dd256; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
