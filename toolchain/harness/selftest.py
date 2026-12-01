@@ -57,7 +57,11 @@ def main():
         for name in ('overview', 'diplomacy', 'civics', 'tiles', 'sites', 'plans', 'tech', 'cities', 'military', 'world'):
             try: getattr(sc, name)()
             except Exception as ex: bad.append(f'state {n} {name}: {type(ex).__name__}: {ex}')
-    check('screens', not bad, f'{len(ns)} states x 10 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
+        try:
+            import picture
+            picture.Picture(R, st, play).digest()
+        except Exception as ex: bad.append(f'state {n} digest: {type(ex).__name__}: {ex}')
+    check('screens', not bad, f'{len(ns)} states x 11 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
     S = P.load_state(play, ns[-1])
     g = S['game']
     nb = sum(1 for c in S['cities'] for p in c['plots'] for b in p.get('builds') or [])
@@ -124,64 +128,51 @@ def main():
     check('fork', not errs and same and len(reps[0]['metrics']) == 4,
           (f"both forks replayed to view {point[0]} (turn {point[1]}) from the turn {point[2]} snapshot and played 3 turns with identical "
            f"reports" if not errs and same else f"errors {errs}" if errs else 'the two forks differ'))
-    # improve: predicted turns against the game
-    cand = None
-    for u in S['units']:
-        if 'mission' in u or not u['canMove'] or u.get('automated') or not R.rec(u['type']).get('iWorkRate'): continue
-        for c in S['cities']:
-            for p in c['plots']:
-                if p.get('owner') != g['seat'] or p.get('improvement'): continue
-                for b in p.get('builds') or []:
-                    if b['now'] and b.get('stages') and b.get('turns', -1) > 0:
-                        cand = (u, p, b); break
-                if cand: break
-            if cand: break
-        if cand: break
-    if cand is None:
-        check('improve', True, 'skipped: no idle worker with a build it can do now on a plot of ours')
+    # improve: the picture's top worker job (walk turns from the game's paths + build turns) against the turn the
+    # improvement first stands on the plot in a fork
+    import picture as PIC
+    pic = PIC.Picture(R, S, play)
+    idle = {u['id'] for u in S['units'] if 'mission' not in u and u['canMove'] and not u.get('automated')}
+    jobs = [j for j in pic.jobs() if j['unit'] in idle]
+    if not jobs:
+        check('improve', True, 'skipped: no job of an idle worker in the picture')
     else:
-        u, p, b = cand
+        j = jobs[0]
         planf = os.path.join(tmp, 'improve.plan')
-        bname = b['build'].replace('BUILD_', '')
-        open(planf, 'w').write(f"name improve\nturns 25\nstart: improve {u['id']} {p['x']} {p['y']} {bname}\n")
+        open(planf, 'w').write(f"name improve\nturns {j['total'] + 3}\nstart: improve {j['unit']} {j['xy'][0]} {j['xy'][1]} {j['build']}\n")
         f = F.Fork(root, outd, F.Plan(planf), None, game, point)
         f.go()
         rep = json.load(open(os.path.join(f.dir, 'report.json')))
-        logt = open(os.path.join(f.dir, 'plan.log')).read()
-        m = re.search(r'path (\d+) turn\(s\), then \S+ (\d+) turn\(s\)', logt)
-        imp = b['stages'][0]['imp']
-        # the turn the improvement appeared: from the fork's states
+        imp = next(b['stages'][0]['imp'] for c in S['cities'] for q in c['plots'] if (q['x'], q['y']) == j['xy'] for b in q.get('builds') or [] if b['build'] == 'BUILD_' + j['build'])
         appeared = None
         if not rep['error']:
             for k in sorted(int(mm.group(1)) for x in os.listdir(f.play) for mm in [re.match(r'state\.(\d+)\.json$', x)] if mm):
                 st = json.load(open(os.path.join(f.play, f'state.{k}.json'), encoding='latin-1'))
-                pl = next((q for c in st['cities'] for q in c['plots'] if (q['x'], q['y']) == (p['x'], p['y'])), None)
+                pl = next((q for c in st['cities'] for q in c['plots'] if (q['x'], q['y']) == j['xy']), None)
                 if pl and pl.get('improvement') == imp: appeared = st['game']['turn']; break
-        if rep['error'] or not m: check('improve', False, f"fork error {rep['error']} or no reply: {logt[-300:]}")
-        else:
-            pred = point[1] + int(m.group(1)) + int(m.group(2))
-            check('improve', appeared == pred,
-                  f"{bname} at ({p['x']},{p['y']}) by unit {u['id']}: predicted at turn {pred} (path {m.group(1)} + build {m.group(2)}), on the plot at turn {appeared}")
-    # settle: the best site the sites screen lists, for the nearest unit that founds cities
-    founders = [u for u in S['units'] if R.rec(u['type']).get('bFound') and 'mission' not in u]
-    if not founders or not listed:
-        check('settle', True, 'skipped: no unit that founds cities, or no site listed')
+        pred = point[1] + j['total']
+        check('improve', not rep['error'] and appeared == pred,
+              f"the picture's top job, {j['build']} at {j['xy']} by unit {j['unit']}: walk {j['walk']} + build {j['build_turns']}, so at turn {pred}; on the plot at turn {appeared}"
+              + (f"; fork error {rep['error']}" if rep['error'] else ''))
+    # settle: the picture's first site with a founder path, against the turn the city stands in a fork
+    sites = [x for x in pic.sites() if x['ours']]
+    if not sites:
+        check('settle', True, 'skipped: no site with a path for a unit that founds cities')
     else:
-        x, y = listed[0]
-        u = min(founders, key=lambda u: max(abs(u['x'] - x), abs(u['y'] - y)))
+        x0 = sites[0]
+        (x, y), (turns, uid, left) = x0['xy'], x0['ours']
         planf = os.path.join(tmp, 'settle.plan')
-        open(planf, 'w').write(f"name settle\nturns 15\nstart: settle {u['id']} {x} {y}\n")
+        open(planf, 'w').write(f"name settle\nturns {turns + 4}\nstart: settle {uid} {x} {y}\n")
         f = F.Fork(root, outd, F.Plan(planf), None, game, point)
         f.go()
         rep = json.load(open(os.path.join(f.dir, 'report.json')))
-        logt = open(os.path.join(f.dir, 'plan.log')).read()
-        m = re.search(r'path (\d+) turn', logt)
         founded = next((e['turn'] for e in rep['events'] if e['event'] == 'city' and (e['x'], e['y']) == (x, y)), None)
-        if rep['error'] or not m: check('settle', False, f"fork error {rep['error']} or no reply: {logt[-300:]}")
-        else:
-            pred = point[1] + int(m.group(1))
-            check('settle', founded is not None and founded <= pred + 1,
-                  f"unit {u['id']} to ({x},{y}): path {m.group(1)} turn(s), so founded by turn {pred + 1} at the latest; founded at turn {founded}")
+        # a city founded during game turn t first shows in the view of turn t + 1. A path of n > 0 turns arrives during
+        # turn (fork turn + n - 1): with moves left the unit founds then; with none it founds at its next turn. n = 0: now.
+        pred = point[1] + (1 if turns == 0 else turns + (0 if left else 1))
+        check('settle', not rep['error'] and founded == pred,
+              f"the picture's first site {x0['xy']}: unit {uid} in {turns} turn(s), {'with' if left else 'without'} moves left on arrival, so the city shows at turn {pred}; it shows at turn {founded}"
+              + (f"; fork error {rep['error']}" if rep['error'] else ''))
     # queries, inside a fork (the live game gets no extra views): canfound against the map's flag on a sample of plots;
     # connected against each city's own flag; path against where the unit stands at the end of each turn after a real move
     import random
@@ -189,7 +180,8 @@ def main():
     land = sorted((p[0], p[1]) for p in mpl if p[3] != 'w')
     sample = rnd.sample(land, min(40, len(land)))
     flag = {(p[0], p[1]): p[15] for p in mpl}
-    lines = [f'canfound {x} {y}' for x, y in sample] + [f"connected {c['x']} {c['y']}" for c in S['cities']]
+    unowned = [(p[0], p[1]) for p in mpl if p[9] < 0][:5]     # an unowned plot must be answered 'no', not crash the game
+    lines = [f'canfound {x} {y}' for x, y in sample] + [f"connected {c['x']} {c['y']}" for c in S['cities']] + [f'connected {x} {y}' for x, y in unowned]
     mover = next((u for u in S['units'] if u['moves'] > 0 and 'mission' not in u and not u.get('automated') and R.rec(u['type']).get('Domain') == 'DOMAIN_LAND'), None)
     target = None
     if mover:
@@ -216,7 +208,10 @@ def main():
         for c in S['cities']:
             m = re.search(rf"connected {c['x']} {c['y']} -> .*?connected to the capital: (yes|no)", logq)
             if not m or (m.group(1) == 'yes') != bool(c.get('connectedToCapital')): badn.append(f"{c['name']} reply {m.group(1) if m else None} state {c.get('connectedToCapital')}")
-        check('connected', not badn, f"{len(S['cities'])} cities: connected agrees with each city's flag" if not badn else '; '.join(badn))
+        for x, y in unowned:
+            m = re.search(rf"connected {x} {y} -> .*?connected to the capital: (yes|no)", logq)
+            if not m or m.group(1) != 'no': badn.append(f'unowned ({x},{y}) reply {m.group(1) if m else None}')
+        check('connected', not badn, f"{len(S['cities'])} cities agree with their flag, {len(unowned)} unowned plots answered 'no'" if not badn else '; '.join(badn))
         if not target: check('path', True, 'skipped: no idle land unit with moves')
         else:
             m = re.search(r'path \d+ \d+ \d+ -> path for unit \d+ .*?: (\d+) turn\(s\).*?ends of turns:((?: T\d+ \(\d+,\d+\))+)', logq)

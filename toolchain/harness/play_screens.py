@@ -18,6 +18,7 @@ Screens:
   tiles      each city's plots: yield now, improvement stages, every build with its yields and worker turns
   sites      every plot where a city can be founded now, by the four best tiles workable now, coast, fresh water, resources
   plans      the latest comparison of written plans played forward by fork.py
+  digest     the strategic picture (picture.py): cities' limits and potential, worker jobs, sites, regions, rivals, attention
   tech       every tech that can be researched, with turns and all it unlocks; then the major unlocks still
              ahead (civics, the civilization's own units and buildings, religions, wonders) with path and turns
   cities     each city: yields, growth, happiness, health, culture, revolution index, buildings, every plot of
@@ -308,7 +309,7 @@ class Screens:
             yr = c['yieldRate']
             L.append(f"  {c['id']} {c['name']} ({c['x']},{c['y']}) pop{c['pop']} food{c['foodDiff']:+d} hammers{yr[1]} commerce{yr[2]} happy{c['happy']}/{c['unhappy']} health{c['goodHealth']}/{c['badHealth']} rev{c['revolutionIndex']}({c.get('revPerTurn', 0):+d}){'' if c.get('connectedToCapital', True) else ' UNCONNECTED'} def{c['defense']}%: {q}")
         L.append('\nUNITS ' + ' '.join(f"{u['id']}:{short(u['type'])}({u['x']},{u['y']}){'*' if u.get('automated') else ''}" for u in S['units']))
-        L.append('\nscreens: diplomacy civics tiles sites plans tech cities military world (files next to this one)')
+        L.append('\nscreens: digest diplomacy civics tiles sites plans tech cities military world (files next to this one)')
         return '\n'.join(L)
 
     def threats(self):
@@ -517,31 +518,20 @@ class Screens:
             if y > best[0]: best = (y, b[0], b[4])
         return best
 
-    def sites(self):
-        """Every plot where the seat could found a city now (CvPlayer::canFound), described by its 21 plots as revealed:
-        the best four tiles workable now (food first), coast, fresh water, river, hills, resources, plots shared with our
-        cities or owned by others, plots not yet revealed, and the distance in plots from our cities."""
+    def site_rows(self):
+        """Every plot where the seat can found a city now, measured by its 21 plots as revealed (the sites screen's
+        definition): the four best tiles workable now that our cities do not cover (food first), their sums, resources,
+        water, shared, foreign and unrevealed plots, tiles of 3+ food. Sorted by the food of the four, then coast, fresh
+        water, hammers, commerce."""
         S = self.S
-        P = self.plots()
-        if P is None: return 'SITES: this state has no map (a DLL before the decision package)'
+        P = self.plots() or {}
         seat = S['game']['seat']
-        L = [f"SITES, turn {S['game']['turn']}: where the seat can found a city now, from the plots revealed. Each site's 21 plots: the four",
-             "best tiles workable now (each at its best yield as it is or after one improvement buildable today, food first, before the city's",
-             "modifiers), their sums, and what the rest holds. A citizen eats 3 food (FOOD_CONSUMPTION_PER_POPULATION). Sorted by the food of",
-             "the four best tiles; a site next to a better one listed is left out. 'unrevealed' plots may hold anything. Tiles our cities",
-             "already cover are left out of the four and counted as shared. Improvements count as built once the plot is inside our borders."]
-        lv = self.culture_levels()
-        if len(lv) > 2:
-            L.append(f"A new city's culture claims the plots at culture distance 1 at once ({short(lv[1][1])}) and 'ring2' plots (distance 2) at "
-                     f"{short(lv[2][1])}, {lv[2][2]} culture on this speed (CvCity::doPlotCulture, the records' thresholds).")
         own = [(c['x'], c['y']) for c in S['cities']]
         ownRadius = set()
         for c in own:
             for dx, dy in self.CROSS:
                 q = self.wrap(c[0] + dx, c[1] + dy)
                 if q: ownRadius.add(q)
-        cap = next(((c['x'], c['y']) for c in S['cities'] if c['capital']), own[0] if own else None)
-        settlers = [(u['x'], u['y']) for u in S['units'] if self.R.rec(u['type']).get('bFound')]
         rows = []
         for xy, p in P.items():
             if not p['canFound']: continue
@@ -564,6 +554,30 @@ class Screens:
             rows.append(dict(xy=xy, p=p, top=top, food4=food4, ham4=ham4, com4=com4, res=res, unrev=unrev, shared=shared, foreign=foreign,
                              water=water, n3=sum(1 for r in tiles if r[0][0] >= 3)))
         rows.sort(key=lambda r: (r['food4'], r['p']['coastal'], r['p']['fresh'], r['ham4'], r['com4']), reverse=True)
+        rows.sort(key=lambda r: (r['food4'], r['p']['coastal'], r['p']['fresh'], r['ham4'], r['com4']), reverse=True)
+        return rows
+
+    def sites(self):
+        """Every plot where the seat could found a city now (CvPlayer::canFound), described by its 21 plots as revealed:
+        the best four tiles workable now (food first), coast, fresh water, river, hills, resources, plots shared with our
+        cities or owned by others, plots not yet revealed, and the distance in plots from our cities."""
+        S = self.S
+        P = self.plots()
+        if P is None: return 'SITES: this state has no map (a DLL before the decision package)'
+        seat = S['game']['seat']
+        L = [f"SITES, turn {S['game']['turn']}: where the seat can found a city now, from the plots revealed. Each site's 21 plots: the four",
+             "best tiles workable now (each at its best yield as it is or after one improvement buildable today, food first, before the city's",
+             "modifiers), their sums, and what the rest holds. A citizen eats 3 food (FOOD_CONSUMPTION_PER_POPULATION). Sorted by the food of",
+             "the four best tiles; a site next to a better one listed is left out. 'unrevealed' plots may hold anything. Tiles our cities",
+             "already cover are left out of the four and counted as shared. Improvements count as built once the plot is inside our borders."]
+        lv = self.culture_levels()
+        if len(lv) > 2:
+            L.append(f"A new city's culture claims the plots at culture distance 1 at once ({short(lv[1][1])}) and 'ring2' plots (distance 2) at "
+                     f"{short(lv[2][1])}, {lv[2][2]} culture on this speed (CvCity::doPlotCulture, the records' thresholds).")
+        own = [(c['x'], c['y']) for c in S['cities']]
+        cap = next(((c['x'], c['y']) for c in S['cities'] if c['capital']), own[0] if own else None)
+        settlers = [(u['x'], u['y']) for u in S['units'] if self.R.rec(u['type']).get('bFound')]
+        rows = self.site_rows()
         shown = []
         for r in rows:
             if any(self.dist(r['xy'], q['xy']) <= 1 for q in shown): continue
@@ -754,7 +768,15 @@ def main():
     for name in ('overview', 'diplomacy', 'civics', 'tiles', 'sites', 'plans', 'tech', 'cities', 'military', 'world'):
         texts[name] = getattr(sc, name)()
         open(os.path.join(out, name + '.txt'), 'w').write(texts[name] + '\n')
+    try:
+        import picture
+        texts['digest'] = picture.Picture(sc.R, st, d).digest()
+    except Exception as ex:
+        texts['digest'] = f'DIGEST unavailable: {type(ex).__name__}: {ex}'
+    open(os.path.join(out, 'digest.txt'), 'w').write(texts['digest'] + '\n')
     print(texts['overview'])
+    print()
+    print(texts['digest'])
     print(f'(screens in {out})')
 
 

@@ -4,7 +4,7 @@
 # overview screen (play_screens.py; PLAYSCREENS="diplomacy military ..." prints more screens each turn).
 #   play.sh [show]          the current overview
 #   play.sh - < orders      orders from stdin, one per line
-#   play.sh screen <name>   one screen: overview diplomacy civics tiles sites plans tech cities military world
+#   play.sh screen <name>   one screen: overview digest diplomacy civics tiles sites plans tech cities military world
 # After each view: per-turn snapshots (newgame.sh writes one every turn, for fork.py) are kept only for the last two turns and every
 # 25th; the revealed map is kept only in the last three states (the screens read it from the current one).
 D=${PLAYDIR:?the play folder: <game root>/play}

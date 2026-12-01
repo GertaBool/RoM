@@ -1129,7 +1129,9 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 				std::vector<CvPlot*> plots; std::vector<int> turns;
 				for (FAStarNode* pN = gDLL->getFAStarIFace()->GetLastNode(&GC.getPathFinder()); pN != NULL; pN = pN->m_pParent)
 				{ plots.push_back(GC.getMapINLINE().plotINLINE(pN->m_iX, pN->m_iY)); turns.push_back(pN->m_iData2); }
-				out << "path for unit " << id << " (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ") -> (" << x << "," << y << "): " << iTurns << " turn(s), " << (int)plots.size() - 1 << " step(s); ends of turns:";
+				FAStarNode* pLastN = gDLL->getFAStarIFace()->GetLastNode(&GC.getPathFinder());
+				out << "path for unit " << id << " (" << pUnit->getX_INLINE() << "," << pUnit->getY_INLINE() << ") -> (" << x << "," << y << "): " << iTurns << " turn(s), " << (int)plots.size() - 1
+				    << " step(s), " << (pLastN != NULL ? pLastN->m_iData1 : 0) / GC.getMOVE_DENOMINATOR() << " move(s) left on arrival; ends of turns:";
 				for (int i = (int)plots.size() - 1; i >= 0; --i)
 					if (i == 0 || turns[i - 1] != turns[i]) out << " T" << turns[i] << " (" << plots[i]->getX_INLINE() << "," << plots[i]->getY_INLINE() << ")";
 			}
@@ -1170,9 +1172,10 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			if (p == NULL) out << "no plot (" << x << "," << y << ")";
 			else
 			{
-				out << "(" << x << "," << y << ") connected to the capital: " << (p->isConnectedToCapital((PlayerTypes)g_iSeat) ? "yes" : "no") << "; to cities:";
+				out << "(" << x << "," << y << ") connected to the capital: " << (p->isOwned() && p->isConnectedToCapital((PlayerTypes)g_iSeat) ? "yes" : "no") << "; to cities:";
 				int iLoop, n = 0;
-				for (CvCity* c = k.firstCity(&iLoop); c != NULL; c = k.nextCity(&iLoop)) if (p->isConnectedTo(c)) { out << " " << c->getID(); ++n; }
+				// CvPlot::isConnectedTo assumes an owned plot (it reads the plot group of the plot's owner)
+				for (CvCity* c = k.firstCity(&iLoop); c != NULL; c = k.nextCity(&iLoop)) if (p->isOwned() && p->isConnectedTo(c)) { out << " " << c->getID(); ++n; }
 				if (n == 0) out << " none";
 				out << "; the plot carries the trade network: " << (p->isTradeNetwork(seatTeam()) ? "yes" : "no") << " (route " << (p->getRouteType() != NO_ROUTE ? GC.getRouteInfo(p->getRouteType()).getType() : "none") << ", river " << (p->isRiver() ? "yes" : "no") << ")";
 			}
@@ -1622,6 +1625,9 @@ namespace
 			if (pPlot->getImprovementType() != NO_IMPROVEMENT) e.s("improvement", tn(pPlot->getImprovementType(), "improvement"));
 			if (pPlot->getFeatureType() != NO_FEATURE) e.s("feature", tn(pPlot->getFeatureType(), "feature"));
 			e.s("terrain", tn(pPlot->getTerrainType(), "terrain")).b("hills", pPlot->isHills()).b("river", pPlot->isRiver());
+			// CvPlot::isConnectedTo assumes an owned plot (it reads the plot group of the plot's owner): unowned plots are not
+			// connected to anything
+			e.b("connected", pPlot->isOwned() && pPlot->isConnectedTo(pCity));
 			if (pPlot->getRouteType() != NO_ROUTE) e.s("route", GC.getRouteInfo(pPlot->getRouteType()).getType());
 			if (pPlot->getImprovementType() != NO_IMPROVEMENT)
 			{
@@ -1670,6 +1676,48 @@ namespace
 		}
 		if (pUnit->getTransportUnit() != NULL) o.n("transport", pUnit->getTransportUnit()->getID());
 		if (pUnit->cargoSpace() > 0) o.n("cargo", pUnit->getCargo()).n("cargoSpace", pUnit->cargoSpace());
+		// the game's path turns (CvSelectionGroup::generatePath, as the path query) to the plots this unit's job concerns:
+		// for a unit that founds cities, every revealed plot within 10 plots where the seat can found one; for a land unit
+		// that builds improvements, every plot of the seat's cities. [x, y, turns]; unreachable plots are left out.
+		if (pUnit->getGroup() != NULL && pUnit->getTransportUnit() == NULL)
+		{
+			std::vector<CvPlot*> targets;
+			if (pUnit->isFound())
+			{
+				for (int dx = -10; dx <= 10; ++dx) for (int dy = -10; dy <= 10; ++dy)
+				{
+					CvPlot* q = plotXY(pUnit->getX_INLINE(), pUnit->getY_INLINE(), dx, dy);
+					if (q != NULL && q->isRevealed(seatTeam(), false) && seat().canFound(q->getX_INLINE(), q->getY_INLINE())) targets.push_back(q);
+				}
+			}
+			else if (pUnit->getUnitInfo().getWorkRate() > 0 && pUnit->getDomainType() == DOMAIN_LAND)
+			{
+				std::set<int> seen;
+				int iLoop;
+				for (CvCity* c = seat().firstCity(&iLoop); c != NULL; c = seat().nextCity(&iLoop))
+					for (int i = 0; i < NUM_CITY_PLOTS; ++i)
+					{
+						CvPlot* q = c->getCityIndexPlot(i);
+						if (q != NULL && q->getOwnerINLINE() == g_iSeat && !q->isWater() && seen.insert(GC.getMapINLINE().plotNum(q->getX_INLINE(), q->getY_INLINE())).second) targets.push_back(q);
+					}
+			}
+			if (!targets.empty())
+			{
+				JArr pa;
+				for (size_t i = 0; i < targets.size(); ++i)
+				{
+					CvPlot* q = targets[i];
+					int t = 0, iLeft = pUnit->movesLeft();
+					if (pUnit->atPlot(q)) t = 0;
+					else if (!pUnit->getGroup()->generatePath(pUnit->plot(), q, 0, false, &t)) continue;
+					else { FAStarNode* pN = gDLL->getFAStarIFace()->GetLastNode(&GC.getPathFinder()); iLeft = pN != NULL ? pN->m_iData1 : 0; }
+					// [x, y, turns, moves left on arrival in MOVE_DENOMINATOR units (the path's last node)]
+					JArr e; e.add(jn(q->getX_INLINE())).add(jn(q->getY_INLINE())).add(jn(t)).add(jn(iLeft));
+					pa.add(e.str());
+				}
+				o.add("paths", pa.str());
+			}
+		}
 		return o.str();
 	}
 

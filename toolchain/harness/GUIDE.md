@@ -64,6 +64,7 @@ Each is written to `play/screens.<n>/<name>.txt` for view n; the overview is pri
 
 | Screen | What it answers | Where its numbers come from |
 |---|---|---|
+| digest | The strategic picture on one page: each city's limits (food going into production, no surplus, angry citizens or unhealth now or at the next size), growth and best tiles by ring; worker jobs, one per plot with its soonest worker, ranked by food gained per worker turn, with walk and build turns; sites with our founder's path turns and the nearest foreign city known (contested within 6 plots); regions; rivals; idle units, unconnected resources, shared tiles, foreign units within their moves of a city, map memory ages | `picture.py`: the game's path turns, build turns and city figures, each property defined in its docstring |
 | overview | The turn at a glance; every alert (events, threats, idle units, empty queues, unhappiness, starvation, revolution risk, promotions, new techs, civics, units and buildings in reach, deals the AIs would make now); options now; one line per city | the seat's state |
 | sites | Where a city can be founded now, from what is revealed: per site the four best tiles workable now that our cities do not already cover, coast, river, fresh water, resources, plots shared or foreign, plots unrevealed, distances; which tiles come only at the next culture level (ring 2) | `CvPlayer::canFound`; display yields; builds as on `tiles`; culture levels from the records |
 | tiles | Each tile of each city: yield now, the improvement and when it grows, every build with the yield of each stage, worker turns, and when an unowned plot comes inside our borders | `calculateNatureYield` + `calculateImprovementYieldChange`; `getBuildTurnsLeft`; the DLL's upgrade clock; `CvCity::doPlotCulture` |
@@ -86,6 +87,10 @@ Facts the screens rest on, from the DLL's code and the records:
   so a work boat reaches an ocean resource once it is inside our borders.
 - A city's culture claims the plots at culture distance (max(dx, dy) + min(dx, dy) / 2, at least 1) up to its culture
   level; a new city claims the first ring at once and the second at the next level.
+
+How to read the digest: every line is a fact in the game's units or a property with a written definition. Readings
+(what to do about it) are yours to make and to write down with the facts they rest on. A founder that arrives with moves
+left founds the same turn; without moves left it founds at its next turn (the city shows in the view after that).
 
 ## 5. Plans: `fork.py`
 
@@ -163,11 +168,11 @@ its facts are. Turns ended by `auto` write no view and are not recorded.
 
 ## 7. Checking the package
 
-- `selftest.py <game root> <records.json> [--no-fork]`: every screen renders from every state; the state carries the map
+- `selftest.py <game root> <records.json> [--no-fork]`: every screen and the digest render from every state; the state carries the map
   and worker turns and the active player is the seat; each city's yields are rebuilt from their parts; the worker-turn
   formula equals the game's for every build; every listed site is foundable; two forks of one plan replay to the pending
-  state and report identical turns; with an idle worker, an `improve` lands on the exact turn the game predicted; with a
-  settler, a `settle` founds the city by the predicted turn; the next sizes at today's size equal the city's figures; the
+  state and report identical turns; the digest's top worker job lands on the exact turn its walk and build turns give; the
+  digest's first site with a founder path shows its city on the exact turn its path turns and arrival moves give; the next sizes at today's size equal the city's figures; the
   memory holds every revealed plot; in a fork, `canfound` agrees with the map and `connected` with each city, and a moved unit
   stands at every end of turn `path` predicted. Run it at the start of a game, after a rebuild, and once the
   first worker and settler exist.

@@ -288,6 +288,12 @@ Each city also gives `sizes`: for its size and the next five, the game's growth 
 bad health and food eaten with that many more citizens (`CvCity` functions with `iExtra`, all else as now); the map gives
 each plot's area. `memory.py` keeps the turn each plot was first revealed and last seen and what it held then
 (`<root>/memory.json`, updated by `play.sh` at every view; turns ended by `auto` without a view are not seen).
+Each unit that founds cities gives the game's path turns and the moves left on arrival to every plot within 10 plots where
+the seat can found a city, and each land unit that builds improvements those to every plot of the seat's cities (`paths`);
+each city plot says whether it is connected to that city (`isConnectedTo`, false for an unowned plot, which that function
+does not handle). `picture.py` builds the strategic picture from these: entities (cities with their limits and potential,
+worker jobs, sites, regions, rivals), their graph and derived properties, each defined in its docstring, rendered as the
+`digest` screen that `play.sh` prints after the overview.
 
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
@@ -525,6 +531,7 @@ regression check, next to game outcomes and human play.
 | `HarnessPlay.cpp`, `play.sh` | The play seat: one seat played turn by turn from outside, as the human |
 | `play_screens.py`, `whatif.py`, `battery.py`, `battery.sh` | The play seat's screens, what-if sums and order battery |
 | `fork.py`, `newgame.sh`, `check_scenario.py`, `guide.py`, `selftest.py`, `GUIDE.md` | The decision package: plan forks, game start with the scenario check and the game's guide, the package's self-test, the guide |
+| `memory.py`, `picture.py` | The seat's plot memory, and the strategic picture (entities, graph, digest) |
 | `HarnessPeek.h` | Saves and restores the AI's caches around the telemetry and diagnostics |
 | `HarnessState.cpp` | The state files and their diagnostics |
 | `sav2dat.py`, `wbs2scn.py` | Save and WorldBuilder converters |
