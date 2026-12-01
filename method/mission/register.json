@@ -1321,5 +1321,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P44",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Fixes found while playing g10 (Athens, Greco-Roman Huge): fork.py's idle rule no longer fires for a city another rule orders a build in the same view (it replaced a plan's work boats with a Worker); journal.py evaluates belief conditions with their names as globals (a generator in a condition could not see them: every such belief reported an error); play_screens.py and picture.py handle states whose map play.sh stripped (the digest of an old state crashed); the self-test covers the generator case. Python only; the harness and DLL are unchanged, so all-AI games complete as before. Arm a: the harness of this commit; arm b: the harness of commit f7413d3; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
