@@ -65,6 +65,7 @@ Each is written to `play/screens.<n>/<name>.txt` for view n; the overview is pri
 | Screen | What it answers | Where its numbers come from |
 |---|---|---|
 | digest | The strategic picture on one page: each city's limits (food going into production, no surplus, angry citizens or unhealth now or at the next size), growth and best tiles by ring; worker jobs, one per plot with its soonest worker, ranked by food gained per worker turn, with walk and build turns; sites with our founder's path turns and the nearest foreign city known (contested within 6 plots); regions; rivals; idle units, unconnected resources, shared tiles, foreign units within their moves of a city, map memory ages | `picture.py`: the game's path turns, build turns and city figures, each property defined in its docstring |
+| region.png | The seat's region as a picture in layers: terrain, hills, peaks, forest, rivers, borders by owner, resources, improvements, cities with their size (our capital starred), our units by role and count per plot, foreign units, the digest's sites numbered, plots not seen for 10+ turns greyed, unrevealed black, a grid with coordinates | `render.py` over the state's map, the memory and the digest |
 | overview | The turn at a glance; every alert (events, threats, idle units, empty queues, unhappiness, starvation, revolution risk, promotions, new techs, civics, units and buildings in reach, deals the AIs would make now); options now; one line per city | the seat's state |
 | sites | Where a city can be founded now, from what is revealed: per site the four best tiles workable now that our cities do not already cover, coast, river, fresh water, resources, plots shared or foreign, plots unrevealed, distances; which tiles come only at the next culture level (ring 2) | `CvPlayer::canFound`; display yields; builds as on `tiles`; culture levels from the records |
 | tiles | Each tile of each city: yield now, the improvement and when it grows, every build with the yield of each stage, worker turns, and when an unowned plot comes inside our borders | `calculateNatureYield` + `calculateImprovementYieldChange`; `getBuildTurnsLeft`; the DLL's upgrade clock; `CvCity::doPlotCulture` |
@@ -91,6 +92,15 @@ Facts the screens rest on, from the DLL's code and the records:
 How to read the digest: every line is a fact in the game's units or a property with a written definition. Readings
 (what to do about it) are yours to make and to write down with the facts they rest on. A founder that arrives with moves
 left founds the same turn; without moves left it founds at its next turn (the city shows in the view after that).
+
+**Which view to read.** `viewtest.py` asks ten questions whose answers it computes from a state (units near the capital, the
+nearest foreign city, foreign cities known, the best site, coastal cities, cities without food surplus, foreign units near
+our cities, an unimproved resource, the largest foreign city, the direction of the nearest unrevealed plot) and scores answers
+given from one view. In the first run (one state per view, three regions, so an anecdote): the picture 7 right, 2 wrong, 1
+not shown; the digest 8 right, 1 wrong, 1 not shown; the screens 9 right, 0 wrong, 1 not shown, at about twenty times the
+digest's length. Every miss had a concrete cause, since fixed: the picture marked neither the capital nor the number of units
+on a plot and had no grid (a row misread); the digest listed no units and nothing about the unrevealed map; the screens
+show nothing spatial. Read the digest and the picture first, the screens for detail.
 
 ## 5. Plans: `fork.py`
 

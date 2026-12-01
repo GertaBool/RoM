@@ -531,7 +531,7 @@ regression check, next to game outcomes and human play.
 | `HarnessPlay.cpp`, `play.sh` | The play seat: one seat played turn by turn from outside, as the human |
 | `play_screens.py`, `whatif.py`, `battery.py`, `battery.sh` | The play seat's screens, what-if sums and order battery |
 | `fork.py`, `newgame.sh`, `check_scenario.py`, `guide.py`, `selftest.py`, `GUIDE.md` | The decision package: plan forks, game start with the scenario check and the game's guide, the package's self-test, the guide |
-| `memory.py`, `picture.py` | The seat's plot memory, and the strategic picture (entities, graph, digest) |
+| `memory.py`, `picture.py`, `render.py`, `viewtest.py` | The seat's plot memory, the strategic picture (entities, graph, digest), the region picture, and the test of which view reads best |
 | `HarnessPeek.h` | Saves and restores the AI's caches around the telemetry and diagnostics |
 | `HarnessState.cpp` | The state files and their diagnostics |
 | `sav2dat.py`, `wbs2scn.py` | Save and WorldBuilder converters |

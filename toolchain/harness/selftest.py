@@ -64,6 +64,12 @@ def main():
     check('screens', not bad, f'{len(ns)} states x 11 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
     S = P.load_state(play, ns[-1])
     g = S['game']
+    try:
+        import render, tempfile as _tf
+        o, b = render.render(R, S, play, os.path.join(_tf.mkdtemp(prefix='region-'), 'region.png'))
+        check('region', os.path.getsize(o) > 0, f'region picture drawn, plots x{b[0]}-{b[2]}, y{b[1]}-{b[3]}')
+    except Exception as ex:
+        check('region', False, f'{type(ex).__name__}: {ex}')
     nb = sum(1 for c in S['cities'] for p in c['plots'] for b in p.get('builds') or [])
     nt = sum(1 for c in S['cities'] for p in c['plots'] for b in p.get('builds') or [] if 'turns' in b)
     check('state', g.get('activeIsSeat') is True and 'map' in S and nb == nt,

@@ -18,7 +18,9 @@ Screens:
   tiles      each city's plots: yield now, improvement stages, every build with its yields and worker turns
   sites      every plot where a city can be founded now, by the four best tiles workable now, coast, fresh water, resources
   plans      the latest comparison of written plans played forward by fork.py
-  digest     the strategic picture (picture.py): cities' limits and potential, worker jobs, sites, regions, rivals, attention
+  digest     the strategic picture (picture.py): cities' limits and potential, worker jobs, sites, regions, rivals, our units by
+             plot, the frontier, attention
+  region.png the seat's region as a picture in layers (render.py)
   tech       every tech that can be researched, with turns and all it unlocks; then the major unlocks still
              ahead (civics, the civilization's own units and buildings, religions, wonders) with path and turns
   cities     each city: yields, growth, happiness, health, culture, revolution index, buildings, every plot of
@@ -774,6 +776,11 @@ def main():
     except Exception as ex:
         texts['digest'] = f'DIGEST unavailable: {type(ex).__name__}: {ex}'
     open(os.path.join(out, 'digest.txt'), 'w').write(texts['digest'] + '\n')
+    try:
+        import render
+        render.render(sc.R, st, d, os.path.join(out, 'region.png'))
+    except Exception as ex:
+        open(os.path.join(out, 'region.error.txt'), 'w').write(f'{type(ex).__name__}: {ex}\n')
     print(texts['overview'])
     print()
     print(texts['digest'])

@@ -229,6 +229,28 @@ class Picture:
         for r in rv:
             L.append(f"  P{r['id']} {r['civ']}: score {r['score']} power {r['power']} cities {r['cities']} techs {r['techs']} {r['attitude']}{' AT WAR' if r['war'] else ''}; "
                      f"known cities {len(r['known'])}, nearest to ours {r['nearest'] if r['nearest'] is not None else '?'} plots")
+        L.append('\nOUR UNITS BY PLOT (W builds improvements, S founds cities, M military; distance to our capital in plots)')
+        cap = next(((c['x'], c['y']) for c in S['cities'] if c['capital']), None)
+        by = {}
+        for u in S['units']:
+            ui = self.R.rec(u['type'])
+            role = 'S' if ui.get('bFound') else ('W' if ui.get('iWorkRate') else 'M')
+            by.setdefault((u['x'], u['y']), {}).setdefault(role, 0); by[(u['x'], u['y'])][role] += 1
+        L.append('  ' + ('; '.join(f"{xy} {''.join(f'{r}{n}' for r, n in sorted(rs.items()))}" + (f" ({self.sc.dist(xy, cap)})" if cap else '')
+                                   for xy, rs in sorted(by.items(), key=lambda kv: self.sc.dist(kv[0], cap) if cap else 0)) or 'none'))
+        if cap:
+            L.append('\nFRONTIER (the nearest unrevealed plot from our capital in each direction, in plots)')
+            import math
+            dirs = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE']
+            near = {}
+            W, Hh = S['map']['w'], S['map']['h']
+            for x in range(W):
+                for y in range(Hh):
+                    if (x, y) in self.map: continue
+                    dxy = self.sc.dist((x, y), cap)
+                    dd = dirs[int(((math.degrees(math.atan2(y - cap[1], x - cap[0])) % 360 + 22.5) % 360) // 45)]
+                    if dd not in near or dxy < near[dd][0]: near[dd] = (dxy, (x, y))
+            L.append('  ' + (', '.join(f"{dd} {near[dd][0]} at {near[dd][1]}" for dd in ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] if dd in near) or 'the whole map is revealed'))
         d = self.derived()
         L.append('\nATTENTION')
         L.append('  idle units: ' + (', '.join(f"{i} {t} {xy}" for i, t, xy in d['idle']) or 'none'))
