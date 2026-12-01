@@ -23,6 +23,7 @@
 #include "CvCity.h"
 #include "CvSelectionGroup.h"
 #include "CvInfos.h"
+#include "AICivicPolicy.h"
 #include "CvInitCore.h"
 #include "CvGameCoreUtils.h"
 #include "HarnessPeek.h"
@@ -1160,6 +1161,60 @@ namespace
 		return a.str();
 	}
 
+	// An improvement and every stage it grows into, on this plot, for the seat: each stage's yield (the plot's
+	// nature yield, without the feature if the build removes it, plus CvPlot::calculateImprovementYieldChange, which
+	// counts the seat's civics and techs) and the worked turns to the next stage (the DLL's own upgrade clock,
+	// AICivicPolicy::improvementUpgradeTurnsLeft, at the seat's upgrade-rate modifier). City yield modifiers
+	// (capital, civics' YieldModifiers) come on top, in the city.
+	std::string improvementChain(CvPlot* pPlot, ImprovementTypes eImp, bool bRemoveFeature, int iProgress)
+	{
+		CvPlayerAI& k = seat();
+		JArr st;
+		for (int guard = 0; eImp != NO_IMPROVEMENT && guard < 6; ++guard)
+		{
+			JObj s; s.s("imp", tn(eImp, "improvement"));
+			JArr yy;
+			for (int y = 0; y < NUM_YIELD_TYPES; ++y)
+				yy.add(jn(pPlot->calculateNatureYield((YieldTypes)y, seatTeam(), bRemoveFeature) + pPlot->calculateImprovementYieldChange(eImp, (YieldTypes)y, (PlayerTypes)g_iSeat)));
+			s.add("yield", yy.str());
+			const ImprovementTypes eNext = (ImprovementTypes)GC.getImprovementInfo(eImp).getImprovementUpgrade();
+			if (eNext != NO_IMPROVEMENT)
+				s.n("turnsToNext", AICivicPolicy::improvementUpgradeTurnsLeft(guard == 0 ? iProgress : 0, GC.getGameINLINE().getImprovementUpgradeTime(eImp),
+				                                                                 GC.getGameINLINE().getGameTurn(), k.getImprovementUpgradeRateModifier()));
+			st.add(s.str());
+			eImp = eNext;
+		}
+		return st.str();
+	}
+
+	// What a worker could do on this plot: every build the plot allows (CvPlot::canBuild, which tests the plot and not
+	// the techs) that makes an improvement or only removes the feature; "now" when the seat can do it today
+	// (CvPlayer::canBuild), else the techs it lacks; with the stages that improvement grows into.
+	std::string plotBuilds(CvPlot* pPlot)
+	{
+		CvPlayerAI& k = seat();
+		JArr a;
+		for (int b = 0; b < GC.getNumBuildInfos(); ++b)
+		{
+			const CvBuildInfo& kB = GC.getBuildInfo((BuildTypes)b);
+			const ImprovementTypes eImp = (ImprovementTypes)kB.getImprovement();
+			const bool bRemove = pPlot->getFeatureType() != NO_FEATURE && kB.isFeatureRemove(pPlot->getFeatureType());
+			if (kB.getRoute() != NO_ROUTE) continue;
+			if (eImp == NO_IMPROVEMENT && !bRemove) continue;
+			if (eImp != NO_IMPROVEMENT && pPlot->getImprovementType() == eImp) continue;
+			if (!pPlot->canBuild((BuildTypes)b, (PlayerTypes)g_iSeat, false)) continue;
+			JArr needs;
+			if (kB.getTechPrereq() != NO_TECH && !GET_TEAM(seatTeam()).isHasTech((TechTypes)kB.getTechPrereq())) needs.s(tn(kB.getTechPrereq(), "tech"));
+			if (bRemove && kB.getFeatureTech(pPlot->getFeatureType()) != NO_TECH && !GET_TEAM(seatTeam()).isHasTech((TechTypes)kB.getFeatureTech(pPlot->getFeatureType())))
+				needs.s(tn(kB.getFeatureTech(pPlot->getFeatureType()), "tech"));
+			JObj e; e.s("build", kB.getType()).b("now", k.canBuild(pPlot, (BuildTypes)b)).b("removesFeature", bRemove).add("needs", needs.str());
+			if (eImp != NO_IMPROVEMENT) e.add("stages", improvementChain(pPlot, eImp, bRemove, 0));
+			else { JArr yy; for (int y = 0; y < NUM_YIELD_TYPES; ++y) yy.add(jn(pPlot->calculateNatureYield((YieldTypes)y, seatTeam(), true))); e.add("yieldAfter", yy.str()); }
+			a.add(e.str());
+		}
+		return a.str();
+	}
+
 	std::string cityJson(CvCity* pCity)
 	{
 		CvPlayerAI& k = seat();
@@ -1179,6 +1234,22 @@ namespace
 		o.n("revPerTurn", pCity->getLocalRevIndex()).n("revAverage", pCity->getRevIndexAverage()).n("revolutionCounter", pCity->getRevolutionCounter());
 		o.b("connectedToCapital", pCity->isCapital() || pCity->isConnectedToCapital());
 		o.n("maintenance", pCity->getMaintenance()).n("tradeRoutes", pCity->getTradeRoutes());
+		// the parts the city's yields and costs are made of, for what-if sums: yield = base x modifier / 100
+		// (CvCity::getYieldRate); trade yield = route profit x the player's trade yield modifier / 100
+		JArr by, bm, ty;
+		for (int y = 0; y < NUM_YIELD_TYPES; ++y) { by.add(jn(pCity->getBaseYieldRate((YieldTypes)y))); bm.add(jn(pCity->getBaseYieldRateModifier((YieldTypes)y))); ty.add(jn(pCity->getTradeYield((YieldTypes)y))); }
+		o.add("baseYield", by.str()).add("yieldModifier", bm.str()).add("tradeYield", ty.str());
+		int iProfit = 0;
+		for (int i = 0; i < pCity->getTradeRoutes(); ++i) { CvCity* pT = pCity->getTradeCity(i); if (pT != NULL) iProfit += pCity->calculateTradeProfit(pT); }
+		o.n("tradeProfit", iProfit);
+		o.n("maintNumCities100", pCity->calculateNumCitiesMaintenanceTimes100()).n("maintDistance100", pCity->calculateDistanceMaintenanceTimes100())
+		 .n("maintColony100", pCity->calculateColonyMaintenanceTimes100()).n("maintModifier", pCity->getMaintenanceModifier());
+		{
+			int iMil = 0;
+			CLLNode<IDInfo>* pN = pCity->plot()->headUnitNode();
+			while (pN != NULL) { CvUnit* pU = ::getUnit(pN->m_data); pN = pCity->plot()->nextUnitNode(pN); if (pU && pU->getOwnerINLINE() == g_iSeat && pU->getUnitInfo().getCombat() > 0) ++iMil; }
+			o.n("militaryUnits", iMil);
+		}
 		o.b("disorder", pCity->isDisorder()).n("occupation", pCity->getOccupationTimer());
 		JArr rel; for (int r = 0; r < GC.getNumReligionInfos(); ++r) if (pCity->isHasReligion((ReligionTypes)r)) rel.s(GC.getReligionInfo((ReligionTypes)r).getType());
 		o.add("religions", rel.str());
@@ -1220,6 +1291,12 @@ namespace
 			if (pPlot->getFeatureType() != NO_FEATURE) e.s("feature", tn(pPlot->getFeatureType(), "feature"));
 			e.s("terrain", tn(pPlot->getTerrainType(), "terrain")).b("hills", pPlot->isHills()).b("river", pPlot->isRiver());
 			if (pPlot->getRouteType() != NO_ROUTE) e.s("route", GC.getRouteInfo(pPlot->getRouteType()).getType());
+			if (pPlot->getImprovementType() != NO_IMPROVEMENT)
+			{
+				// the improvement there now, its progress, and what it grows into
+				e.add("chain", improvementChain(pPlot, pPlot->getImprovementType(), false, pPlot->getUpgradeProgress()));
+			}
+			if (pPlot->getOwnerINLINE() == g_iSeat || pPlot->getOwnerINLINE() == NO_PLAYER) e.add("builds", plotBuilds(pPlot));
 			pl.add(e.str());
 		}
 		o.add("plots", pl.str());
@@ -1396,6 +1473,28 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	me.add("techs", known.str()).add("canResearch", canR.str());
 	JObj cv; for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) cv.s(GC.getCivicOptionInfo((CivicOptionTypes)i).getType(), tn(k.getCivics((CivicOptionTypes)i), "civic"));
 	me.add("civics", cv.str());
+	{
+		// what-if inputs for civics: for every civic not held, the anarchy and the civic upkeep the game computes for the
+		// seat's civics with that one changed (getCivicAnarchyLength, getCivicUpkeep); the player-wide modifiers the
+		// per-city sums need
+		std::vector<CivicTypes> cur(GC.getNumCivicOptionInfos());
+		for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) cur[i] = k.getCivics((CivicOptionTypes)i);
+		const int iUpCur = k.getCivicUpkeep(&cur[0], true);
+		JArr cw;
+		for (int c = 0; c < GC.getNumCivicInfos(); ++c)
+		{
+			std::vector<CivicTypes> a = cur;
+			const int o = GC.getCivicInfo((CivicTypes)c).getCivicOptionType();
+			if (a[o] == (CivicTypes)c) continue;
+			a[o] = (CivicTypes)c;
+			JObj e; e.s("civic", tn(c, "civic")).b("allowed", k.canDoCivics((CivicTypes)c)).n("anarchy", k.getCivicAnarchyLength(&a[0])).n("upkeepDelta", k.getCivicUpkeep(&a[0], true) - iUpCur);
+			cw.add(e.str());
+		}
+		me.add("civicWhatIf", cw.str()).n("civicUpkeep", iUpCur);
+		JArr tym; for (int y = 0; y < NUM_YIELD_TYPES; ++y) tym.add(jn(k.getTradeYieldModifier((YieldTypes)y)));
+		me.add("tradeYieldModifiers", tym.str());
+		me.n("maintNumCitiesModifier", k.getNumCitiesMaintenanceModifier()).n("maintDistanceModifier", k.getDistanceMaintenanceModifier()).n("upgradeRateModifier", k.getImprovementUpgradeRateModifier());
+	}
 	JArr refused; for (int i = 0; i < GC.getNumCivicOptionInfos(); ++i) if (!k.canDoCivics(k.getCivics((CivicOptionTypes)i))) refused.s(tn(k.getCivics((CivicOptionTypes)i), "civic"));
 	me.add("civicsRefused", refused.str());
 	JArr allowed;

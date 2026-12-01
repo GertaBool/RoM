@@ -22,7 +22,8 @@ Screens:
   military   own units by stack, the threat to each city, every foreign unit seen
   world      religions, world wonders, the players' ranking, foreign cities known
 """
-import json, os, re, sys, pickle
+import json
+import whatif, os, re, sys, pickle
 
 SKIP = re.compile(r'(Button|Art|Sound|Civilopedia|Help|Strategy|Pedia|Movie|Audio|Hotkey|Icon|Quote|^Description$|^Adjective$|'
                   r'ShortDescription|TextKey|Text$|^_sources$|^_index$|NIF|KFM|Shader|Effect$|Animation|Model|Texture|Scale$|'
@@ -259,7 +260,20 @@ class Screens:
         # What can be done now, every turn: never let an option go unseen
         L.append('\nOPTIONS NOW')
         held = set(me['civics'].values())
-        L.append('  civics we could switch to: ' + (', '.join(f"{short(e['civic'])}({e['anarchyAlone']}t anarchy)" for e in me['civicsAllowed'] if e['civic'] not in held) or 'none'))
+        # civics we could switch to now, measured on our empire (civics screen for all of them)
+        try:
+            W = whatif.WhatIf(self.R, S)
+            bad = W.check()
+            if bad: L.append('  WARNING: the what-if parts do not reproduce ' + ', '.join(f'{c} {y}' for c, y, g, p in bad))
+            now = [r for r in W.all_civics() if r['allowed']]
+            now.sort(key=lambda r: (-r['total'][0], -r['total'][1], -r['total'][2]))
+            for r in now[:6]:
+                d = r['total']
+                L.append(f"  civic {short(r['civic'])} instead of {short(r['held'])}: food {d[0]:+d} hammers {d[1]:+d} commerce {d[2]:+d}, "
+                         f"happy {sum(r['happy'].values()):+d}, gold {-r['maintenance'] - (r['upkeepDelta'] or 0):+.1f}, anarchy {r['anarchy']}t"
+                         + (f"; also {'; '.join(r['other'][:3])}" if r['other'] else ''))
+        except Exception as ex:
+            L.append(f'  civics what-if unavailable ({ex})')
         units = {}
         for c in S['cities']:
             for u in c['canTrain']: units[u['type']] = min(units.get(u['type'], 999), u['turns'])
@@ -339,27 +353,85 @@ class Screens:
         return '\n'.join(L)
 
     def civics(self):
+        """Every civic, measured on our empire as it stands: what switching to it changes (whatif.py), its anarchy and upkeep
+        as the game computes them, and what else it does."""
         S, me = self.S, self.S['me']
         held = me['civics']
-        allowed = {e['civic']: e for e in me['civicsAllowed']}
-        L = [f"CIVICS, turn {S['game']['turn']}. Next change allowed in {me['revolutionTimer']} turns. Research ~{self.rate}/turn; one base cost point ~{self.mult:.1f} beakers."]
-        L.append('Anarchy when changing several at once: (sum of their anarchy + 1 + cities x 8%) x speed x start era (getCivicAnarchyLength); anarchy zeroes all city output.')
+        try: W = whatif.WhatIf(self.R, S)
+        except ValueError as ex: return f'CIVICS: {ex}'
+        L = [f"CIVICS, turn {S['game']['turn']}. Next change allowed in {me['revolutionTimer']} turns. Civic upkeep now {me.get('civicUpkeep', '?')} gold/turn."]
+        L.append("Each line: what switching to it alone changes, summed over our cities now: food/hammers/commerce per turn (after the cities'")
+        L.append("modifiers), happiness by city, maintenance and upkeep in gold per turn, anarchy turns (the game's getCivicAnarchyLength; anarchy")
+        L.append("stops all output). Changing several civics at once costs less anarchy than one by one.")
+        bad = W.check()
+        if bad: L.append('WARNING: the parts do not reproduce these city yields, so the sums are off: ' + '; '.join(f'{c} {y} game {g} parts {p}' for c, y, g, p in bad))
+        res = {r['civic']: r for r in W.all_civics()}
         opts = {}
         for t, (kind, r) in self.R.recs.items():
             if kind == 'CivicInfo': opts.setdefault(r.get('CivicOptionType'), []).append(t)
         for o in sorted(opts):
-            L.append(f"\n== {short(o)}: holds {short(held.get(o, '?'))}")
-            for c in sorted(opts[o], key=lambda c: self.R.rec(self.R.rec(c).get('TechPrereq') or '').get('iCost') or 0):
-                r = self.R.rec(c); t = r.get('TechPrereq') or 'NONE'
-                if held.get(o) == c: st = 'HELD'
-                elif c in allowed: st = f"ADOPTABLE: anarchy {allowed[c]['anarchyAlone']} turns alone, upkeep {allowed[c]['upkeep']} gold"
+            L.append(f"\n== {short(o)}: holds {short(held.get(o, '?'))}  ({self.R.effects(held.get(o, ''), rev=False) or 'no effect'})")
+            rows = []
+            for c in opts[o]:
+                if held.get(o) == c: continue
+                r = res.get(c)
+                if r is None: continue
+                t = self.R.rec(c).get('TechPrereq') or 'NONE'
+                if r['allowed']: status, order = 'NOW', 0
                 else:
-                    p = self.tech_path(t) if t != 'NONE' else frozenset()
-                    st = 'IMPOSSIBLE for us (tech disabled)' if p is None else f"needs {short(t)}: {len(p)} techs ({', '.join(short(x) for x in sorted(p))}), ~{self.turns(p)} turns"
-                L.append(f"  {self.new(c, set(allowed), self.prev_set(lambda P: [e['civic'] for e in P['me']['civicsAllowed']]))}{short(c)} [{st}] upkeep {short(r.get('Upkeep') or 'NONE')}")
-                L.append(f"      {self.R.effects(c, rev=False) or 'no effect'}")
-                rv = '; '.join(f'{k}={v}' for k, v in r.items() if (k.startswith('iRev') or k.startswith('fRev')) and not empty(v))
-                if rv: L.append(f'      revolution: {rv}')
+                    pth = self.tech_path(t) if t != 'NONE' else frozenset()
+                    if pth is None: continue
+                    status, order = f"needs {short(t)} (~{self.turns(pth)} turns)", self.turns(pth)
+                rows.append((order, -r['total'][0], -r['total'][1], c, r, status))
+            for order, _, _, c, r, status in sorted(rows)[:12]:
+                d = r['total']
+                hp = ', '.join(f"{n.split('_')[-1].title()} {v:+d}" for n, v in r['happy'].items() if v) or '0'
+                L.append(f"  {short(c):20s} [{status}] food {d[0]:+d} hammers {d[1]:+d} commerce {d[2]:+d}; happy {hp}; maintenance {r['maintenance']:+.1f}; upkeep {r['upkeepDelta']:+d}; anarchy {r['anarchy']}")
+                if r['other']: L.append('      also: ' + '; '.join(r['other'][:8]))
+        return '\n'.join(L)
+
+    def tiles(self):
+        """Each city's tiles (ours or unowned): the yield now, the improvement and when it grows, and every build the plot
+        allows with the yield of each stage (the game's numbers: nature yield plus the improvement's change under our
+        civics and techs, before the city's modifiers) and the worked turns between stages."""
+        S = self.S
+        L = [f"TILES, turn {S['game']['turn']}. Yields are food/hammers/commerce of the tile itself; the city's modifiers come on top.",
+             "Stages grow only while the tile is worked; 'n t' = worked turns to the next stage. Builds marked NOW the workers can do today."]
+        try: W = whatif.WhatIf(self.R, S)
+        except ValueError as ex: return f'TILES: {ex}'
+
+        def fmt(y): return '/'.join(str(v) for v in y)
+        def chain(st): return ' -> '.join(f"{short(x['imp'])} {fmt(x['yield'])}" + (f" ({x['turnsToNext']} t)" if 'turnsToNext' in x else '') for x in st)
+        for c in S['cities']:
+            L.append(f"\n== {c['name']} ({c['x']},{c['y']}) pop {c['pop']}")
+            rows = W.tile_rows(c)
+            rows.sort(key=lambda p: (not p.get('worked'), -p['yield'][0], -p['yield'][1]))
+            for p in rows:
+                desc = short(p.get('terrain', '?')) + (' hills' if p.get('hills') else '') + (' river' if p.get('river') else '') + \
+                       (' ' + short(p['feature']) if p.get('feature') else '') + (' ' + short(p['bonus']) if p.get('bonus') else '')
+                now = f"({p['x']},{p['y']}) {desc}: {fmt(p['yield'])}" + (' WORKED' if p.get('worked') else '') + ('' if p.get('owner') == S['game']['seat'] else ' (unowned)')
+                if p.get('chain'): now += '  ' + chain(p['chain'])
+                L.append('  ' + now)
+                builds = p.get('builds') or []
+                def key(b):
+                    st = b.get('stages') or [{'yield': b.get('yieldAfter', [0, 0, 0])}]
+                    return (-(st[-1]['yield'][0]), -(st[-1]['yield'][1]), -(st[0]['yield'][0]))
+                # every build the workers can do now; of the others, those whose missing techs are within ~100 turns
+                near, hidden = [], 0
+                for b in builds:
+                    if b['now']: near.append((0, b)); continue
+                    pth = frozenset()
+                    for t in b['needs']:
+                        q = self.tech_path(t)
+                        if q is None: pth = None; break
+                        pth = pth | q
+                    if pth is not None and self.turns(pth) <= 100: near.append((self.turns(pth), b))
+                    else: hidden += 1
+                for tu, b in sorted(near, key=lambda x: (x[0] > 0,) + key(x[1])):
+                    tag = 'NOW' if b['now'] else 'needs ' + ' '.join(short(t) for t in b['needs']) + f' (~{tu} turns)'
+                    if b.get('stages'): L.append(f"      {short(b['build'])} [{tag}]{' (removes the feature)' if b.get('removesFeature') else ''}: {chain(b['stages'])}")
+                    else: L.append(f"      {short(b['build'])} [{tag}]: tile after {fmt(b.get('yieldAfter', []))}")
+                if hidden: L.append(f"      ({hidden} more builds need techs further than ~100 turns)")
         return '\n'.join(L)
 
     def tech(self):
@@ -376,6 +448,33 @@ class Screens:
                 if k == 'units': items = [self.unit_line(x) for x in items]
                 else: items = [short(x) for x in items]
                 L.append(f"      {k}: {', '.join(items)}")
+            # the civics it unlocks, measured on our empire now (civics screen)
+            try:
+                W = whatif.WhatIf(self.R, S)
+                for cv in sorted(u.get('civics', [])):
+                    r = W.civic(cv)
+                    d = r['total']
+                    L.append(f"      civic {short(cv)} instead of {short(r['held'])}, on our empire now: food {d[0]:+d} hammers {d[1]:+d} commerce {d[2]:+d}, happy {sum(r['happy'].values()):+d}"
+                             + (f"; also {'; '.join(r['other'][:3])}" if r['other'] else ''))
+            except ValueError:
+                pass
+            # what it changes on our tiles: builds it opens on them, and its yield changes to improvements we have
+            opened = {}
+            for c in S['cities']:
+                for p in c['plots']:
+                    for b in p.get('builds') or []:
+                        if b.get('needs') == [e['tech']] and b.get('stages'):
+                            opened.setdefault(short(b['build']), []).append(f"({p['x']},{p['y']}) " + '/'.join(map(str, b['stages'][0]['yield'])))
+            for b, where in sorted(opened.items()):
+                L.append(f"      on our tiles: {b} possible on {len(where)}: {', '.join(where[:6])}")
+            have = {}
+            for c in S['cities']:
+                for p in c['plots']:
+                    if p.get('improvement'): have[p['improvement']] = have.get(p['improvement'], 0) + (1 if p.get('worked') else 0)
+            for imp, worked in sorted(have.items()):
+                for tc in (self.R.rec(imp).get('TechYieldChanges') or []):
+                    if isinstance(tc, dict) and tc.get('PrereqTech') == e['tech']:
+                        L.append(f"      our {short(imp)} tiles get {'/'.join(map(str, tc.get('TechYields') or []))} each ({worked} worked)")
         # major unlocks ahead
         L.append('\n== Ahead: civics, our own units and buildings, religions, wonders (path from what we know, turns at the current rate)')
         targets = []
@@ -483,7 +582,7 @@ def main():
     out = os.path.join(d, f'screens.{n}')
     os.makedirs(out, exist_ok=True)
     texts = {}
-    for name in ('overview', 'diplomacy', 'civics', 'tech', 'cities', 'military', 'world'):
+    for name in ('overview', 'diplomacy', 'civics', 'tiles', 'tech', 'cities', 'military', 'world'):
         texts[name] = getattr(sc, name)()
         open(os.path.join(out, name + '.txt'), 'w').write(texts[name] + '\n')
     print(texts['overview'])

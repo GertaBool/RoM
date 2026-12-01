@@ -247,6 +247,21 @@ city reaches the Revolution mod's join and start levels (read from `Assets/Confi
 (`Revolution.updateLocalRevIndices` in watch mode, through a `harness_boot.py` helper attached to `CvAppInterface`),
 each factor with its weight. Worker actions on features list the feature's own tech (`FeatureStructs`).
 
+**What-if, on our empire as it stands.** What a player reads off the civics menu, the city screen and the tech tree
+and adds up in their head, summed for the seat's own cities. The state also gives the parts the game computes (per
+city: base yield and yield modifier, route profit and trade yields, the maintenance parts, military units; per plot:
+every build the plot allows, `now` or the techs it lacks, with the yield of every stage it grows into, the nature yield
+plus `calculateImprovementYieldChange` under the seat's civics and techs, and the worked turns between stages by the
+DLL's own upgrade clock; per civic not held: the anarchy and civic upkeep the game computes for that change,
+`getCivicAnarchyLength` and `getCivicUpkeep`). `whatif.py` adds each civic's effects to those parts with the game's
+formulas (yield = base x modifier / 100; trade yield = profit x trade yield modifier / 100; improvement yield changes on
+worked plots; yield and capital modifiers; maintenance with the player modifier replaced; building happiness, happiness
+per military unit, largest-city happiness) and lists the rest of what the civic does from its record; it first
+rebuilds every city's yields from the parts and warns if they do not match the game. Screens: civics (every civic
+measured, NOW or the tech it needs), tiles (each tile now, its improvement's growth, every build now and those whose
+techs are within ~100 turns, stage by stage), tech (each tech in reach: the builds it opens on our tiles with their
+yields, its yield changes to our improvements, its civics measured), and the overview's best civic changes now.
+
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.
 
