@@ -17,6 +17,15 @@ Settler operations
   then for each of the picture's sites the path turns from the city (state 'routes', citySites) and the turn the city
   would show: settler turns + path turns + 1 if the path is 0 turns, else + path turns or one more (a settler that arrives
   without moves left founds at its next turn; the moves left on arrival are not known before the settler exists).
+Military (the state's 'military'; visible plots only)
+  Attack options: each of our units that can attack, against every visible plot within 6 plots holding units or a city of
+  a team at war with us that the game's pathfinder reaches with the attack flag: the path turns and the game's odds
+  (getCombatOdds) against the defender it would meet now (getBestDefender). City defence: each city's best defender and the
+  odds of every visible foreign unit that can attack within 4 plots if it attacked now (units at peace measured as if).
+Trade
+  Each city's partners as CvCity::updateTradeRoutes ranks them (calculateTradeProfit; cities whose plot we have revealed),
+  current ones marked; one more route would take the best partner not current, its yield = profit x the player's trade
+  yield modifier / 100. What gives routes: techs, civics and buildings with iTradeRoutes (records), with turns.
 Shared tiles
   For each plot of ours in the radius of two or more of our cities and worked by one of them (A): A without it works its
   best free tile instead (the most food, then hammers; free: owned by us, belonging to A (CvPlot::getWorkingCity: only that
@@ -140,6 +149,53 @@ class Operations:
                                 Bgrow=(grow_turns(B, B['foodDiff']), grow_turns(B, sb) if sb is not None else None)))
         return out
 
+    def military(self):
+        """Attack options (each of our units against each enemy plot it reaches: path turns, the game's odds) and city
+        defence (our best defender against every foreign unit that can attack within 4 plots), from the state's military."""
+        M = self.S.get('military') or {}
+        att = sorted(M.get('attacks', []), key=lambda a: (-a[4], a[3]))
+        return att, M.get('defence', [])
+
+    def trade(self):
+        """Per city: its routes, its partners as the game ranks them (current marked), the profit of one more route (the
+        best partner not current) and its trade yield at the player's trade yield modifier; and what gives routes
+        (records: TechInfo, BuildingInfo, CivicInfo iTradeRoutes) with when."""
+        M = self.S.get('military') or {}
+        tym = self.S['me'].get('tradeYieldModifiers', [0, 0, 100])
+        out = []
+        for e in M.get('trade', []):
+            c = next((x for x in self.S['cities'] if x['id'] == e['city']), None)
+            if c is None: continue
+            nxt = next((p for p in e['partners'] if not p[4]), None)
+            out.append(dict(city=c['id'], name=c['name'], routes=e['routes'], profit=c.get('tradeProfit'), partners=e['partners'],
+                            next=nxt, nextYield=[nxt[3] * m // 100 if m > 0 else 0 for m in tym] if nxt else None))
+        sc = self.pic.sc
+        src = []
+        for t, (kind, r) in self.R.recs.items():
+            n = r.get('iTradeRoutes') or 0
+            if n <= 0 or kind not in ('TechInfo', 'BuildingInfo', 'CivicInfo'): continue
+            if kind == 'TechInfo':
+                if t in sc.known: continue
+                pth = sc.tech_path(t)
+                if pth is None: continue
+                src.append((sc.turns(pth), f"tech {P.short(t)} +{n} (~{sc.turns(pth)} turns)"))
+            elif kind == 'CivicInfo':
+                if t in self.S['me']['civics'].values(): continue
+                allowed = any(a['civic'] == t for a in self.S['me']['civicsAllowed'])
+                pre = r.get('TechPrereq'); pth = sc.tech_path(pre) if pre not in (None, 'NONE') else frozenset()
+                if pth is None: continue
+                src.append((0 if allowed else sc.turns(pth), f"civic {P.short(t)} +{n} ({'allowed now' if allowed else '~%d turns' % sc.turns(pth)})"))
+            else:
+                now = [(c['name'], b['turns']) for c in self.S['cities'] for b in c['canBuild'] if b['type'] == t]
+                if now: src.append((min(x[1] for x in now), f"building {P.short(t)} +{n} per city (can build now, fewest {min(x[1] for x in now)} turns)")); continue
+                cls = r.get('BuildingClass')
+                if t not in sc.myBuildings and any(b in sc.myBuildings for b, (k2, r2) in [(x, self.R.recs[x]) for x in sc.myBuildings] if r2.get('BuildingClass') == cls): continue
+                pre = r.get('PrereqTech'); pth = sc.tech_path(pre) if pre not in (None, 'NONE') else None
+                if pth is None or not pth: continue
+                if sc.turns(pth) <= 150: src.append((sc.turns(pth), f"building {P.short(t)} +{n} per city (needs {P.short(pre)}, ~{sc.turns(pth)} turns; its other needs not checked)"))
+        src.sort()
+        return out, [x for _, x in src[:10]]
+
     def text(self):
         L = [f"OPERATIONS, turn {self.T} (rules in operations.py; path turns for {short(self.rt.get('type', 'no two-move unit'))} "
              f"{self.rt.get('unit', '')}, the game's)"]
@@ -159,6 +215,27 @@ class Operations:
         for e in sh:
             L.append(f"  {e['xy']} {'/'.join(map(str, e['tile']))}: city {e['A']} works it (surplus {e['Anow']} -> {e['Aafter']}, grows in {e['Agrow'][0]} -> {e['Agrow'][1]} turns, "
                      f"takes {e['Areplacement']}); city {e['B']} (surplus {e['Bnow']} -> {e['Bafter']}, grows in {e['Bgrow'][0]} -> {e['Bgrow'][1]} turns, drops {e['Bdrops']})")
+        att, dfn = self.military()
+        L.append('\nATTACK OPTIONS (by enemy plot: the best odds of any of our units against the defender it would meet now, and the soonest arrival)')
+        if not att: L.append('  none: no enemy unit or city within 6 plots of a unit that can attack (or not at war)')
+        by = {}
+        for a in att: by.setdefault((a[1], a[2]), []).append(a)
+        for xy, lst in sorted(by.items(), key=lambda kv: (-max(a[4] for a in kv[1]), min(a[3] for a in kv[1]))):
+            best = max(lst, key=lambda a: (a[4], -a[3])); soon = min(lst, key=lambda a: (a[3], -a[4]))
+            L.append(f"  {xy}: defender {short(best[5])} (str {best[6]}); best odds {best[4] / 10:.1f}% (unit {best[0]}, {best[3]} turn(s)); "
+                     f"soonest unit {soon[0]} in {soon[3]} turn(s) at {soon[4] / 10:.1f}%; {len(lst)} of our units reach it")
+        L.append('\nCITY DEFENCE (our best defender; each foreign unit within 4 plots and its odds if it attacked now)')
+        for e in dfn:
+            th = sorted(e['threats'], key=lambda x: -x[5])
+            L.append(f"  city {e['city']}: defender {short(e['defender'])} (str {e['defenderStr']}); " +
+                     ('; '.join(f"{short(x[1])} of P{x[0]} at ({x[2]},{x[3]}){' AT WAR' if x[4] else ''}: {x[5] / 10:.1f}%" for x in th[:5]) or 'no foreign attacker within 4 plots'))
+        tr, src = self.trade()
+        L.append('\nTRADE (routes; the best partners as the game ranks them, * current; one more route would bring)')
+        for e in tr:
+            ps = ', '.join(f"{'*' if p[4] else ''}P{p[0]} ({p[1]},{p[2]}) {p[3]}" for p in e['partners'][:4]) or 'no partner in our trade network'
+            nx = f"one more route: ({e['next'][1]},{e['next'][2]}) profit {e['next'][3]}, yield {'/'.join(map(str, e['nextYield']))}" if e['next'] else 'no partner left for one more route'
+            L.append(f"  city {e['city']}: {e['routes']} route(s), profit {e['profit']}; partners {ps}; {nx}")
+        L.append('  more routes from: ' + ('; '.join(src) or 'nothing within reach'))
         return '\n'.join(L)
 
 

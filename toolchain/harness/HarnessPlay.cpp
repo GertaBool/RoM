@@ -33,6 +33,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <algorithm>
 #include <set>
 #include <string>
 #include <vector>
@@ -1600,6 +1601,98 @@ namespace
 		return o.str();
 	}
 
+	// Military, from the seat's view (visible plots only). attacks: for each of our units that can attack (at most 30), every
+	// visible plot within 6 plots holding units or a city of a team at war with us that the game's pathfinder reaches with
+	// the attack flag (CvSelectionGroup::generatePath, MOVE_DIRECT_ATTACK): [unit, x, y, turns, odds per mille against the
+	// defender it would meet now (CvPlot::getBestDefender, getCombatOdds), defender type, defender strength]. defence: for each
+	// of our cities, its best defender (getBestDefender) and every visible foreign unit that can attack within 4 plots, with
+	// the odds per mille of that unit attacking the city now.
+	std::string militaryJson()
+	{
+		CvPlayerAI& k = seat();
+		const TeamTypes eTeam = seatTeam();
+		int iLoop, n = 0;
+		JArr at;
+		for (CvUnit* u = k.firstUnit(&iLoop); u != NULL && n < 30; u = k.nextUnit(&iLoop))
+		{
+			if (!u->canAttack() || u->getTransportUnit() != NULL || u->getGroup() == NULL) continue;
+			++n;
+			for (int dx = -6; dx <= 6; ++dx) for (int dy = -6; dy <= 6; ++dy)
+			{
+				CvPlot* q = plotXY(u->getX_INLINE(), u->getY_INLINE(), dx, dy);
+				if (q == NULL || !q->isVisible(eTeam, false)) continue;
+				bool bEnemy = q->isCity() && q->getTeam() != NO_TEAM && GET_TEAM(eTeam).isAtWar(q->getTeam());
+				CLLNode<IDInfo>* pNode = q->headUnitNode();
+				while (pNode != NULL && !bEnemy) { CvUnit* e = ::getUnit(pNode->m_data); pNode = q->nextUnitNode(pNode); if (e && !e->isInvisible(eTeam, false) && GET_TEAM(eTeam).isAtWar(e->getTeam())) bEnemy = true; }
+				if (!bEnemy) continue;
+				int t = 0;
+				if (!u->getGroup()->generatePath(u->plot(), q, MOVE_DIRECT_ATTACK, false, &t)) continue;
+				CvUnit* pDef = q->getBestDefender(NO_PLAYER, (PlayerTypes)g_iSeat, u, true);
+				JArr e; e.add(jn(u->getID())).add(jn(q->getX_INLINE())).add(jn(q->getY_INLINE())).add(jn(t)).add(jn(pDef != NULL ? getCombatOdds(u, pDef) : 1000))
+				 .s(pDef != NULL ? tn(pDef->getUnitType(), "unit") : std::string("NONE")).add(jn(pDef != NULL ? pDef->baseCombatStr() : 0));
+				at.add(e.str());
+			}
+		}
+		JArr df;
+		for (CvCity* c = k.firstCity(&iLoop); c != NULL; c = k.nextCity(&iLoop))
+		{
+			JObj ce; ce.n("city", c->getID());
+			CvUnit* pBest = NULL;
+			JArr th;
+			for (int dx = -4; dx <= 4; ++dx) for (int dy = -4; dy <= 4; ++dy)
+			{
+				CvPlot* q = plotXY(c->getX_INLINE(), c->getY_INLINE(), dx, dy);
+				if (q == NULL || !q->isVisible(eTeam, false)) continue;
+				CLLNode<IDInfo>* pNode = q->headUnitNode();
+				while (pNode != NULL)
+				{
+					CvUnit* e = ::getUnit(pNode->m_data); pNode = q->nextUnitNode(pNode);
+					if (e == NULL || e->getTeam() == eTeam || e->isInvisible(eTeam, false) || !e->canAttack()) continue;
+					// the defender the city would put up against this unit; the at-war test is off, so units of players at peace
+					// are measured as if they attacked (1000 per mille: no defender at all)
+					CvUnit* pDef = c->plot()->getBestDefender((PlayerTypes)g_iSeat, e->getOwnerINLINE(), e, false);
+					if (pDef != NULL) pBest = pDef;
+					JArr x; x.add(jn(e->getOwnerINLINE())).s(tn(e->getUnitType(), "unit")).add(jn(q->getX_INLINE())).add(jn(q->getY_INLINE()))
+					 .add(jn(GET_TEAM(eTeam).isAtWar(e->getTeam()) ? 1 : 0)).add(jn(pDef != NULL ? getCombatOdds(e, pDef) : 1000));
+					th.add(x.str());
+				}
+			}
+			if (pBest == NULL) pBest = c->plot()->getBestDefender((PlayerTypes)g_iSeat);
+			ce.s("defender", pBest != NULL ? tn(pBest->getUnitType(), "unit") : std::string("NONE")).n("defenderStr", pBest != NULL ? pBest->baseCombatStr() : 0);
+			ce.add("threats", th.str());
+			df.add(ce.str());
+		}
+		// trade partners, as CvCity::updateTradeRoutes chooses them (canHaveTradeRoutesWith, not already a route of
+		// another city of ours unless same team, same plot group or IGNORE_PLOT_GROUP_FOR_TRADE_ROUTES), with
+		// calculateTradeProfit; only cities whose plot we have revealed
+		JArr tr;
+		for (CvCity* c = k.firstCity(&iLoop); c != NULL; c = k.nextCity(&iLoop))
+		{
+			std::vector<std::pair<int, std::string> > cand;
+			for (int i = 0; i < MAX_PLAYERS; ++i)
+			{
+				if (!k.canHaveTradeRoutesWith((PlayerTypes)i)) continue;
+				int iL2;
+				for (CvCity* o = GET_PLAYER((PlayerTypes)i).firstCity(&iL2); o != NULL; o = GET_PLAYER((PlayerTypes)i).nextCity(&iL2))
+				{
+					if (o == c || !o->plot()->isRevealed(eTeam, false)) continue;
+					bool bCurrent = false;
+					for (int r = 0; r < c->getTradeRoutes(); ++r) if (c->getTradeCity(r) == o) bCurrent = true;
+					if (!bCurrent && o->isTradeRoute((PlayerTypes)g_iSeat) && eTeam != GET_PLAYER((PlayerTypes)i).getTeam()) continue;
+					if (o->plotGroup((PlayerTypes)g_iSeat) != c->plotGroup((PlayerTypes)g_iSeat) && !GC.getDefineINT("IGNORE_PLOT_GROUP_FOR_TRADE_ROUTES")) continue;
+					JArr e; e.add(jn(i)).add(jn(o->getX_INLINE())).add(jn(o->getY_INLINE())).add(jn(c->calculateTradeProfit(o))).add(jn(bCurrent ? 1 : 0));
+					cand.push_back(std::make_pair(-c->calculateTradeProfit(o), e.str()));
+				}
+			}
+			std::sort(cand.begin(), cand.end());
+			JArr ca; for (size_t i = 0; i < cand.size() && i < 8; ++i) ca.add(cand[i].second);
+			JObj ce; ce.n("city", c->getID()).n("routes", c->getTradeRoutes()).add("partners", ca.str());
+			tr.add(ce.str());
+		}
+		JObj o; o.add("attacks", at.str()).add("defence", df.str()).add("trade", tr.str());
+		return o.str();
+	}
+
 	std::string cityJson(CvCity* pCity)
 	{
 		CvPlayerAI& k = seat();
@@ -2051,6 +2144,7 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	root.add("foreignUnits", fu.str()).add("foreignCities", fc.str());
 	root.add("map", mapJson());
 	root.add("routes", routesJson());
+	root.add("military", militaryJson());
 	root.s("events", g_events);
 
 	const std::string sOut = root.str();

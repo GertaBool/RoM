@@ -65,6 +65,7 @@ Each is written to `play/screens.<n>/<name>.txt` for view n; the overview is pri
 | Screen | What it answers | Where its numbers come from |
 |---|---|---|
 | digest | The strategic picture on one page: each city's limits (food going into production, no surplus, angry citizens or unhealth now or at the next size), growth and best tiles by ring; worker jobs, one per plot with its soonest worker, ranked by food gained per worker turn, with walk and build turns; sites with our founder's path turns and the nearest foreign city known (contested within 6 plots); regions; rivals; idle units, unconnected resources, shared tiles, foreign units within their moves of a city, map memory ages | `picture.py`: the game's path turns, build turns and city figures, each property defined in its docstring |
+| operations (military, trade) | Attack options by enemy plot (the best odds of any of our units against the defender it would meet now, the soonest arrival, how many of our units reach it); city defence (our best defender and the odds of every visible foreign unit within 4 plots if it attacked now); trade (each city's routes, its partners as the game ranks them with their profit, what one more route would bring, and the techs, civics and buildings that give routes with their turns) | the state's `military`: the game's pathfinder, `getCombatOdds`, `getBestDefender`, `calculateTradeProfit` |
 | operations | The worker schedule (each worker's jobs in order, chosen by food gained per worker turn, walking job to job by the game's path turns, with the turn each is done); settler operations (each city's turns to a Settler, then path turns to each site and the turn the city would show); shared tiles (moving a worked tile between our cities: both cities' food surplus and turns to grow, now and after, with the orders that do it) | `operations.py`: the state's path turns (`routes`), build turns and city figures |
 | region.png | The seat's region as a picture in layers: terrain, hills, peaks, forest, rivers, borders by owner, resources, improvements, cities with their size (our capital starred), our units by role and count per plot, foreign units, the digest's sites numbered, plots not seen for 10+ turns greyed, unrevealed black, a grid with coordinates | `render.py` over the state's map, the memory and the digest |
 | overview | The turn at a glance; every alert (events, threats, idle units, empty queues, unhappiness, starvation, revolution risk, promotions, new techs, civics, units and buildings in reach, deals the AIs would make now); options now; one line per city | the seat's state |
@@ -213,17 +214,20 @@ its facts are. Turns ended by `auto` write no view and are not recorded.
   digest's first site with a founder path shows its city on the exact turn its path turns and arrival moves give; the next sizes at today's size equal the city's figures; the
   memory holds every revealed plot; in a fork, `canfound` agrees with the map and `connected` with each city, and a moved unit
   stands at every end of turn `path` predicted; the journal's belief checks behave (true contradicts, false holds, broken
-  is an error); the yardstick's tables read back exactly. Run it at the start of a game, after a rebuild, and once the
+  is an error); the yardstick's tables read back exactly; each city's current trade partners sum to its trade profit. Run it at the start of a game, after a rebuild, and once the
   first worker and settler exist.
 - `battery.sh <build> <run dir> <seed> <records.json> <snapshot>...`: the order battery from a snapshot: every order's
   reply against the state after it and against the game's rules (builds, processes, moves, research, civics, trades,
-  loading, `improve`, `settle`, `civiccost`). The `improve` cases take their expectations from the records alone (the build's
+  loading, `improve`, `settle`, `civiccost`, a shared tile moved, an attack option's odds against the `odds` query;
+  `BATTERY_SEAT` for a seat other than 6). The `improve` cases take their expectations from the records alone (the build's
   tech, the improvement's validity rules), never from the DLL's own answer.
 
 ## 8. Limits (open)
 
 - `sites` judges tiles by what can be built now; techs ahead and trade routes are not counted. Its sort is by food of
   the four best tiles (food first, as food works the tiles); read the other columns before choosing.
-- There is no what-if for trade routes and connections yet; the cities screen gives each city's routes and their yield.
+- Trade partners are limited to cities we have revealed; the game itself may route to cities we have not seen. The
+  buildings that give routes are listed by tech; their other requirements (coast, river, a building first) are not checked.
+- Odds are the game's for one attack now; a sequence of attacks (the defender weakened, the next defender) is not modelled.
 - A plan runs only the orders its triggers give; anything else it would need (a war, a new contact) it does not answer.
 - The `map` of a state is kept only in the last three states; older states keep everything else.

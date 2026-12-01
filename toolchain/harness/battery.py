@@ -384,6 +384,20 @@ def run(seat, seed, R):
         cases.append(r)
     elif not any(c.get('name') == 'shared tile moved' for c in cases): skip('shared tile moved', 'no worked tile two of our cities share with both surpluses known')
 
+    # attack odds (the state's military): the odds of an attack option must be the odds query's for that unit and plot
+    S = seat.state()
+    att = (S.get('military') or {}).get('attacks', [])
+    if att:
+        a = rnd.choice(sorted(att))
+        reply, after = seat.order(f'odds {a[0]} {a[1]} {a[2]}')
+        m = re.search(r'odds ([0-9.]+)%', reply)
+        ok = m is not None and abs(float(m.group(1)) - a[4] / 10) < 0.051
+        r = dict(name='attack odds', order=f'odds {a[0]} {a[1]} {a[2]}', reply=reply.strip()[:300], refused=False, changed=False, expect=False,
+                 consistent=ok, expected=True, legal=True, problems=[] if ok else [f'state {a[4] / 10}% vs query {m.group(1) if m else None}'])
+        r['passed'] = ok
+        cases.append(r)
+    else: skip('attack odds', 'no attack option in the state (no enemy within reach, or not at war)')
+
     # a technology the other side denies (trade judged by AI_considerOffer)
     S = seat.state()
     denied = [(p['id'], t['tech']) for p in S['players'] for t in p.get('techsTheyHave', []) if t.get('denial') not in (None, 'OK', 'NO_DENIAL')]

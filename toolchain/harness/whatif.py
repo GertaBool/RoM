@@ -133,7 +133,7 @@ class WhatIf:
         lchD = int(N.get('iLargestCityHappiness') or 0) - int(H.get('iLargestCityHappiness') or 0)
         nmD = int(N.get('iNumCitiesMaintenanceModifier') or 0) - int(H.get('iNumCitiesMaintenanceModifier') or 0)
         dmD = int(N.get('iDistanceMaintenanceModifier') or 0) - int(H.get('iDistanceMaintenanceModifier') or 0)
-        tym = self.me.get('tradeYieldModifiers', [0, 100, 0])
+        tym = self.me.get('tradeYieldModifiers', [0, 0, 100])
         nm, dm = self.me.get('maintNumCitiesModifier', 0), self.me.get('maintDistanceModifier', 0)
         per, tot, happy, maint = [], [0, 0, 0], {}, 0.0
         for c in self.cities:

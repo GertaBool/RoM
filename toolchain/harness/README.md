@@ -299,7 +299,11 @@ each city plot gives its working city (`CvPlot::getWorkingCity`: only that city 
 worker schedule, settler operations and shared-tile moves from these (the `operations` screen); the order `work` on a plot
 another city owns passes the plot first (`CvCity::alterWorkingPlot`). The state gives the player's total commerce (`calculateTotalCommerce`, the war log's M-line
 commerce). `journal.py` keeps `<root>/journal.json` (updated by `play.sh` at every view, with a sweep printed every 10 turns);
-`yardstick.py` reads the logged human games' trajectory tables from the figure registries; both appear in the digest.
+`yardstick.py` reads the logged human games' trajectory tables from the figure registries; both appear in the digest. The state's `military` gives each of our attackers' path turns and the game's
+odds against every visible enemy plot within 6 plots, each city's best defender and the odds of every visible foreign attacker
+within 4 plots, and each city's trade partners as `updateTradeRoutes` ranks them (revealed cities only), with their profit;
+`operations.py` shows them (attack options by target, city defence, trade and what gives more routes). `battery.sh` takes
+`BATTERY_SEAT` for a seat other than 6.
 
 `play.sh` (next to this file) writes the orders and prints the next view: `PLAYDIR=<root>/play play.sh "order" ...`.
 With `HARNESS_SNAPSHOT` the game can be continued in save mode after a rebuild.

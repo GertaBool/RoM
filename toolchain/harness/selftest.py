@@ -23,6 +23,7 @@ Checks, each reported pass/FAIL with what it compared:
   connected   in a fork: connected agrees with each city's own connection flag
   path        in a fork: a land unit is moved after its path is asked, and stands at each turn's predicted end plot
   schedule    in a fork: an idle worker's first two scheduled jobs (operations.py) stand on their plots on the predicted turns
+  trade       each city's current trade partners' profits (as updateTradeRoutes ranks them) sum to its trade profit
   journal     belief checks on a temporary journal: a true condition contradicts, a false one holds, a broken one is an error
   yardstick   the logged games' trajectory tables read back exactly at their own turns
   improve     if the seat has an idle worker with a build it can do now on a plot it owns: a fork orders 'improve' there and
@@ -120,6 +121,15 @@ def main():
     stale = [f'{p[0]},{p[1]}' for p in mpl if p[17] and Mm['plots'].get(f'{p[0]},{p[1]}', {}).get('seen') != g['turn']]
     check('memory', Mm['turn'] == g['turn'] and not miss and not stale,
           f"memory at turn {Mm['turn']} (state turn {g['turn']}): {len(mpl)} plots revealed, {len(miss)} missing, {len(stale)} visible but not marked seen now")
+    # trade: for each city whose current partners are all revealed, their profits sum to the city's trade profit
+    badt, nt2 = [], 0
+    for e in (S.get('military') or {}).get('trade', []):
+        c = next((x for x in S['cities'] if x['id'] == e['city']), None)
+        cur = [p for p in e['partners'] if p[4]]
+        if c is None or len(cur) != e['routes']: continue
+        nt2 += 1
+        if sum(p[3] for p in cur) != c.get('tradeProfit'): badt.append(f"{c['name']}: partners {sum(p[3] for p in cur)} vs profit {c.get('tradeProfit')}")
+    check('trade', not badt, (f'{nt2} cities: current partners sum to the trade profit' if nt2 else 'skipped: no city with all its partners revealed') if not badt else '; '.join(badt))
     # journal: a true condition contradicts, a false one holds, a broken one is an error (on a temporary journal)
     import journal as JR, tempfile as _tf2
     jdir = _tf2.mkdtemp(prefix='journal-')
