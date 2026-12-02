@@ -100,6 +100,50 @@ class Army:
         out.sort(key=lambda x: -(x[4] - x[3]))
         return out
 
+    def roles(self, units):
+        """[(label, moves, escort, siege, bombard, annihilator, blitz, withdraw, counters, countered_by)] for each unit dict
+        given (a fresh candidate or one of ours with its promotions). Every figure is a game quantity, not a blend:
+          escort      lowest chance (%) to hold as a stack's defender on open grassland, not fortified, against each foreign
+                      land attacker seen
+          siege       average chance (%) to win against the best defender seen in each foreign city (its own plot)
+          bombard     iBombardRate: city defence removed per turn
+          annihilator the most hit points one attack's collateral damage takes off a stack: units hit x damage %
+                      (iCollateralDamageMaxUnits x iCollateralDamage, down to iCollateralDamageLimit)
+          blitz       average chance (%) to win against the foreign land units seen outside cities, on their plots
+          withdraw    iWithdrawalProb (%)
+          counters    the unit's +% against unit types (UnitCombatMods, UnitClassAttackMods)
+          countered_by foreign unit types seen with a +% against this unit's type"""
+        S, R = self.S, self.R
+        F = self.foreign()
+        fcity = {(c['x'], c['y']): c for c in S['foreignCities']}
+        att = [f[1] for f in F if self.C.attrs(f[1])['base'] > 0 and not self.C.attrs(f[1])['onlyDef'] and R.rec(f[1]['type']).get('Domain') == 'DOMAIN_LAND']
+        field = [(f[1], f[3][0]) for f in F if R.rec(f[1]['type']).get('Domain') == 'DOMAIN_LAND' and not any(xy in fcity for xy in f[3])]
+        cities = {}
+        for f in F:
+            for xy in f[3]:
+                if xy in fcity: cities.setdefault(xy, []).append(f[1])
+        open_plot = dict(terrain='TERRAIN_GRASS', feature=None, hills=False, improvement=None, is_city=False, water=False, river_crossing=False, amphibious=False)
+        out = []
+        for u in units:
+            r = R.rec(u['type']); A = self.C.attrs(u)
+            if A['base'] == 0: continue
+            d = dict(u, fortifyTurns=0)
+            esc = min((1000 - self.C.odds(a, d, open_plot) for a in att), default=None)
+            sg = []
+            for xy, ds in cities.items():
+                pl = C.plot_of(S, R, xy[0], xy[1], ds[0]['owner'])
+                if pl and not A['onlyDef']: sg.append(min(self.C.odds(u, x, pl) for x in ds))
+            bl = []
+            for x, xy in field:
+                pl = C.plot_of(S, R, xy[0], xy[1], x['owner'])
+                if pl and not A['onlyDef']: bl.append(self.C.odds(u, x, pl))
+            col = int(r.get('iCollateralDamage') or 0) * int(r.get('iCollateralDamageMaxUnits') or 0) if r.get('iCollateralDamage') else 0
+            cnt = [f"+{v}% {short(k)}" for k, v in A['ucMod'].items() if v > 0] + [f"+{v}% {short(k)}" for k, v in A['clsAtt'].items() if v > 0]
+            by = sorted({short(x['type']) for x in att if self.C.attrs(x)['ucMod'].get(A['combat'], 0) > 0 or self.C.attrs(x)['clsAtt'].get(A['cls'], 0) > 0})
+            out.append((u, int(r.get('iMoves') or 0), None if esc is None else esc // 10, (sum(sg) // len(sg) // 10) if sg else None,
+                        int(r.get('iBombardRate') or 0), col, (sum(bl) // len(bl) // 10) if bl else None, int(r.get('iWithdrawalProb') or 0), cnt, by))
+        return out
+
     def text(self):
         S = self.S
         cand = self.candidates()
@@ -175,6 +219,19 @@ class Army:
                 rows.append((sum(x or 0 for x in o), cd, o))
             rows.sort(key=lambda x: -x[0])
             for _, cd, o in rows: L.append(row(cd, 'win ' + ' '.join(f"{chr(65 + i)}{x}" for i, x in enumerate(o))))
+        L.append('\nROLES (game quantities, % unless marked; definitions in army.py roles(); - = nothing seen to measure against)')
+        L.append(f"  {'unit':28s} mv escort siege bomb annihil blitz wdraw  counters / countered by")
+        ours = {}
+        for u in self.S['units']:
+            if self.R.rec(u['type']).get('iCombat'): ours.setdefault((u['type'], tuple(sorted(u.get('promotions', [])))), []).append(u)
+        pool = [(f"our {short(k[0])}" + (f"+{len(k[1])}p" if k[1] else '') + f" x{len(v)}", dict(v[0], owner=self.seat)) for k, v in ours.items()]
+        pool += [(f"new {short(c[0])}" + ('' if c[4] is None else '*'), self.fresh(c[0])) for c in cand]
+        rows = self.roles([u for _, u in pool])
+        names = {id(u): nmx for nmx, u in pool}
+        f = lambda x: '-' if x is None else str(x)
+        for u, mv, esc, sg, bomb, col, bl, wd, cnt, by in rows:
+            L.append(f"  {names[id(u)][:28]:28s} {mv:2d} {f(esc):>6s} {f(sg):>5s} {bomb:4d} {col:6d}hp {f(bl):>5s} {wd:5d}  {', '.join(cnt) or '-'} / {', '.join(by) or '-'}")
+        L.append('  (* not trainable now: see the lists above for what it lacks)')
         L.append('\nUPGRADES (each upgrade the game offers, the unit with its promotions in its plot: lowest chance to hold against the attackers seen, now and after; gold)')
         ups = self.upgrades()
         if not ups: L.append('  none offered, or no foreign attacker seen')

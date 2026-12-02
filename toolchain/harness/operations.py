@@ -284,11 +284,12 @@ def orders(R, S, play):
         for p in c['plots']:
             if not p.get('bonus') or p.get('owner') != S['game']['seat'] or p.get('connected') or (p['x'], p['y']) in busy: continue
             if (p['x'], p['y']) == (c['x'], c['y']) or danger(S, sc, (p['x'], p['y'])): continue
+            mp = (sc.plots() or {}).get((p['x'], p['y'])) or {}
             imps = trade.get(p['bonus'], set())
             b = None
             if imps and p.get('improvement') not in imps:
                 b = next((bd['build'] for bd in p.get('builds', []) if bd.get('now') and bd.get('stages') and bd['stages'][0]['imp'] in imps), None)
-            elif routes: b = routes[0][1]
+            elif routes and not mp.get('route'): b = routes[0][1]     # a plot with a route that still does not count: not a route problem
             if b: need.append(((p['x'], p['y']), b.replace('BUILD_', '')))
     for xy, b in need:
         idle = [u for u in S['units'] if R.rec(u['type']).get('DefaultUnitAI') == 'UNITAI_WORKER' and 'mission' not in u and u['canMove']
