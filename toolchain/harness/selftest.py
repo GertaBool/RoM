@@ -26,6 +26,8 @@ Checks, each reported pass/FAIL with what it compared:
   trade       each city's current trade partners' profits (as updateTradeRoutes ranks them) sum to its trade profit
   journal     belief checks on a temporary journal: a true condition contradicts, a false one holds, a broken one is an error
   yardstick   the logged games' trajectory tables read back exactly at their own turns
+  reach       in a fork: a building the game lets a city build now, with a happiness, health or culture value from reach.py, is
+              ordered; when it stands, the city's happy faces, good health and culture rate move by those values
   improve     if the seat has an idle worker with a build it can do now on a plot it owns: a fork orders 'improve' there and
               the improvement must first stand on the plot at the fork turn + path turns + build turns, exactly
 """
@@ -69,7 +71,11 @@ def main():
             import operations
             operations.Operations(R, st, play).text()
         except Exception as ex: bad.append(f'state {n} operations: {type(ex).__name__}: {ex}')
-    check('screens', not bad, f'{len(ns)} states x 12 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
+        try:
+            import reach
+            reach.Reach(R, st, play).text()
+        except Exception as ex: bad.append(f'state {n} reach: {type(ex).__name__}: {ex}')
+    check('screens', not bad, f'{len(ns)} states x 13 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
     S = P.load_state(play, ns[-1])
     g = S['game']
     try:
@@ -223,6 +229,35 @@ def main():
         check('schedule', not f.err and got == (j1['done'], j2['done']),
               f"unit {wid}: {j1['build']} {j1['xy']} predicted turn {j1['done']}, then {j2['build']} {j2['xy']} predicted turn {j2['done']}; game {got[0]} and {got[1]}"
               + (f"; fork error {f.err}" if f.err else ''))
+    # reach: a building the game lets a city build now, with a happiness, health or culture effect valued by reach.py, is
+    # ordered in a fork; on the turn it stands the city's happy faces, good health and culture rate must move by the values
+    import reach as RCH
+    cand = []
+    for b in RCH.Reach(R, S, play).buildings():
+        for c, cb, v in b['cities']:
+            if cb or not v.get('status', '').endswith('turns here'): continue
+            if v['happy'] or v['health'] or v['commerce'][2]: cand.append((int(v['status'].split()[0]), b['type'], c, v))
+    if not cand:
+        check('reach', True, 'skipped: no building buildable now with a happiness, health or culture value')
+    else:
+        tn, bt, c, v = min(cand, key=lambda x: x[0])
+        planf = os.path.join(tmp, 'reach.plan')
+        open(planf, 'w').write(f"name reach\nturns {tn + 2}\nstart: build {c['id']} {bt.replace('BUILDING_', '')}\n")
+        f = F.Fork(root, outd, F.Plan(planf), None, game, point)
+        f.go()
+        got, before = None, None
+        if not f.err:
+            for k in sorted(int(mm.group(1)) for x in os.listdir(f.play) for mm in [re.match(r'state\.(\d+)\.json$', x)] if mm):
+                st = json.load(open(os.path.join(f.play, f'state.{k}.json'), encoding='latin-1'))
+                cc = next((x for x in st['cities'] if x['id'] == c['id']), None)
+                if cc is None: continue
+                if bt in cc['buildings']:
+                    got = (cc['happy'] - before['happy'], cc['goodHealth'] - before['goodHealth'], cc['commerceRate'][2] - before['commerceRate'][2], st['game']['turn']); break
+                before = cc
+        pred = (v['happy'], v['health'], v['commerce'][2])
+        check('reach', not f.err and got is not None and got[:3] == pred,
+              f"{bt} in {c['name']} ({tn} turns): predicted happy/health/culture {pred}; the game moved {got[:3] if got else None} at turn {got[3] if got else None}"
+              + (f"; fork error {f.err}" if f.err else ''))
     # settle: the picture's first site with a founder path, against the turn the city stands in a fork
     sites = [x for x in pic.sites() if x['ours']]
     if not sites:
@@ -256,9 +291,12 @@ def main():
     if mover:
         kind = {(p[0], p[1]): p[3] for p in mpl}
         area = {(p[0], p[1]): p[18] for p in mpl}
+        # a target in another player's land tests diplomacy, not the path: closed borders end the move order
+        own = {(p[0], p[1]): p[9] for p in mpl}
         here = area.get((mover['x'], mover['y']))
         far = sorted(((max(abs(x - mover['x']), abs(y - mover['y'])), x, y) for x, y in land
-                      if kind[(x, y)] in ('f', 'h') and area[(x, y)] == here and 3 <= max(abs(x - mover['x']), abs(y - mover['y'])) <= 6), reverse=True)
+                      if kind[(x, y)] in ('f', 'h') and area[(x, y)] == here and own[(x, y)] in (-1, g['seat'])
+                      and 3 <= max(abs(x - mover['x']), abs(y - mover['y'])) <= 6), reverse=True)
         target = (far[0][1], far[0][2]) if far else None
     if target: lines += [f"path {mover['id']} {target[0]} {target[1]}", f"move {mover['id']} {target[0]} {target[1]}"]
     planq = os.path.join(tmp, 'queries.plan')

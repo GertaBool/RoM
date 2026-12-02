@@ -312,7 +312,7 @@ class Screens:
             yr = c['yieldRate']
             L.append(f"  {c['id']} {c['name']} ({c['x']},{c['y']}) pop{c['pop']} food{c['foodDiff']:+d} hammers{yr[1]} commerce{yr[2]} happy{c['happy']}/{c['unhappy']} health{c['goodHealth']}/{c['badHealth']} rev{c['revolutionIndex']}({c.get('revPerTurn', 0):+d}){'' if c.get('connectedToCapital', True) else ' UNCONNECTED'} def{c['defense']}%: {q}")
         L.append('\nUNITS ' + ' '.join(f"{u['id']}:{short(u['type'])}({u['x']},{u['y']}){'*' if u.get('automated') else ''}" for u in S['units']))
-        L.append('\nscreens: digest operations region.png diplomacy civics tiles sites plans tech cities military world (files next to this one)')
+        L.append('\nscreens: digest operations reach region.png diplomacy civics tiles sites plans tech cities military world (files next to this one)')
         return '\n'.join(L)
 
     def threats(self):
@@ -787,6 +787,12 @@ def main():
     except Exception as ex:
         texts['operations'] = f'OPERATIONS unavailable: {type(ex).__name__}: {ex}'
     open(os.path.join(out, 'operations.txt'), 'w').write(texts['operations'] + '\n')
+    try:
+        import reach
+        texts['reach'] = reach.Reach(sc.R, st, d).text()
+    except Exception as ex:
+        texts['reach'] = f'REACH unavailable: {type(ex).__name__}: {ex}'
+    open(os.path.join(out, 'reach.txt'), 'w').write(texts['reach'] + '\n')
     try:
         import render
         render.render(sc.R, st, d, os.path.join(out, 'region.png'))

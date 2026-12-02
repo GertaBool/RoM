@@ -542,6 +542,8 @@ regression check, next to game outcomes and human play.
 | `play_screens.py`, `whatif.py`, `battery.py`, `battery.sh` | The play seat's screens, what-if sums and order battery |
 | `fork.py`, `newgame.sh`, `check_scenario.py`, `guide.py`, `selftest.py`, `GUIDE.md` | The decision package: plan forks, game start with the scenario check and the game's guide, the package's self-test, the guide |
 | `journal.py`, `yardstick.py` | The game's journal (trajectory, beliefs with their contradicting conditions, the plan, the sweep every 10 turns) and the yardstick against the logged human games |
+| `reach.py` | Buildings, wonders, units and techs within reach: requirements checked against our empire (techs, resources and where they are, religion, buildings, site), effects valued per city, the game's build list for what it refuses (the `reach` screen) |
+| `resume.py` | Restart a stopped game from its latest snapshot, replaying the answered orders and checking the state |
 | `operations.py` | The worker schedule, settler operations and shared tiles, from the state's path turns and city figures |
 | `memory.py`, `picture.py`, `render.py`, `viewtest.py` | The seat's plot memory, the strategic picture (entities, graph, digest), the region picture, and the test of which view reads best |
 | `HarnessPeek.h` | Saves and restores the AI's caches around the telemetry and diagnostics |
