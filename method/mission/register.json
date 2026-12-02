@@ -1405,5 +1405,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P48",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The army screen's ROLES table, after the user's proposal of fixed role scores per unit: for each of our unit kinds and each candidate unit, game quantities only (no blended weights): moves; escort (lowest chance to hold as a stack's defender on open grassland against each foreign land attacker seen); siege (average chance to win against the best defender seen in each foreign city); bombard rate; annihilator (collateral hit points one attack can remove: units hit x damage); blitz (average chance to win against foreign units seen in the field); withdrawal; counters (its unit-type and unit-class bonuses) and countered-by (foreign unit types seen with a bonus against it). operations.py orders no longer give a route build to a resource plot that already carries a route. Python only; the harness and DLL are unchanged. Arm a: the harness of this commit; arm b: the harness of commit 8116479; both build play-main20, GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
