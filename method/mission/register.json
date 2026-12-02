@@ -1384,5 +1384,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P47",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "Play-seat tools found missing while playing g10 at war: the order convert <religion> (CvPlayer::canConvert, convert) and the state's facts for it (whether a civic allows a state religion, the anarchy a conversion costs, the timer, the religions convert accepts); operations.py orders (each idle worker's job: first the resources on our plots that do not count yet, with the improvement that makes them count or the route build, then the schedule; at war no job within 2 plots of an enemy fighter, and an idle worker that close goes to our nearest city; workers only, awake only; plots another builder works left out); army.py ranks the upgrades the game offers by the gain in the chance to hold; reach.py shows which civics allow each hurry and what adopting a state religion takes. The DLL change adds an order and exports only. Arm a: build play-main20 (this commit's HarnessPlay.cpp); arm b: build play-main19; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
