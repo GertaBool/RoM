@@ -1342,5 +1342,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P45",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The play seat's reach screen (reach.py, wired into play_screens.py, a fork check in selftest.py) and resume.py (restart a stopped game from its latest snapshot, replaying the answered orders and checking the state). The reach screen lists every building, wonder, unit and tech within 80 turns of research with its requirements checked against our empire (techs, resources with where they are and what is missing on our plots, religion, buildings in the city, river and coast, the game's own build list) and its effects valued per city from the records. Python only; the harness and DLL are unchanged, so all-AI games complete as before. Arm a: the harness of this commit; arm b: the harness of commit 445f9d0; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
