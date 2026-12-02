@@ -109,6 +109,7 @@ class Picture:
             if not self.R.rec(u['type']).get('iWorkRate'): continue
             if u.get('mission') == 'MISSION_BUILD': busy[(u['x'], u['y'])] = u['id']
             elif u.get('mission') == 'MISSION_MOVE_TO' and 'toX' in u: busy[(u['toX'], u['toY'])] = u['id']
+        self.busy = busy
         for u in self.S['units']:
             ui = self.R.rec(u['type'])
             if not ui.get('iWorkRate') or ui.get('Domain') != 'DOMAIN_LAND' or u.get('automated'): continue

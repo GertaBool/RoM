@@ -82,6 +82,24 @@ class Army:
         p = ','.join(short(x) for x in u.get('promotions', []))
         return f"P{u['owner']} {short(u['type'])}" + (f"[{p}]" if p else '') + (f" hp{100 - u.get('damage', 0)}" if u.get('damage') else '') + (f" x{n}" if n > 1 else '')
 
+    def upgrades(self):
+        """[(unit, to, price, hold now, hold after)] for every upgrade the game offers, sorted by the gain in the lowest chance to
+        hold against the land attackers seen (each unit in its own plot, fortify turns as they are)."""
+        att = [f[1] for f in self.foreign() if self.C.attrs(f[1])['base'] > 0 and not self.C.attrs(f[1])['onlyDef'] and self.R.rec(f[1]['type']).get('Domain') == 'DOMAIN_LAND']
+        if not att: return []
+        out = []
+        for u in self.S['units']:
+            for up in u.get('upgrades', []):
+                pl = C.plot_of(self.S, self.R, u['x'], u['y'], self.seat)
+                if pl is None: continue
+                d = dict(u, owner=self.seat); d2 = dict(d, type=up['to'])
+                if self.C.attrs(d2)['base'] == 0: continue
+                h1 = min(1000 - self.C.odds(a, d, pl) for a in att) if self.C.attrs(d)['base'] else 0
+                h2 = min(1000 - self.C.odds(a, d2, pl) for a in att)
+                out.append((u, up['to'], up['price'], h1, h2))
+        out.sort(key=lambda x: -(x[4] - x[3]))
+        return out
+
     def text(self):
         S = self.S
         cand = self.candidates()
@@ -157,6 +175,10 @@ class Army:
                 rows.append((sum(x or 0 for x in o), cd, o))
             rows.sort(key=lambda x: -x[0])
             for _, cd, o in rows: L.append(row(cd, 'win ' + ' '.join(f"{chr(65 + i)}{x}" for i, x in enumerate(o))))
+        L.append('\nUPGRADES (each upgrade the game offers, the unit with its promotions in its plot: lowest chance to hold against the attackers seen, now and after; gold)')
+        ups = self.upgrades()
+        if not ups: L.append('  none offered, or no foreign attacker seen')
+        for u, to, price, h1, h2 in ups: L.append(f"  {u['id']} {short(u['type'])} at ({u['x']},{u['y']}) -> {short(to)}: hold {h1} -> {h2} for {price} gold")
         sea = [c for c in cand if self.R.rec(c[0]).get('Domain') == 'DOMAIN_SEA']
         if sea:
             L.append('\nSHIPS (cargo, moves, strength)')

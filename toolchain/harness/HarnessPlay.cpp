@@ -1285,6 +1285,22 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			if (HH_pyCall("CvAppInterface", "harness_rev_watch", NULL, 2, &szText, NULL) != 1) out << "the Revolution mod is not running (HARNESS_PYTHON)";
 			else out << szText.GetCString();
 		}
+		else if (cmd == "convert")
+		{
+			// adopt a state religion (CvPlayer::canConvert, convert): needs a civic that allows one, no anarchy now, the
+			// conversion timer run out; the conversion itself costs getReligionAnarchyLength turns of anarchy
+			std::string t; in >> t;
+			int e = parseType("RELIGION_" + t) >= 0 ? parseType("RELIGION_" + t) : parseType(t);
+			if (t == "NONE" || t == "NO_RELIGION") e = NO_RELIGION;
+			else if (e < 0) { out << "unknown religion " << t; e = -2; }
+			if (e != -2)
+			{
+				const int iAn = k.getReligionAnarchyLength();
+				if (!k.canConvert((ReligionTypes)e)) out << "cannot convert now (" << (k.isAnarchy() ? "anarchy" : !k.isStateReligion() ? "no civic allows a state religion" : k.getConversionTimer() > 0 ? "conversion timer" : "the game refuses") << ")";
+				else { k.convert((ReligionTypes)e); out << "converted; anarchy " << iAn << " turn(s)"; }
+				out << "; state religion now " << (k.getStateReligion() != NO_RELIGION ? GC.getReligionInfo(k.getStateReligion()).getType() : "NONE");
+			}
+		}
 		else if (cmd == "combatcheck")
 		{
 			// For checking combat.py, nothing changed: every ordered pair of units the seat sees (its own included), of
@@ -2148,6 +2164,12 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	me.add("civicsAllowed", allowed.str());
 	me.n("anarchyTurns", k.getAnarchyTurns()).n("revolutionTimer", k.getRevolutionTimer()).b("goldenAge", k.isGoldenAge());
 	me.s("stateReligion", k.getStateReligion() != NO_RELIGION ? GC.getReligionInfo(k.getStateReligion()).getType() : "NONE");
+	// state religion: whether a civic allows one, the anarchy a conversion costs now, the timer, the religions convert accepts now
+	{
+		me.b("stateReligionAllowed", k.isStateReligion()).n("religionAnarchy", k.getReligionAnarchyLength()).n("conversionTimer", k.getConversionTimer());
+		JArr cr; for (int r = 0; r < GC.getNumReligionInfos(); ++r) if (k.canConvert((ReligionTypes)r)) cr.s(GC.getReligionInfo((ReligionTypes)r).getType());
+		me.add("canConvert", cr.str());
+	}
 	me.s("era", GC.getEraInfo((EraTypes)k.getCurrentEra()).getType()).n("score", g.getPlayerScore((PlayerTypes)g_iSeat)).n("power", k.getPower());
 	me.n("population", k.getTotalPopulation()).n("cities", k.getNumCities());
 	// the player's commerce of every kind after modifiers (CvPlayer::calculateTotalCommerce), as the war log's M lines give it

@@ -70,6 +70,7 @@ class Operations:
         jobs = {}
         for j in self.pic.jobs():
             if j['drops'] or j['loss']: continue          # trade-offs (picture.jobs) are the player's call, not scheduled
+            if j['xy'] in self.pic.busy: continue          # a builder is already on it (building, or walking there to build)
             key = j['xy']
             if key not in jobs or (j['gain'][0], j['gain'][1], j['gain'][2]) > (jobs[key]['gain'][0], jobs[key]['gain'][1], jobs[key]['gain'][2]): jobs[key] = j
         builds = {key: (j['build'], j['build_turns'], j['gain'], j['now'], j['after']) for key, j in jobs.items()}
@@ -244,8 +245,74 @@ def short(t):
     return P.short(t) if t else ''
 
 
+def danger(S, sc, xy, radius=2):
+    """Foreign units of players we are at war with (and barbarians) within radius plots of xy."""
+    war = {p['id'] for p in S['players'] if p.get('atWar')} | {50}
+    return [u for u in S.get('foreignUnits', []) if (u['owner'] in war or u.get('atWar')) and sc.dist((u['x'], u['y']), xy) <= radius
+            and u.get('str', 0) > 0]
+
+
+def orders(R, S, play):
+    """The improve order of each idle builder's first scheduled job (no mission, able to move, not automated). At war: no
+    job on a plot within 2 plots of an enemy fighter, and an idle worker that close goes to our nearest city instead."""
+    out = []
+    O = Operations(R, S, play)
+    sc = O.pic.sc
+    for u in S['units']:
+        if R.rec(u['type']).get('DefaultUnitAI') != 'UNITAI_WORKER' or 'mission' in u or not u['canMove'] or u.get('automated'): continue
+        if u.get('activity') not in (None, 'AWAKE'): continue
+        if danger(S, sc, (u['x'], u['y'])) and not any((c['x'], c['y']) == (u['x'], u['y']) for c in S['cities']):
+            c = min(S['cities'], key=lambda c: sc.dist((c['x'], c['y']), (u['x'], u['y'])))
+            out.append(f"move {u['id']} {c['x']} {c['y']}")
+    moved = {int(o.split()[1]) for o in out}
+    # first: resources on our plots that do not count yet. The improvement that makes them count (bBonusTrade) if it is
+    # missing and buildable now, else the cheapest route build we can do (they count only when connected by route)
+    trade = {}
+    for t, (kind, r) in R.recs.items():
+        if kind != 'ImprovementInfo': continue
+        bs = r.get('BonusTypeStructs') or []
+        while bs and isinstance(bs[0], list): bs = [x for y in bs for x in y]
+        for e in bs:
+            if isinstance(e, dict) and e.get('bBonusTrade'): trade.setdefault(e['BonusType'], set()).add(t)
+    known = set(S['me']['techs'])
+    routes = sorted((int(r.get('iTime') or 0), t) for t, (k, r) in R.recs.items() if k == 'BuildInfo' and r.get('RouteType') not in (None, 'NONE')
+                    and (r.get('PrereqTech') in (None, 'NONE') or r.get('PrereqTech') in known))
+    O.pic.jobs()                                    # fills O.pic.busy
+    busy = set(O.pic.busy)
+    need = []
+    for c in S['cities']:
+        for p in c['plots']:
+            if not p.get('bonus') or p.get('owner') != S['game']['seat'] or p.get('connected') or (p['x'], p['y']) in busy: continue
+            if (p['x'], p['y']) == (c['x'], c['y']) or danger(S, sc, (p['x'], p['y'])): continue
+            imps = trade.get(p['bonus'], set())
+            b = None
+            if imps and p.get('improvement') not in imps:
+                b = next((bd['build'] for bd in p.get('builds', []) if bd.get('now') and bd.get('stages') and bd['stages'][0]['imp'] in imps), None)
+            elif routes: b = routes[0][1]
+            if b: need.append(((p['x'], p['y']), b.replace('BUILD_', '')))
+    for xy, b in need:
+        idle = [u for u in S['units'] if R.rec(u['type']).get('DefaultUnitAI') == 'UNITAI_WORKER' and 'mission' not in u and u['canMove']
+                and not u.get('automated') and u.get('activity') in (None, 'AWAKE') and u['id'] not in moved]
+        if not idle: break
+        w = min(idle, key=lambda u: sc.dist((u['x'], u['y']), xy))
+        out.append(f"improve {w['id']} {xy[0]} {xy[1]} {b}"); moved.add(w['id'])
+    for wid, js in O.schedule().items():
+        if wid in moved: continue
+        js = [j for j in js if not danger(S, sc, j['xy'])]
+        u = next((x for x in S['units'] if x['id'] == wid), None)
+        if u is None or 'mission' in u or not u['canMove'] or u.get('automated') or not js: continue
+        # workers only, and awake: a fighter that can build camps, or a unit the player put to sleep or fortified, stays put
+        if R.rec(u['type']).get('DefaultUnitAI') != 'UNITAI_WORKER' or u.get('activity') not in (None, 'AWAKE'): continue
+        j = js[0]
+        out.append(f"improve {wid} {j['xy'][0]} {j['xy'][1]} {j['build']}")
+    return out
+
+
 def main():
     rec, d, n = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    if len(sys.argv) > 4 and sys.argv[4] == 'orders':
+        print('\n'.join(orders(P.Rules(rec), P.load_state(d, n), d)))
+        return
     print(Operations(P.Rules(rec), P.load_state(d, n), d).text())
 
 

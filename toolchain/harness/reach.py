@@ -171,8 +171,21 @@ class Reach:
         f = self.founded.get(x)
         if not f: return f"{P.short(x)}, not founded yet (tech {P.short(self.R.rec(x).get('TechPrereq') or '?')})"
         incities = any(x in c['religions'] for c in self.S['cities'])
-        if r.get('StateReligion') not in (None, 'NONE') and self.me.get('stateReligion') != x: return f"{P.short(x)} as our state religion"
+        if r.get('StateReligion') not in (None, 'NONE') and self.me.get('stateReligion') != x: return f"{P.short(x)} as our state religion ({self.convert_note(x)})"
         return None if incities else f"{P.short(x)} in the city (founded turn {f.get('turn')}, not in our cities)"   # per city: city_blocks
+
+    def convert_note(self, rel):
+        """What adopting rel as state religion takes now (the order convert; CvPlayer::canConvert)."""
+        me = self.me
+        if rel in me.get('canConvert', []): return f"convert now: {me.get('religionAnarchy')} turn(s) of anarchy"
+        if not me.get('stateReligionAllowed', True):
+            civ = [c for c, (k, r) in self.R.recs.items() if k == 'CivicInfo' and r.get('bStateReligion')]
+            allowed = {e['civic'] for e in me.get('civicsAllowed', [])}
+            now = [P.short(c) for c in civ if c in allowed]
+            return (f"needs a civic that allows one: {', '.join(now)} adoptable now" if now else 'needs a civic that allows one') + \
+                   f", then convert: {me.get('religionAnarchy')} turn(s) of anarchy (separate from the civic's)"
+        if me.get('conversionTimer'): return f"conversion timer {me['conversionTimer']} turn(s)"
+        return 'convert refused now'
 
     def city_blocks(self, t, r, c):
         out = []
@@ -396,6 +409,18 @@ class Reach:
             L.append(f"  {P.short(b['type'])}{' (WORLD WONDER)' if b['wonder'] else ''}: {'; '.join(x for x in (b['resource'], b['religion']) if x)}" +
                      (f"; techs {','.join(b['need'])} ~{b['turns']}t" if b['need'] else ''))
         for why, names in byrel.items(): L.append(f"  {', '.join(names)}: {why}")
+        # rushing production: which civics allow which hurry (CivicInfo Hurrys; the records have no HurryInfo of their own)
+        hur = {}
+        for c, (k, r) in self.R.recs.items():
+            if k != 'CivicInfo': continue
+            for e in lst(r.get('Hurrys')):
+                h = e.get('HurryType') if isinstance(e, dict) else e
+                if h and (not isinstance(e, dict) or e.get('bHurry', True)): hur.setdefault(h, []).append(c)
+        if hur:
+            held = set(self.me['civics'].values())
+            L.append('\nRUSHING PRODUCTION (civics that allow each hurry; held marked *, else the tech the civic needs)')
+            for h, cs in sorted(hur.items()):
+                L.append(f"  {P.short(h)}: " + ', '.join(P.short(c) + ('*' if c in held else f" ({P.short(self.R.rec(c).get('TechPrereq') or 'NONE')})") for c in cs))
         L.append('\nUNITS (* in brackets: what is missing)')
         for u in U:
             block = '; '.join(x for x in (u['resource'] and f"needs {u['resource']}", u['building'] and f"needs {u['building']}") if x)

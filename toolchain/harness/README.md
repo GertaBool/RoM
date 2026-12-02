@@ -207,6 +207,7 @@ happen. `battery.sh` checks this (below).
 | `reach <unit> <turns>` | every revealed plot the pathfinder reaches within that many turns, by turns |
 | `connected <x> <y>` | whether the plot is in the trade network of the capital (`CvPlot::isConnectedToCapital`) and of each city (`isConnectedTo`), and whether it carries the network itself |
 | `canfound <x> <y>` | `CvPlayer::canFound`, and the first of its rules that fails |
+| `convert <RELIGION>` | adopt a state religion (`CvPlayer::canConvert`, `convert`): needs a civic that allows one (`me.stateReligionAllowed`), no anarchy, the conversion timer run out; costs `me.religionAnarchy` turns of anarchy |
 | `combatcheck` | for every ordered pair of units the seat sees (different teams, same domain, able to fight): [attacker index, defender index, getCombatOdds per mille, attacker currCombatStr and currFirepower, defender's on its plot against that attacker], with the units' type, owner, plot, damage, fortify turns and promotions. Nothing changes. |
 | `odds <unit> <x> <y>` | the odds against the defender the game picks now, and against every other unit there that can defend |
 
