@@ -11,6 +11,7 @@ Requirements, from the records, each with its status:
                 units. A resource's status: connected (the game counts it for us), ours unconnected (a plot of ours holds it,
                 or the tech that makes it count is missing), on a revealed plot no one owns (with the plot), or unknown.
   religion      PrereqReligion and StateReligion: whether it is founded, and by whom if we know
+  civic         the mod's Python rules (Assets/Python/zCivics.py, addBuildingPre and addUnitPre): a civic that must be held
   buildings     BuildingClassNeededs (in the same city) and PrereqBuildingClasses (a number of them in the empire), per city
   site          bRiver, bWater (a coastal city), per city
   limits        a world wonder already built, a national one already ours, iCitiesPrereq, an obsolete tech we know
@@ -71,6 +72,7 @@ class Reach:
                 cls = R.rec(b).get('BuildingClass')
                 self.mybuildings.setdefault(cls, set()).add(c['id'])
         self.founded = {r['religion']: r for r in S['religions'] if r['founded']}
+        self.civic_pre = self.python_civic_rules()   # the mod's Python rules (zCivics.py): building/unit -> civic held
         self.trade_imp = {}                       # resource -> the improvements that make it count (bBonusTrade)
         for t, (kind, r) in R.recs.items():
             if kind != 'ImprovementInfo': continue
@@ -83,6 +85,28 @@ class Reach:
         for e in (S.get('military') or {}).get('trade', []):
             nx = next((p for p in e['partners'] if not p[4]), None)
             self.trade_next[e['city']] = nx[3] if nx else 0
+
+    def python_civic_rules(self):
+        """{type: civic} from the mod's zCivics.py (addBuildingPre, addUnitPre): the game refuses these unless the civic is held."""
+        import glob, json as _j, re as _re
+        paths = []
+        if self.play:
+            root = os.path.dirname(os.path.abspath(self.play))
+            paths += glob.glob(os.path.join(root, 'Mods', '*', 'Assets', 'Python', 'zCivics.py'))
+            gj = os.path.join(root, 'game.json')
+            if os.path.exists(gj): paths.append(os.path.join(_j.load(open(gj)).get('mod', ''), 'Assets', 'Python', 'zCivics.py'))
+        for f in paths:
+            if os.path.exists(f):
+                txt = open(f, encoding='latin-1').read()
+                return {a: b for a, b in _re.findall(r'^\s*self\.add(?:Building|Unit)Pre\("(\w+)",\s*"(\w+)"\)', txt, _re.M)}
+        return {}
+
+    def civic_block(self, t):
+        c = self.civic_pre.get(t)
+        if not c or c in self.me['civics'].values(): return None
+        allowed = c in {e['civic'] for e in self.me.get('civicsAllowed', [])}
+        tp = self.R.rec(c).get('TechPrereq')
+        return f"the civic {P.short(c)} held (zCivics.py; " + ('we could adopt it now)' if allowed else f"needs {P.short(tp)})" if tp not in (None, 'NONE') else 'not allowed now)')
 
     # ------------------------------------------------------------------ requirements
     def tech_need(self, r):
@@ -229,6 +253,8 @@ class Reach:
                 rp = self.sc.tech_path(self.R.rec(rel).get('TechPrereq') or 'NONE')
                 if rp is None or self.sc.turns(rp) > self.horizon or self.R.rec(self.R.rec(rel).get('TechPrereq') or '').get('iCost', 1) < 0: continue
             rb, gb = self.resource_block(r), self.religion_block(r)
+            cb_ = self.civic_block(t)
+            if cb_: gb = (gb + '; ' if gb else '') + cb_
             cities = []
             for c in self.S['cities']:
                 cb = self.city_blocks(t, r, c)
@@ -277,6 +303,8 @@ class Reach:
             pm = [f"{P.short(e['BonusType'])} +{e.get('iProductonModifier') or e.get('iProductionModifier')}% production"
                   for e in lst(r.get('BonusProductionModifiers')) if isinstance(e, dict) and e.get('BonusType') in self.connected]
             direct = {x for x in [r.get('PrereqTech')] + lst(r.get('TechTypes')) if x not in (None, 'NONE')}
+            cu = self.civic_block(t)
+            if cu: bneed = (bneed + '; ' if bneed else '') + cu
             out.append(dict(type=t, turns=turns, need=sorted(P.short(x) for x in need), direct=direct, resource=self.resource_block(r, unit=True), building=bneed,
                             stats=stats + (f"; {mods}" if mods else '') + (f"; {', '.join(pm)}" if pm else ''), cost=r.get('iCost')))
         out.sort(key=lambda u: (u['resource'] is not None or u['building'] is not None, u['turns'], u['type']))
@@ -347,7 +375,7 @@ class Reach:
                 if parts: L.append(f"      {nm(c)}: {'; '.join(st + parts)}")
                 else: unvalued.append(nm(c) + (f" ({st[0]})" if st else ''))
             if unvalued: L.append(f"      {', '.join(unvalued)}: nothing valued; the record: {self.R.effects(b['type'], 6, rev=False)}")
-        L.append('\nBLOCKED BY A RESOURCE OR A RELIGION (what would unblock it)')
+        L.append('\nBLOCKED BY A RESOURCE, A RELIGION OR A CIVIC (what would unblock it)')
         byrel = {}
         for b in [b for b in B if b['resource'] or b['religion']]:
             if b['religion'] and not b['resource'] and not b['wonder']:
