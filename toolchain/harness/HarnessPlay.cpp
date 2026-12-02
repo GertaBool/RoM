@@ -48,6 +48,7 @@ namespace
 	bool g_bMapShown = false;
 
 	CvPlayerAI& seat() { return GET_PLAYER((PlayerTypes)g_iSeat); }
+	std::string combatCheckJson();   // HarnessPlay.cpp below: the order combatcheck
 	TeamTypes seatTeam() { return seat().getTeam(); }
 	int seatTechCount() { int n = 0; for (int t = 0; t < GC.getNumTechInfos(); ++t) if (GET_TEAM(seatTeam()).isHasTech((TechTypes)t)) ++n; return n; }
 
@@ -1284,6 +1285,16 @@ extern "C" __declspec(dllexport) int HH_playCommand(const char* szLine, char* sz
 			if (HH_pyCall("CvAppInterface", "harness_rev_watch", NULL, 2, &szText, NULL) != 1) out << "the Revolution mod is not running (HARNESS_PYTHON)";
 			else out << szText.GetCString();
 		}
+		else if (cmd == "combatcheck")
+		{
+			// For checking combat.py, nothing changed: every ordered pair of units the seat sees (its own included), of
+			// different teams and the same domain, that could fight (canAttack, canDefend): the game's getCombatOdds, the
+			// attacker's currCombatStr and currFirepower, and the defender's against that attacker on its own plot.
+			// One JSON object: units (what the seat sees of each) and pairs [attacker index, defender index in units (unit ids
+			// are per player), odds per mille,
+			// aStr, aFP, dStr, dFP].
+			out << combatCheckJson();
+		}
 		else if (cmd == "odds")
 		{
 			int id, x, y; in >> id >> x >> y;
@@ -1526,6 +1537,11 @@ namespace
 				}
 			}
 			e.add(bl.str());
+			// river crossings: bit d set when moving or attacking from this plot in direction d (DirectionTypes, N=0
+			// clockwise) crosses a river (CvPlot::isRiverCrossing; the river defence bonus in combat)
+			int iRC = 0;
+			for (int d = 0; d < NUM_DIRECTION_TYPES; ++d) if (pPlot->isRiverCrossing((DirectionTypes)d)) iRC |= (1 << d);
+			e.add(jn(iRC));
 			pl.add(e.str());
 		}
 		JObj o; o.n("w", kMap.getGridWidthINLINE()).n("h", kMap.getGridHeightINLINE()).b("wrapX", kMap.isWrapXINLINE()).b("wrapY", kMap.isWrapYINLINE());
@@ -1721,7 +1737,7 @@ namespace
 		}
 		o.n("culture", pCity->getCulture((PlayerTypes)g_iSeat)).n("cultureThreshold", pCity->getCultureThreshold());
 		o.s("cultureLevel", pCity->getCultureLevel() >= 0 ? GC.getCultureLevelInfo(pCity->getCultureLevel()).getType() : "NONE");
-		o.n("revolutionIndex", pCity->getRevolutionIndex()).n("defense", pCity->getDefenseModifier(false));
+		o.n("revolutionIndex", pCity->getRevolutionIndex()).n("defense", pCity->getDefenseModifier(false)).n("defenseNoBuildings", pCity->getDefenseModifier(true));
 		o.n("revPerTurn", pCity->getLocalRevIndex()).n("revAverage", pCity->getRevIndexAverage()).n("revolutionCounter", pCity->getRevolutionCounter());
 		o.b("connectedToCapital", pCity->isCapital() || pCity->isConnectedToCapital());
 		o.n("maintenance", pCity->getMaintenance()).n("tradeRoutes", pCity->getTradeRoutes());
@@ -1811,6 +1827,43 @@ namespace
 		return o.str();
 	}
 
+	std::string combatCheckJson()
+	{
+		std::vector<CvUnit*> us;
+		const CvMap& kMap = GC.getMapINLINE();
+		for (int i = 0; i < kMap.numPlotsINLINE(); ++i)
+		{
+			CvPlot* pPlot = kMap.plotByIndexINLINE(i);
+			if (!pPlot->isVisible(seatTeam(), false)) continue;
+			for (CLLNode<IDInfo>* pNode = pPlot->headUnitNode(); pNode != NULL; pNode = pPlot->nextUnitNode(pNode))
+			{
+				CvUnit* pU = ::getUnit(pNode->m_data);
+				if (pU != NULL && !pU->isInvisible(seatTeam(), false) && pU->canFight()) us.push_back(pU);
+			}
+		}
+		JArr ua, pa;
+		for (size_t i = 0; i < us.size(); ++i)
+		{
+			CvUnit* pU = us[i];
+			JObj e; e.n("id", pU->getID()).n("owner", pU->getOwnerINLINE()).s("type", tn(pU->getUnitType(), "unit")).n("x", pU->getX_INLINE()).n("y", pU->getY_INLINE())
+				.n("damage", pU->getDamage()).n("fortifyTurns", pU->getFortifyTurns()).b("barbarian", pU->isBarbarian()).b("animal", pU->isAnimal());
+			JArr pr; for (int p = 0; p < GC.getNumPromotionInfos(); ++p) if (pU->isHasPromotion((PromotionTypes)p)) pr.s(tn(p, "promotion"));
+			e.add("promotions", pr.str());
+			ua.add(e.str());
+		}
+		for (size_t i = 0; i < us.size(); ++i)
+			for (size_t j = 0; j < us.size(); ++j)
+			{
+				CvUnit* a = us[i]; CvUnit* d = us[j];
+				if (a->getTeam() == d->getTeam() || a->getDomainType() != d->getDomainType() || !a->canAttack() || !d->canDefend()) continue;
+				std::ostringstream q;
+				q << "[" << i << "," << j << "," << getCombatOdds(a, d) << "," << a->currCombatStr(NULL, NULL) << "," << a->currFirepower(NULL, NULL)
+				  << "," << d->currCombatStr(d->plot(), a) << "," << d->currFirepower(d->plot(), a) << "]";
+				pa.add(q.str());
+			}
+		return "{\"units\":" + ua.str() + ",\"pairs\":" + pa.str() + "}";
+	}
+
 	std::string unitJson(CvUnit* pUnit)
 	{
 		JObj o;
@@ -1819,6 +1872,7 @@ namespace
 		o.n("hp", 100 * (pUnit->maxHitPoints() - pUnit->getDamage()) / std::max(1, pUnit->maxHitPoints()));
 		o.n("moves", pUnit->movesLeft() / GC.getMOVE_DENOMINATOR()).n("maxMoves", pUnit->maxMoves() / GC.getMOVE_DENOMINATOR());
 		o.n("str", pUnit->baseCombatStr()).n("xp", pUnit->getExperience()).n("level", pUnit->getLevel()).b("canMove", pUnit->canMove());
+		o.n("fortifyTurns", pUnit->getFortifyTurns()).n("damage", pUnit->getDamage());
 		JArr pr; for (int p = 0; p < GC.getNumPromotionInfos(); ++p) if (pUnit->isHasPromotion((PromotionTypes)p)) pr.s(tn(p, "promotion"));
 		o.add("promotions", pr.str());
 		JArr po; if (pUnit->isPromotionReady()) for (int p = 0; p < GC.getNumPromotionInfos(); ++p) if (pUnit->canPromote((PromotionTypes)p, -1)) po.s(tn(p, "promotion"));
@@ -1880,6 +1934,41 @@ namespace
 					pa.add(e.str());
 				}
 				o.add("paths", pa.str());
+			}
+			// a military group's head, or a ship that fights or carries: the game's path turns (as if at war:
+			// MOVE_DECLARE_WAR, the flag the AI plans wars with) to the nearest plot next to each foreign city the seat
+			// has revealed within 25 plots: land plots for a land group, water plots for a ship. [city x, city y, plot x,
+			// plot y, turns, moves left on arrival]. Cities with no such path are left out.
+			const bool bSea = pUnit->getDomainType() == DOMAIN_SEA;
+			if (pGroup != NULL && pGroup->getHeadUnit() == pUnit && (pUnit->canAttack() || (bSea && pUnit->cargoSpace() > 0)) &&
+			    (pUnit->getDomainType() == DOMAIN_LAND || bSea))
+			{
+				JArr cp;
+				const CvMap& kMap = GC.getMapINLINE();
+				for (int i = 0; i < kMap.numPlotsINLINE(); ++i)
+				{
+					CvPlot* pc = kMap.plotByIndexINLINE(i);
+					if (!pc->isCity() || !pc->isRevealed(seatTeam(), false) || pc->getRevealedOwner(seatTeam(), false) == g_iSeat) continue;
+					if (plotDistance(pUnit->getX_INLINE(), pUnit->getY_INLINE(), pc->getX_INLINE(), pc->getY_INLINE()) > 25) continue;
+					int best = -1, bx = -1, by = -1, bl = 0;
+					for (int d = 0; d < NUM_DIRECTION_TYPES; ++d)
+					{
+						CvPlot* q = plotDirection(pc->getX_INLINE(), pc->getY_INLINE(), (DirectionTypes)d);
+						if (q == NULL || !q->isRevealed(seatTeam(), false) || q->isWater() != bSea || q->isCity()) continue;
+						int t = 0, iLeft = pUnit->movesLeft();
+						if (!pUnit->atPlot(q))
+						{
+							if (!pGroup->generatePath(pUnit->plot(), q, MOVE_DECLARE_WAR, false, &t)) continue;
+							FAStarNode* pN = gDLL->getFAStarIFace()->GetLastNode(&GC.getPathFinder()); iLeft = pN != NULL ? pN->m_iData1 : 0;
+						}
+						else t = 0;
+						if (best < 0 || t < best || (t == best && iLeft > bl)) { best = t; bx = q->getX_INLINE(); by = q->getY_INLINE(); bl = iLeft; }
+					}
+					if (best < 0) continue;
+					JArr e; e.add(jn(pc->getX_INLINE())).add(jn(pc->getY_INLINE())).add(jn(bx)).add(jn(by)).add(jn(best)).add(jn(bl));
+					cp.add(e.str());
+				}
+				o.add("cityPaths", cp.str());
 			}
 		}
 		return o.str();
@@ -2125,7 +2214,7 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 		{
 			CvCity* pc = pPlot->getPlotCity();
 			JObj e; e.n("owner", pPlot->getRevealedOwner(eTeam, false)).s("name", CvString(pc->getName()).GetCString()).n("x", pPlot->getX_INLINE()).n("y", pPlot->getY_INLINE());
-			if (pPlot->isVisible(eTeam, false)) e.n("size", pc->getPopulation()).n("defense", pc->getDefenseModifier(false));
+			if (pPlot->isVisible(eTeam, false)) e.n("size", pc->getPopulation()).n("defense", pc->getDefenseModifier(false)).n("defenseNoBuildings", pc->getDefenseModifier(true));
 			fc.add(e.str());
 		}
 		if (!pPlot->isVisible(eTeam, false) || pPlot->getNumUnits() == 0) continue;
@@ -2138,6 +2227,10 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 			JObj e; e.n("owner", pUnit->getOwnerINLINE()).s("type", tn(pUnit->getUnitType(), "unit")).n("x", pPlot->getX_INLINE()).n("y", pPlot->getY_INLINE());
 			e.n("str", pUnit->baseCombatStr()).n("hp", 100 * (pUnit->maxHitPoints() - pUnit->getDamage()) / std::max(1, pUnit->maxHitPoints())).b("atWar", kTeam.isAtWar(pUnit->getTeam()));
 			e.b("inOurLand", pPlot->getOwnerINLINE() == g_iSeat);
+			// what the game shows a player about a unit it sees: its promotions and how long it has fortified (combat.py)
+			e.n("id", pUnit->getID()).n("fortifyTurns", pUnit->getFortifyTurns()).n("damage", pUnit->getDamage());
+			JArr pr; for (int p = 0; p < GC.getNumPromotionInfos(); ++p) if (pUnit->isHasPromotion((PromotionTypes)p)) pr.s(tn(p, "promotion"));
+			e.add("promotions", pr.str());
 			fu.add(e.str());
 		}
 	}

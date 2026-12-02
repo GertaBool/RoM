@@ -96,28 +96,49 @@ class Picture:
         for c in self.S['cities']:
             for p in c['plots']:
                 if p.get('owner') == self.seat: cityplots.setdefault((p['x'], p['y']), (c, p))
+        trade = {}                                # resource -> improvements that make it count (bBonusTrade)
+        for t, (kind, r) in self.R.recs.items():
+            if kind != 'ImprovementInfo': continue
+            bs = r.get('BonusTypeStructs') or []
+            while bs and isinstance(bs[0], list): bs = [x for y in bs for x in y]
+            for e in bs:
+                if isinstance(e, dict) and e.get('bBonusTrade'): trade.setdefault('BONUS_' + e['BonusType'].replace('BONUS_', ''), set()).add(t)
+        # plots one of our builders is already on: building there, or walking there (the improve order: move, then build)
+        busy = {}
+        for u in self.S['units']:
+            if not self.R.rec(u['type']).get('iWorkRate'): continue
+            if u.get('mission') == 'MISSION_BUILD': busy[(u['x'], u['y'])] = u['id']
+            elif u.get('mission') == 'MISSION_MOVE_TO' and 'toX' in u: busy[(u['toX'], u['toY'])] = u['id']
         for u in self.S['units']:
             ui = self.R.rec(u['type'])
             if not ui.get('iWorkRate') or ui.get('Domain') != 'DOMAIN_LAND' or u.get('automated'): continue
             paths = {(q[0], q[1]): q[2] for q in u.get('paths', [])}
             for xy, (c, p) in cityplots.items():
                 if xy not in paths or xy == (c['x'], c['y']): continue
+                if busy.get(xy, u['id']) != u['id']: continue
+                can = {(b.get('BuildType') if isinstance(b, dict) else b) for b in (ui.get('Builds') or [])}
                 for b in p.get('builds') or []:
                     if not b.get('now') or not b.get('stages') or b.get('turns', -1) < 0: continue
+                    if can and b['build'] not in can: continue          # the unit's own build list (UnitInfo Builds)
                     st = b['stages'][0]['yield']
                     gain = [st[i] - p['yield'][i] for i in range(3)]
                     if max(gain) <= 0: continue
                     total = paths[xy] + b['turns']
-                    out.append(dict(unit=u['id'], xy=xy, build=b['build'].replace('BUILD_', ''), walk=paths[xy], build_turns=b['turns'], total=total,
+                    bon = p.get('bonus')
+                    imps = trade.get(bon, set()) if bon else set()
+                    # a job that replaces the improvement making the plot's resource count, or lowers a yield, is a trade-off
+                    # food per worker turn cannot rank: flagged, listed after the others, and left out of the schedule
+                    drops = bon if bon and p.get('improvement') in imps and b['stages'][0]['imp'] not in imps else None
+                    out.append(dict(drops=drops, loss=min(gain) < 0,unit=u['id'], xy=xy, build=b['build'].replace('BUILD_', ''), walk=paths[xy], build_turns=b['turns'], total=total,
                                     now=p['yield'], after=st, gain=gain, perTurn=[g / max(1, total) for g in gain], worked=p.get('worked', False),
                                     city=c['id'], resource=p.get('bonus'), connected=p.get('connected')))
-        out.sort(key=lambda j: (-j['perTurn'][0], -j['perTurn'][1], -j['perTurn'][2], j['total']))
+        out.sort(key=lambda j: (bool(j['drops'] or j['loss']), -j['perTurn'][0], -j['perTurn'][1], -j['perTurn'][2], j['total']))
         return out
 
     def best_jobs(self):
         """jobs() with one line per plot and build: the worker that finishes it soonest."""
         seen, out = set(), []
-        for j in sorted(self.jobs(), key=lambda j: (-j['perTurn'][0], -j['perTurn'][1], -j['perTurn'][2], j['total'])):
+        for j in sorted(self.jobs(), key=lambda j: (bool(j['drops'] or j['loss']), -j['perTurn'][0], -j['perTurn'][1], -j['perTurn'][2], j['total'])):
             if (j['xy'], j['build']) in seen: continue
             seen.add((j['xy'], j['build']))
             out.append(j)
@@ -214,7 +235,8 @@ class Picture:
         if not jobs: L.append('  none: no worker, or no build that raises a tile now')
         for j in jobs[:6]:
             L.append(f"  unit {j['unit']}: {j['build']} at {j['xy']}: {'/'.join(map(str, j['now']))} -> {'/'.join(map(str, j['after']))} in {j['walk']}+{j['build_turns']} turns"
-                     f"{' (worked now)' if j['worked'] else ''}" + (f"; resource {short(j['resource'])} {'connected' if j['connected'] else 'NOT connected'}" if j['resource'] else ''))
+                     f"{' (worked now)' if j['worked'] else ''}" + (f"; DROPS {short(j['drops'])} (replaces the improvement that makes it count)" if j['drops'] else '') +
+                     ('; LOWERS a yield' if j['loss'] and not j['drops'] else '') + (f"; resource {short(j['resource'])} {'connected' if j['connected'] else 'NOT connected'}" if j['resource'] else ''))
         L.append('\nSITES (the sites screen\'s four best tiles; our founder\'s path turns; the nearest foreign city known)')
         for s in self.sites()[:6]:
             L.append(f"  {s['xy']} {'coast' if s['p']['coastal'] else 'inland'}{', fresh water' if s['p']['fresh'] else ''}: best four {s['food4']}/{s['ham4']}/{s['com4']}, "

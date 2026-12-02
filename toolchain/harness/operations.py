@@ -69,6 +69,7 @@ class Operations:
     def schedule(self, horizon=60):
         jobs = {}
         for j in self.pic.jobs():
+            if j['drops'] or j['loss']: continue          # trade-offs (picture.jobs) are the player's call, not scheduled
             key = j['xy']
             if key not in jobs or (j['gain'][0], j['gain'][1], j['gain'][2]) > (jobs[key]['gain'][0], jobs[key]['gain'][1], jobs[key]['gain'][2]): jobs[key] = j
         builds = {key: (j['build'], j['build_turns'], j['gain'], j['now'], j['after']) for key, j in jobs.items()}

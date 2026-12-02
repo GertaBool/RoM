@@ -170,7 +170,11 @@ The other seats stay AI. Works in scenario and save mode; in save mode the seat 
 - the players it has met, with war state, attitude, score and cities;
 - its cities (yields, growth, defence, defenders, queue) and its units (moves, strength, experience, the
   promotions on offer, mission or activity);
-- foreign units on plots it sees, and revealed foreign cities (size and defence only while seen);
+- foreign units on plots it sees, with their promotions, damage and fortify turns (as the game shows a player), and
+  revealed foreign cities (size and defence, with and without buildings, only while seen);
+- for each military group's head and each ship that fights or carries: the game's path turns (as if at war,
+  MOVE_DECLARE_WAR) to the nearest plot next to each foreign city revealed within 25 plots (`cityPaths`);
+- in the map, per plot, the directions whose crossing is a river crossing (`riverCross`, bit d for DirectionTypes d);
 - the combat and war events of the seat since the last view;
 - on the first view, and on request, a map of revealed plots and an ownership map.
 
@@ -203,6 +207,7 @@ happen. `battery.sh` checks this (below).
 | `reach <unit> <turns>` | every revealed plot the pathfinder reaches within that many turns, by turns |
 | `connected <x> <y>` | whether the plot is in the trade network of the capital (`CvPlot::isConnectedToCapital`) and of each city (`isConnectedTo`), and whether it carries the network itself |
 | `canfound <x> <y>` | `CvPlayer::canFound`, and the first of its rules that fails |
+| `combatcheck` | for every ordered pair of units the seat sees (different teams, same domain, able to fight): [attacker index, defender index, getCombatOdds per mille, attacker currCombatStr and currFirepower, defender's on its plot against that attacker], with the units' type, owner, plot, damage, fortify turns and promotions. Nothing changes. |
 | `odds <unit> <x> <y>` | the odds against the defender the game picks now, and against every other unit there that can defend |
 
 The state gives, per city, the processes it can maintain, the hurry options for the item in production with their cost,
@@ -542,6 +547,9 @@ regression check, next to game outcomes and human play.
 | `play_screens.py`, `whatif.py`, `battery.py`, `battery.sh` | The play seat's screens, what-if sums and order battery |
 | `fork.py`, `newgame.sh`, `check_scenario.py`, `guide.py`, `selftest.py`, `GUIDE.md` | The decision package: plan forks, game start with the scenario check and the game's guide, the package's self-test, the guide |
 | `journal.py`, `yardstick.py` | The game's journal (trajectory, beliefs with their contradicting conditions, the plan, the sweep every 10 turns) and the yardstick against the logged human games |
+| `combat.py` | The game's combat odds from the records: CvUnit::maxCombatStr, currCombatStr, currFirepower, getCombatOdds and the Lead-From-Behind odds, ported; `combat.py check` compares with a `combatcheck` answer |
+| `army.py` | The army screen: units by role against the units seen, with combat.py's odds |
+| `war.py` | The war screen: targets, reach by path turns, attack odds and expected attacks, our stacks |
 | `reach.py` | Buildings, wonders, units and techs within reach: requirements checked against our empire (techs, resources and where they are, religion, buildings, site), effects valued per city, the game's build list for what it refuses (the `reach` screen) |
 | `resume.py` | Restart a stopped game from its latest snapshot, replaying the answered orders and checking the state |
 | `operations.py` | The worker schedule, settler operations and shared tiles, from the state's path turns and city figures |

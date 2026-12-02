@@ -9,7 +9,7 @@ usage: resume.py <game root>
 The old play folder is moved to play.prev<N>; the new play folder numbers its views from 0 again. An order file the old
 harness never answered (no reply file) is dropped: give that order again. memory.json and journal.json stay as they are.
 The seat's state after the replay must equal the state of the last answered view (all of it but the events since the
-last view); if not, the harness is stopped and nothing is left running.
+last view, and fields a newer build exports that the old state lacks); if not, the harness is stopped and nothing is left running.
 """
 import json, os, re, shutil, subprocess, sys, time
 
@@ -66,6 +66,15 @@ def main():
     a = json.load(open(os.path.join(prev, f'state.{target}.json'), encoding='latin-1'))
     b = json.load(open(os.path.join(old, f'state.{j}.json'), encoding='latin-1'))
     a.pop('events', None); b.pop('events', None)
+    def common(x, y):
+        # a newer build may export more fields than the states written before it: compare what both carry
+        if isinstance(x, dict) and isinstance(y, dict): return {k: common(x[k], y[k]) for k in x if k in y}
+        if isinstance(x, list) and isinstance(y, list) and len(x) == len(y): return [common(i, j) for i, j in zip(x, y)]
+        # a row of mixed fields (a map plot) that gained fields at its end
+        if isinstance(x, list) and isinstance(y, list) and len(y) > len(x) and x \
+           and any(isinstance(i, str) for i in x) and any(isinstance(i, int) for i in x): return y[:len(x)]
+        return y
+    b = common(a, b)
     diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
     if diff:
         subprocess.run(['pkill', '-f', 'harness.exe save resume.init'])

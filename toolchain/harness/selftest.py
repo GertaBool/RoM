@@ -21,6 +21,8 @@ Checks, each reported pass/FAIL with what it compared:
   memory      memory.json holds every revealed plot, and those visible now are marked seen this turn
   canfound    in a fork: canfound agrees with the map's foundable flag on a sample of revealed land plots
   connected   in a fork: connected agrees with each city's own connection flag
+  combat      in a fork: for every pair of units the seat sees, combat.py's strengths, firepower and odds equal the game's
+              (the order combatcheck: getCombatOdds, currCombatStr, currFirepower)
   path        in a fork: a land unit is moved after its path is asked, and stands at each turn's predicted end plot
   schedule    in a fork: an idle worker's first two scheduled jobs (operations.py) stand on their plots on the predicted turns
   trade       each city's current trade partners' profits (as updateTradeRoutes ranks them) sum to its trade profit
@@ -71,11 +73,12 @@ def main():
             import operations
             operations.Operations(R, st, play).text()
         except Exception as ex: bad.append(f'state {n} operations: {type(ex).__name__}: {ex}')
-        try:
-            import reach
-            reach.Reach(R, st, play).text()
-        except Exception as ex: bad.append(f'state {n} reach: {type(ex).__name__}: {ex}')
-    check('screens', not bad, f'{len(ns)} states x 13 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
+        for mod, cls in (('reach', 'Reach'), ('army', 'Army'), ('war', 'War')):
+            try:
+                M = __import__(mod)
+                getattr(M, cls)(R, st, play).text()
+            except Exception as ex: bad.append(f'state {n} {mod}: {type(ex).__name__}: {ex}')
+    check('screens', not bad, f'{len(ns)} states x 15 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
     S = P.load_state(play, ns[-1])
     g = S['game']
     try:
@@ -218,15 +221,21 @@ def main():
         open(planf, 'w').write(f"name schedule\nturns {j2['done'] - point[1] + 2}\nunit {wid}: improve $u {j1['xy'][0]} {j1['xy'][1]} {j1['build']}; improve $u {j2['xy'][0]} {j2['xy'][1]} {j2['build']}\n")
         f = F.Fork(root, outd, F.Plan(planf), None, game, point)
         f.go()
-        seen = {}
+        seen, lost = {}, {}
         if not f.err:
             for k in sorted(int(mm.group(1)) for x in os.listdir(f.play) for mm in [re.match(r'state\.(\d+)\.json$', x)] if mm):
                 st = json.load(open(os.path.join(f.play, f'state.{k}.json'), encoding='latin-1'))
                 for jj in (j1, j2):
                     pl = next((q for c in st['cities'] for q in c['plots'] if (q['x'], q['y']) == jj['xy']), None)
                     if pl and pl.get('improvement') and jj['xy'] not in seen: seen[jj['xy']] = st['game']['turn']
+                    # a plot that left our borders before its job was done (another city's culture): the schedule assumed it stays ours
+                    if (pl is None or pl.get('owner') != g['seat']) and jj['xy'] not in seen and jj['xy'] not in lost: lost[jj['xy']] = st['game']['turn']
         got = (seen.get(j1['xy']), seen.get(j2['xy']))
-        check('schedule', not f.err and got == (j1['done'], j2['done']),
+        if not f.err and got[0] == j1['done'] and got[1] is None and j2['xy'] in lost:
+            check('schedule', True, f"inconclusive for the second job: {j2['xy']} left our borders at turn {lost[j2['xy']]} before its predicted turn {j2['done']}; "
+                                    f"the first, {j1['build']} {j1['xy']}, stood at its predicted turn {j1['done']}")
+        else:
+          check('schedule', not f.err and got == (j1['done'], j2['done']),
               f"unit {wid}: {j1['build']} {j1['xy']} predicted turn {j1['done']}, then {j2['build']} {j2['xy']} predicted turn {j2['done']}; game {got[0]} and {got[1]}"
               + (f"; fork error {f.err}" if f.err else ''))
     # reach: a building the game lets a city build now, with a happiness, health or culture effect valued by reach.py, is
@@ -294,10 +303,16 @@ def main():
         # a target in another player's land tests diplomacy, not the path: closed borders end the move order
         own = {(p[0], p[1]): p[9] for p in mpl}
         here = area.get((mover['x'], mover['y']))
-        far = sorted(((max(abs(x - mover['x']), abs(y - mover['y'])), x, y) for x, y in land
-                      if kind[(x, y)] in ('f', 'h') and area[(x, y)] == here and own[(x, y)] in (-1, g['seat'])
-                      and 3 <= max(abs(x - mover['x']), abs(y - mover['y'])) <= 6), reverse=True)
+        # our own plots first (a path through another player's land depends on its borders and units staying as they
+        # are), unowned plots if none
+        far = []
+        for owners in ((g['seat'],), (-1, g['seat'])):
+            far = sorted(((max(abs(x - mover['x']), abs(y - mover['y'])), x, y) for x, y in land
+                          if kind[(x, y)] in ('f', 'h') and area[(x, y)] == here and own[(x, y)] in owners
+                          and 3 <= max(abs(x - mover['x']), abs(y - mover['y'])) <= 6), reverse=True)
+            if far: break
         target = (far[0][1], far[0][2]) if far else None
+    lines.append('combatcheck')
     if target: lines += [f"path {mover['id']} {target[0]} {target[1]}", f"move {mover['id']} {target[0]} {target[1]}"]
     planq = os.path.join(tmp, 'queries.plan')
     open(planq, 'w').write('name queries\nturns 8\nstart: ' + '; '.join(lines) + '\n')
@@ -319,6 +334,17 @@ def main():
             m = re.search(rf"connected {x} {y} -> .*?connected to the capital: (yes|no)", logq)
             if not m or m.group(1) != 'no': badn.append(f'unowned ({x},{y}) reply {m.group(1) if m else None}')
         check('connected', not badn, f"{len(S['cities'])} cities agree with their flag, {len(unowned)} unowned plots answered 'no'" if not badn else '; '.join(badn))
+        # combat: the game's getCombatOdds for every pair of units the seat sees, against combat.py
+        import combat as CB
+        J = None
+        for k in sorted(int(mm.group(1)) for x in os.listdir(fq.play) for mm in [re.match(r'reply\.(\d+)\.txt$', x)] if mm):
+            J = CB.parse_reply(open(os.path.join(fq.play, f'reply.{k}.txt'), encoding='latin-1').read())
+            if J is not None:
+                S0 = json.load(open(os.path.join(fq.play, f'state.{k}.json'), encoding='latin-1')); break
+        if J is None: check('combat', False, 'no combatcheck answer in the queries fork')
+        else:
+            nn, bad = CB.compare(R, S0, J)
+            check('combat', not bad, f"{nn} pairs of units the seat sees: combat.py's strengths, firepower and odds equal the game's" if not bad else f"{len(bad)} of {nn} differ: {bad[:3]}")
         if not target: check('path', True, 'skipped: no idle land unit with moves')
         else:
             m = re.search(r'path \d+ \d+ \d+ -> path for unit \d+ .*?: (\d+) turn\(s\).*?ends of turns:((?: T\d+ \(\d+,\d+\))+)', logq)

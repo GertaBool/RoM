@@ -204,8 +204,11 @@ class Screens:
         return f'P{i}'
 
     def unit_line(self, t):
+        """Type, strength, moves, first strikes, and the hammers the game asks (production needed, game speed included)."""
         r = self.R.rec(t)
-        return f"{short(t)} str{r.get('iCombat')} mv{r.get('iMoves')} cost{r.get('iCost')}"
+        need = next((e['needed'] for c in self.S['cities'] for e in c.get('canTrain', []) if e['type'] == t), None)
+        fs = int(r.get('iFirstStrikes') or 0) + int(r.get('iChanceFirstStrikes') or 0)
+        return f"{short(t)} str{r.get('iCombat')} mv{r.get('iMoves')}" + (f" fs{fs}" if fs else '') + (f" {need}h" if need is not None else f" cost{r.get('iCost')}")
 
     # ------------------------------------------------------------------ screens
     def overview(self):
@@ -285,6 +288,24 @@ class Screens:
         for c in S['cities']:
             for u in c['canTrain']: units[u['type']] = min(units.get(u['type'], 999), u['turns'])
         L.append('  units: ' + ', '.join(f"{self.unit_line(u)} {tu}t" for u, tu in sorted(units.items(), key=lambda x: -(self.R.rec(x[0]).get('iCombat') or 0))))
+        try:
+            # the army screen's city defence in one line: each trainable fighter's lowest chance to hold, fortified in any of
+            # our cities, against the foreign attackers seen (combat.py, the game's odds)
+            import army as _A, combat as _C
+            A = _A.Army(self.R, S, self.dir)
+            att = [f[1] for f in A.foreign() if A.C.attrs(f[1])['base'] > 0 and not A.C.attrs(f[1])['onlyDef'] and self.R.rec(f[1]['type']).get('Domain') == 'DOMAIN_LAND']
+            if att:
+                cs = [p for p in (_C.plot_of(S, self.R, c['x'], c['y'], S['game']['seat']) for c in S['cities']) if p]
+                hold = {}
+                for u in units:
+                    r = self.R.rec(u)
+                    if not r.get('iCombat') or r.get('Domain') != 'DOMAIN_LAND' or r.get('DefaultUnitAI') in _A.CIVIL: continue
+                    d = dict(A.fresh(u), fortifyTurns=5)
+                    hold[u] = min(1000 - A.C.odds(a, d, pl) for a in att for pl in cs)
+                L.append(f"  city defence now (lowest chance to hold in any of our cities against the {len(att)} kind(s) of foreign attacker seen; army screen): " +
+                         ', '.join(f"{short(u)} {h}" for u, h in sorted(hold.items(), key=lambda x: -x[1])))
+        except Exception as ex:
+            L.append(f'  city defence unavailable ({type(ex).__name__}: {ex})')
         blds = {}
         for c in S['cities']:
             for b in c['canBuild']: blds[b['type']] = min(blds.get(b['type'], 999), b['turns'])
@@ -312,7 +333,7 @@ class Screens:
             yr = c['yieldRate']
             L.append(f"  {c['id']} {c['name']} ({c['x']},{c['y']}) pop{c['pop']} food{c['foodDiff']:+d} hammers{yr[1]} commerce{yr[2]} happy{c['happy']}/{c['unhappy']} health{c['goodHealth']}/{c['badHealth']} rev{c['revolutionIndex']}({c.get('revPerTurn', 0):+d}){'' if c.get('connectedToCapital', True) else ' UNCONNECTED'} def{c['defense']}%: {q}")
         L.append('\nUNITS ' + ' '.join(f"{u['id']}:{short(u['type'])}({u['x']},{u['y']}){'*' if u.get('automated') else ''}" for u in S['units']))
-        L.append('\nscreens: digest operations reach region.png diplomacy civics tiles sites plans tech cities military world (files next to this one)')
+        L.append('\nscreens: digest operations reach army war region.png diplomacy civics tiles sites plans tech cities military world (files next to this one)')
         return '\n'.join(L)
 
     def threats(self):
@@ -457,7 +478,7 @@ class Screens:
 
     # ------------------------------------------------------------------ map
     MAPF = ('x', 'y', 'terrain', 'kind', 'feature', 'river', 'bonus', 'improvement', 'route', 'owner', 'food', 'hammers', 'commerce',
-            'coastal', 'fresh', 'canFound', 'city', 'visible', 'area', 'builds')
+            'coastal', 'fresh', 'canFound', 'city', 'visible', 'area', 'builds', 'riverCross')
     CROSS = [(dx, dy) for dx in range(-2, 3) for dy in range(-2, 3) if not (abs(dx) == 2 and abs(dy) == 2)]
 
     def plots(self):
@@ -787,6 +808,18 @@ def main():
     except Exception as ex:
         texts['operations'] = f'OPERATIONS unavailable: {type(ex).__name__}: {ex}'
     open(os.path.join(out, 'operations.txt'), 'w').write(texts['operations'] + '\n')
+    try:
+        import war
+        texts['war'] = war.War(sc.R, st, d).text()
+    except Exception as ex:
+        texts['war'] = f'WAR unavailable: {type(ex).__name__}: {ex}'
+    open(os.path.join(out, 'war.txt'), 'w').write(texts['war'] + '\n')
+    try:
+        import army
+        texts['army'] = army.Army(sc.R, st, d).text()
+    except Exception as ex:
+        texts['army'] = f'ARMY unavailable: {type(ex).__name__}: {ex}'
+    open(os.path.join(out, 'army.txt'), 'w').write(texts['army'] + '\n')
     try:
         import reach
         texts['reach'] = reach.Reach(sc.R, st, d).text()

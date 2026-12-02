@@ -223,7 +223,8 @@ class Fork:
         for uid in list(self.tasks):
             x = units.get(uid)
             if x is None: self.tasks.pop(uid); continue
-            idle = 'mission' not in x and x.get('activity') == 'AWAKE' and x['canMove'] and not x.get('automated')
+            # no mission and able to move; a fortified or sleeping unit counts (an order wakes it, as for a player)
+            idle = 'mission' not in x and x.get('activity') != 'MISSION' and x['canMove'] and not x.get('automated')
             if idle and self.tasks[uid]:
                 L.append(('TASK', uid, self.resolve(self.tasks[uid].pop(0), S, u=uid)[0]))
         return L

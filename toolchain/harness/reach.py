@@ -111,7 +111,9 @@ class Reach:
     # ------------------------------------------------------------------ requirements
     def tech_need(self, r):
         tot = frozenset()
-        for t in [r.get('PrereqTech')] + [x for x in lst(r.get('TechTypes')) if x not in (None, 'NONE')]:
+        sb = r.get('SpecialBuildingType')            # CvPlayer::canConstruct: the special building's own tech
+        sbt = self.R.rec(sb).get('TechPrereq') if sb not in (None, 'NONE') else None
+        for t in [r.get('PrereqTech'), sbt] + [x for x in lst(r.get('TechTypes')) if x not in (None, 'NONE')]:
             if t in (None, 'NONE'): continue
             p = self.sc.tech_path(t)
             if p is None: return None
@@ -145,7 +147,10 @@ class Reach:
                 if st and st[0]['imp'] in imps:
                     opts.append(f"{P.short(bd['build'])} " + (f"{bd['turns']} worker turn(s), buildable now" if bd['now'] else f"needs {','.join(P.short(x) for x in bd['needs'])}"))
             why.append('no ' + '/'.join(sorted(P.short(i) for i in imps)) + ' on it' + (f" ({'; '.join(opts[:2])})" if opts else ''))
-        if not p.get('connected'): why.append('not connected by route to the capital')
+        if not p.get('connected'):
+            rb = sorted((int(r.get('iTime') or 0), t) for t, (k, r) in self.R.recs.items() if k == 'BuildInfo' and r.get('RouteType') not in (None, 'NONE')
+                        and (r.get('PrereqTech') in (None, 'NONE') or r.get('PrereqTech') in self.sc.known))
+            why.append('not connected by route to the capital' + (f" (a route build we can do: {P.short(rb[0][1])})" if rb else ''))
         return ', '.join(why) or 'not connected'
 
     def resource_block(self, r, unit=False):
@@ -167,7 +172,7 @@ class Reach:
         if not f: return f"{P.short(x)}, not founded yet (tech {P.short(self.R.rec(x).get('TechPrereq') or '?')})"
         incities = any(x in c['religions'] for c in self.S['cities'])
         if r.get('StateReligion') not in (None, 'NONE') and self.me.get('stateReligion') != x: return f"{P.short(x)} as our state religion"
-        return None if incities else f"{P.short(x)} in the city (founded turn {f.get('turn')}, not in our cities)"
+        return None if incities else f"{P.short(x)} in the city (founded turn {f.get('turn')}, not in our cities)"   # per city: city_blocks
 
     def city_blocks(self, t, r, c):
         out = []
@@ -177,6 +182,9 @@ class Reach:
         for e in lst(r.get('PrereqBuildingClasses')):
             if isinstance(e, dict) and e.get('iNumBuildingNeeded', 0) > len(self.mybuildings.get(e['BuildingClassType'], set())):
                 out.append(f"{e['iNumBuildingNeeded']} {P.short(e['BuildingClassType'])} in the empire")
+        rel = r.get('PrereqReligion')
+        if rel not in (None, 'NONE') and rel in self.founded and rel not in c['religions'] and any(rel in x['religions'] for x in self.S['cities']):
+            out.append(f"{P.short(rel)} in the city (a missionary, or spread)")
         mp = self.map.get((c['x'], c['y'])) or {}
         if r.get('bRiver') and not mp.get('river'): out.append('a river')
         if r.get('bWater') and not mp.get('coastal'): out.append('the coast')
@@ -203,6 +211,11 @@ class Reach:
         for key in ('CommerceChanges', 'ObsoleteSafeCommerceChanges'):
             for i, x in enumerate(lst(r.get(key))[:3]): com[i] += int(x or 0)
         happy = int(r.get('iHappiness') or 0); health = int(r.get('iHealth') or 0)
+        srh = int(r.get('iStateReligionHappiness') or 0)
+        if srh:
+            rt = r.get('ReligionType')
+            if self.me.get('stateReligion') == rt: happy += srh
+            else: notes.append(f"happy +{srh} only with {P.short(rt)} as state religion (we have {P.short(self.me.get('stateReligion') or 'NONE')})")
         for e in lst(r.get('BonusHappinessChanges')):
             if isinstance(e, dict) and e.get('BonusType') in self.connected: happy += int(e.get('iHappinessChange') or 0)
         for e in lst(r.get('BonusHealthChanges')):
