@@ -1363,5 +1363,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P46",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The play seat's military tooling, built after the user's review (unit stats not decisive in the build menu; stacks, ships and combat needed for a conquest): the DLL exports what the game shows a player about the units it sees (promotions, damage, fortify turns), city defence with and without buildings, river crossings per plot, and for each military group and ship the path turns (as if at war) to the plots next to each foreign city within 25 plots, and answers the query combatcheck (the game's getCombatOdds and strengths for every pair of units the seat sees); combat.py ports maxCombatStr, getCombatOdds and the Lead-From-Behind odds and equals the game on every pair checked (g5 turn 325: 1323 pairs; g2 turn 275: 174; g10 turn 159: 61); army.py ranks units by role against the units seen; war.py shows each foreign city as a target with reach, odds and expected attacks, and our stacks; the overview's build line shows hammers and city-defence odds; selftest compares combat.py with combatcheck in a fork; resume.py accepts fields a newer build adds. Also the fixes found with the reach screen: worker jobs that drop a resource or lower a yield are flagged and not scheduled; reach.py names the route build available, checks religion per city, adds the special building's tech and state-religion happiness. The DLL change adds exports and a query only. Arm a: build play-main19 (this commit's HarnessPlay.cpp); arm b: build play-main18; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
