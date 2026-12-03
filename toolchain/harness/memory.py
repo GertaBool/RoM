@@ -10,14 +10,19 @@ memory.json:
   turn                    the turn of the last update
   plots   "x,y": {revealed, seen, owner, improvement, route, city, area}   seen = the last turn the plot was visible
                                                                            (null if never visible since the memory began)
-  cities  "x,y": {owner, name, size, seen}                                 foreign cities, size when last seen
+  cities  "x,y": {owner, name, size, defense, defenseNoBuildings, seen, defenders: [unit, ...], defendersSeen}
+                                                                           foreign cities as last seen: size and
+                                                                           defence when the plot was visible, and the
+                                                                           units on it then (each as the state gives a
+                                                                           foreign unit: owner, type, promotions,
+                                                                           damage, fortifyTurns, str), with that turn
   units   "x,y": {seen, units: [[owner, type, strength], ...]}             foreign units on the plot when last seen
 A plot's other fields are as the state's map gives them (the revealed improvement, route and owner).
 """
 import json, os, re, sys
 
 F = ('x', 'y', 'terrain', 'kind', 'feature', 'river', 'bonus', 'improvement', 'route', 'owner', 'food', 'hammers', 'commerce',
-     'coastal', 'fresh', 'canFound', 'city', 'visible', 'area', 'builds')
+     'coastal', 'fresh', 'canFound', 'city', 'visible', 'area', 'builds', 'riverCross')   # the state's map rows, in order
 
 
 def path(play):
@@ -35,7 +40,7 @@ def update(play, n):
     M = load(play)
     T = S['game']['turn']
     for raw in S['map']['plots']:
-        p = dict(zip(F if len(raw) == len(F) else F[:-2] + ('builds',), raw))
+        p = dict(zip(F, raw))            # by position: rows of older states end earlier (no riverCross)
         k = f"{p['x']},{p['y']}"
         m = M['plots'].setdefault(k, {'revealed': T, 'seen': None})
         if p['visible'] or 'owner' not in m:
@@ -45,7 +50,11 @@ def update(play, n):
         k = f"{c['x']},{c['y']}"
         e = M['cities'].setdefault(k, {})
         e.update(owner=c['owner'], name=c['name'])
-        if 'size' in c: e.update(size=c['size'], seen=T)
+        if 'size' in c:
+            e.update(size=c['size'], seen=T, defense=c.get('defense'), defenseNoBuildings=c.get('defenseNoBuildings'))
+            # the plot is visible: what stands on it now replaces what was remembered
+            e['defenders'] = [dict(u) for u in S['foreignUnits'] if (u['x'], u['y']) == (c['x'], c['y']) and u['owner'] == c['owner']]
+            e['defendersSeen'] = T
     vis = {k for k, m in M['plots'].items() if m.get('seen') == T}
     for k in [k for k in M['units'] if k in vis]: del M['units'][k]     # seen again: replaced by what is there now
     for u in S['foreignUnits']:

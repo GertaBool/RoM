@@ -30,6 +30,7 @@ class Rules:
         self.FORT, self.MAXFORT = d('FORTIFY_MODIFIER_PER_TURN'), d('MAX_FORTIFY_TURNS')
         self.HILLS, self.RIVER, self.AMPHIB = d('HILLS_EXTRA_DEFENSE'), d('RIVER_ATTACK_MODIFIER'), d('AMPHIB_ATTACK_MODIFIER')
         self.MAXHP, self.CITY_BARB = d('MAX_HIT_POINTS'), d('CITY_BARBARIAN_DEFENSE_MODIFIER')
+        self._odds_cache = {}
         h = R.rec(handicap)
         self.animal_h, self.animal_ai = int(h.get('iAnimalBonus') or 0), int(h.get('iAIAnimalBonus') or 0)
         self.barb_h, self.barb_ai = int(h.get('iBarbarianBonus') or 0), int(h.get('iAIBarbarianBonus') or 0)
@@ -144,7 +145,16 @@ class Rules:
 
     # ------------------------------------------------------------------ getCombatOdds (LFB)
     def odds(self, a, d, dplot):
-        """Per mille, the attacker's chance to win (getCombatOdds; withdrawal not counted, as in the game)."""
+        """Per mille, the attacker's chance to win (getCombatOdds; withdrawal not counted, as in the game). Memoized on what
+        the result depends on: each unit's type, promotions, damage, fortify turns, owner, barbarian and animal flags, and
+        the plot."""
+        k = (_ukey(a), _ukey(d), tuple(sorted((x, str(y)) for x, y in dplot.items())) if dplot else None)
+        c = self._odds_cache.get(k)
+        if c is None:
+            c = self._odds_cache[k] = self._odds(a, d, dplot)
+        return c
+
+    def _odds(self, a, d, dplot):
         As, Af = self.curr_str(a), self.firepower(a)
         Ds, Df = self.curr_str(d, dplot, a), self.firepower(d, dplot, a)
         if As + Ds <= 0: return None
@@ -163,6 +173,22 @@ class Rules:
         aL = 0 if DA['fsImmune'] else AA['fs']; aH = 0 if DA['fsImmune'] else AA['fs'] + AA['cfs']
         dL = 0 if AA['fsImmune'] else DA['fs']; dH = 0 if AA['fsImmune'] else DA['fs'] + DA['cfs']
         return lfb_odds(aL, aH, dL, dH, nA, nD, aodds, self.DIE)
+
+
+def can_defend(R, u, water):
+    """CvUnit::canDefend on a plot: a unit that can fight, in its own domain (LAND_UNITS_CAN_ATTACK_WATER_CITIES 0 in
+    this mod: a ship in a land city does not defend it, nor a land unit at sea)."""
+    r = R.rec(u['type'])
+    if not int(r.get('iCombat') or 0): return False
+    if r.get('bCanMoveAllTerrain'): return True
+    if int(R.rec('LAND_UNITS_CAN_ATTACK_WATER_CITIES').get('iDefineIntVal') or 0): return True
+    dom = r.get('Domain')
+    return (dom == 'DOMAIN_SEA') == bool(water) if dom in ('DOMAIN_SEA', 'DOMAIN_LAND', 'DOMAIN_IMMOBILE') else False
+
+
+def _ukey(u):
+    return (u['type'], tuple(sorted(u.get('promotions', []))), u.get('damage', 0), min(u.get('fortifyTurns', 0), 5), u.get('owner'),
+            bool(u.get('barbarian')), bool(u.get('animal')), bool(u.get('human')))
 
 
 EXTRA, STEP = 32, 16

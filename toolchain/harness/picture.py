@@ -110,13 +110,20 @@ class Picture:
             if u.get('mission') == 'MISSION_BUILD': busy[(u['x'], u['y'])] = u['id']
             elif u.get('mission') == 'MISSION_MOVE_TO' and 'toX' in u: busy[(u['toX'], u['toY'])] = u['id']
         self.busy = busy
+        # at war, no job within 2 plots of an enemy fighter (as operations.orders): a worker there is lost
+        war = {p['id'] for p in self.S['players'] if p.get('atWar')} | {50}
+        foes = [(f['x'], f['y']) for f in self.S.get('foreignUnits', []) if (f['owner'] in war or f.get('atWar')) and f.get('str', 0) > 0]
+        unsafe = lambda xy: any(self.sc.dist(xy, f) <= 2 for f in foes)
         for u in self.S['units']:
             ui = self.R.rec(u['type'])
             if not ui.get('iWorkRate') or ui.get('Domain') != 'DOMAIN_LAND' or u.get('automated'): continue
+            # workers only: fighters that can build (camps and tracks, in this mod) stay with their task, as operations.orders keeps them
+            if ui.get('DefaultUnitAI') != 'UNITAI_WORKER': continue
             paths = {(q[0], q[1]): q[2] for q in u.get('paths', [])}
             for xy, (c, p) in cityplots.items():
                 if xy not in paths or xy == (c['x'], c['y']): continue
                 if busy.get(xy, u['id']) != u['id']: continue
+                if unsafe(xy): continue
                 can = {(b.get('BuildType') if isinstance(b, dict) else b) for b in (ui.get('Builds') or [])}
                 for b in p.get('builds') or []:
                     if not b.get('now') or not b.get('stages') or b.get('turns', -1) < 0: continue

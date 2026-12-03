@@ -27,9 +27,13 @@ def main():
         raise SystemExit(f'a harness for {root} is running')
     vs = F.views(old)
     answered = [k for k in vs if os.path.exists(os.path.join(old, f'reply.{k}.txt'))]
-    if not answered: raise SystemExit('no answered view to resume from')
-    last = max(answered)                     # the state of view last+1 is what the game holds after its orders
-    target = last + 1 if os.path.exists(os.path.join(old, f'state.{last + 1}.json')) else last
+    if answered:
+        last = max(answered)                 # the state of view last+1 is what the game holds after its orders
+        target = last + 1 if os.path.exists(os.path.join(old, f'state.{last + 1}.json')) else last
+    else:
+        # nothing answered since the folder began (a resume, then a stop): the first view's state is the game's
+        if not os.path.exists(os.path.join(old, 'state.0.json')): raise SystemExit('no view with a state to resume from')
+        last, target = -1, 0
     T = F.state_turn(old, target)
     snaps = sorted(int(m.group(1)) for f in os.listdir(root) for m in [re.match(r'run\.jsonl\.t(\d+)\.game$', f)] if m)
     snaps = [t for t in snaps if t <= T and os.path.exists(os.path.join(root, f'run.jsonl.t{t}.init'))]

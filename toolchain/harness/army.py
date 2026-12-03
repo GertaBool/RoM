@@ -100,6 +100,77 @@ class Army:
         out.sort(key=lambda x: -(x[4] - x[3]))
         return out
 
+    def defence(self, threshold=0.05, horizon=(1, 3)):
+        """Per city of ours, for each horizon h in turns: the foreign units of players we are at war with (and barbarians)
+        that can reach it within h turns by the AI's own reach rule (CvPlayerAI::AI_getEnemyPlotStrength with bTestMoves:
+        plot distance <= h x (moves + 1 if the unit stands on a route)), the chance they take the city attacking it in turn
+        with our defenders as they stand (forecast.assault, fortify turns and damage as they are), and the fewest fresh
+        units of our best defender type trainable now that bring that chance to the threshold or below.
+        [(city, h, attackers, defenders, p_fall, (unit type, n) or None)]."""
+        import forecast as FC
+        S, R = self.S, self.R
+        war = {p['id'] for p in S['players'] if p.get('atWar')} | {50}
+        mp = self.sc.plots() or {}
+        enemies = [dict(u) for u in S.get('foreignUnits', []) if (u['owner'] in war or u.get('atWar')) and R.rec(u['type']).get('Domain') == 'DOMAIN_LAND'
+                   and self.C.attrs(u)['base'] > 0 and not self.C.attrs(u)['onlyDef']]
+        land = [c for c in self.candidates() if c[4] is None and R.rec(c[0]).get('Domain') == 'DOMAIN_LAND' and R.rec(c[0]).get('iCombat')]
+        out = []
+        for c in S['cities']:
+            pl = C.plot_of(S, R, c['x'], c['y'], self.seat)
+            if pl is None: continue
+            mine = [dict(u, owner=self.seat) for u in S['units'] if (u['x'], u['y']) == (c['x'], c['y']) and C.can_defend(R, u, False)]
+            for h in horizon:
+                att = []
+                for e in enemies:
+                    on_route = bool((mp.get((e['x'], e['y'])) or {}).get('route'))
+                    if self.sc.dist((e['x'], e['y']), (c['x'], c['y'])) <= h * (int(R.rec(e['type']).get('iMoves') or 1) + (1 if on_route else 0)):
+                        att.append(e)
+                if not att:
+                    out.append((c, h, [], mine, 0.0, None)); continue
+                pf = FC.assault(self.C, att, mine, pl, keep=64)['capture'] if mine else 1.0
+                need = None
+                if pf > threshold and land:
+                    best = None
+                    for cd in land:
+                        for k in range(1, 9):
+                            extra = [dict(self.fresh(cd[0]), fortifyTurns=0) for _ in range(k)]
+                            if FC.assault(self.C, att, mine + extra, pl, keep=64)['capture'] <= threshold:
+                                if best is None or k * cd[1] < best[1] * best[2]: best = (cd[0], k, cd[1])
+                                break
+                    need = (best[0], best[1]) if best else ('more than 8 of any unit we can train', 0)
+                out.append((c, h, att, mine, pf, need))
+        return out
+
+    def fieldable(self, owners=None):
+        """The land fighters each rival can field with the techs we know it has (our techs, less those it lacks, plus those
+        it has that we lack: the diplomacy figures), its civilization's own units in place of the defaults, and none
+        that needs a building its civilization cannot build; resources not checked (we cannot see them). Fresh units, no promotions. {player id: [unit dict, ...]}"""
+        S, R = self.S, self.R
+        mine = set(S['me']['techs'])
+        out = {}
+        for p in S['players']:
+            if owners is not None and p['id'] not in owners: continue
+            techs = (mine - {t['tech'] for t in p.get('techsWeHave', [])}) | {t['tech'] for t in p.get('techsTheyHave', [])}
+            civ = R.rec(p['civ'])
+            repl = {x['UnitClassType']: x['UnitType'] for x in (civ.get('Units') or []) if isinstance(x, dict)}
+            brepl = {x['BuildingClassType']: x['BuildingType'] for x in (civ.get('Buildings') or []) if isinstance(x, dict)}
+            units = []
+            for t, (kind, r) in R.recs.items():
+                if kind != 'UnitInfo' or r.get('Domain') != 'DOMAIN_LAND' or not int(r.get('iCombat') or 0) or int(r.get('iCost') or 0) <= 0: continue
+                cls = r.get('Class')
+                if cls in repl and repl[cls] != t: continue
+                if cls not in repl and R.rec(cls).get('DefaultUnit') != t: continue
+                if r.get('PrereqReligion') not in (None, 'NONE') or r.get('PrereqCorporation') not in (None, 'NONE'): continue
+                pb = r.get('PrereqBuilding')
+                if pb not in (None, 'NONE', ''):          # a building only another civilization has (Rome's Senate for the Praetorian)
+                    bcls = R.rec(pb).get('BuildingClass')
+                    if brepl.get(bcls, R.rec(bcls).get('DefaultBuilding')) != pb: continue
+                need = [x for x in [r.get('PrereqTech')] + [y for y in (r.get('TechTypes') or []) if isinstance(y, str)] if x not in (None, 'NONE')]
+                if all(x in techs for x in need) and r.get('ObsoleteTech') not in techs:
+                    units.append(dict(type=t, promotions=[], damage=0, fortifyTurns=0, owner=p['id']))
+            out[p['id']] = units
+        return out
+
     def roles(self, units):
         """[(label, moves, escort, siege, bombard, annihilator, blitz, withdraw, counters, countered_by)] for each unit dict
         given (a fresh candidate or one of ours with its promotions). Every figure is a game quantity, not a blend:
@@ -114,6 +185,7 @@ class Army:
           counters    the unit's +% against unit types (UnitCombatMods, UnitClassAttackMods)
           countered_by foreign unit types seen with a +% against this unit's type"""
         S, R = self.S, self.R
+        self._extra = {}
         F = self.foreign()
         fcity = {(c['x'], c['y']): c for c in S['foreignCities']}
         att = [f[1] for f in F if self.C.attrs(f[1])['base'] > 0 and not self.C.attrs(f[1])['onlyDef'] and R.rec(f[1]['type']).get('Domain') == 'DOMAIN_LAND']
@@ -121,8 +193,14 @@ class Army:
         cities = {}
         for f in F:
             for xy in f[3]:
-                if xy in fcity: cities.setdefault(xy, []).append(f[1])
+                if xy in fcity and C.can_defend(R, f[1], False): cities.setdefault(xy, []).append(f[1])
         open_plot = dict(terrain='TERRAIN_GRASS', feature=None, hills=False, improvement=None, is_city=False, water=False, river_crossing=False, amphibious=False)
+        war = [p['id'] for p in S['players'] if p.get('atWar')]
+        fld = [u for us in self.fieldable(war).values() for u in us]
+        f_att = [u for u in fld if not self.C.attrs(u)['onlyDef']]
+        # a city of theirs as we have seen them: the average defence of their cities seen, fortified defenders
+        defs = [c.get('defense') or 0 for c in S['foreignCities'] if c['owner'] in war and 'size' in c]
+        city_plot = dict(open_plot, is_city=True, city_defense=(sum(defs) // len(defs)) if defs else 0, city_defense_nb=0)
         out = []
         for u in units:
             r = R.rec(u['type']); A = self.C.attrs(u)
@@ -140,6 +218,11 @@ class Army:
             col = int(r.get('iCollateralDamage') or 0) * int(r.get('iCollateralDamageMaxUnits') or 0) if r.get('iCollateralDamage') else 0
             cnt = [f"+{v}% {short(k)}" for k, v in A['ucMod'].items() if v > 0] + [f"+{v}% {short(k)}" for k, v in A['clsAtt'].items() if v > 0]
             by = sorted({short(x['type']) for x in att if self.C.attrs(x)['ucMod'].get(A['combat'], 0) > 0 or self.C.attrs(x)['clsAtt'].get(A['cls'], 0) > 0})
+            fesc = min((1000 - self.C.odds(a, d, open_plot) for a in f_att), default=None)
+            fsg = min((self.C.odds(u, dict(x, fortifyTurns=5), city_plot) for x in fld), default=None) if not A['onlyDef'] else None
+            ai = (self.S['me'].get('aiUnitValue') or {}).get(u['type'], {})
+            aitop = ', '.join(f"{k.replace('UNITAI_', '').lower()} {v}" for k, v in sorted(ai.items(), key=lambda kv: -kv[1]) if k != 'UNITAI_EXPLORE')[:60]
+            self._extra[id(u)] = (None if fesc is None else fesc // 10, None if fsg is None else fsg // 10, aitop)
             out.append((u, int(r.get('iMoves') or 0), None if esc is None else esc // 10, (sum(sg) // len(sg) // 10) if sg else None,
                         int(r.get('iBombardRate') or 0), col, (sum(bl) // len(bl) // 10) if bl else None, int(r.get('iWithdrawalProb') or 0), cnt, by))
         return out
@@ -202,7 +285,7 @@ class Army:
         cities = {}
         for f in F:
             for xy in f[3]:
-                if xy in fcity: cities.setdefault(xy, []).append(f[1])
+                if xy in fcity and C.can_defend(self.R, f[1], False): cities.setdefault(xy, []).append(f[1])
         if not cities: L.append('  no defender seen in a foreign city (visible foreign cities: ' + str(sum(1 for c in S['foreignCities'] if 'size' in c)) + ')')
         else:
             heads = sorted(cities.items())[:6]
@@ -219,8 +302,17 @@ class Army:
                 rows.append((sum(x or 0 for x in o), cd, o))
             rows.sort(key=lambda x: -x[0])
             for _, cd, o in rows: L.append(row(cd, 'win ' + ' '.join(f"{chr(65 + i)}{x}" for i, x in enumerate(o))))
+        L.append(f"\nDEFENCE (per city: enemies at war that can reach it within 1 and 3 turns by the AI's reach rule; the chance they take it attacking in turn"
+                 " against our defenders as they stand (forecast.py); the fewest fresh units of one type we can train now that bring it to 5% or below)")
+        for c, h, att, mine, pf, need in self.defence():
+            if not att: continue
+            nm_ = c['name'].replace('TXT_KEY_CITY_NAME_', '').title()
+            L.append(f"  {nm_} within {h} turn(s): {len(att)} attacker(s) ({', '.join(sorted({short(a['type']) for a in att}))}) against {len(mine)} defender(s): "
+                     f"falls {pf:.0%}" + (f"; NEEDS {need[1]} {short(need[0])}" if need and need[1] else (f"; NEEDS {need[0]}" if need else '')))
         L.append('\nROLES (game quantities, % unless marked; definitions in army.py roles(); - = nothing seen to measure against)')
-        L.append(f"  {'unit':28s} mv escort siege bomb annihil blitz wdraw  counters / countered by")
+        L.append("  escort/siege: against the units seen; F.esc/F.sie: against what the rivals at war can field with their known techs"
+                 " (fresh units; their cities at the average defence seen, defenders fortified); AI: CvPlayerAI::AI_unitValue by role")
+        L.append(f"  {'unit':28s} mv escort siege F.esc F.sie bomb annihil blitz wdraw  counters / countered by; AI")
         ours = {}
         for u in self.S['units']:
             if self.R.rec(u['type']).get('iCombat'): ours.setdefault((u['type'], tuple(sorted(u.get('promotions', [])))), []).append(u)
@@ -230,7 +322,20 @@ class Army:
         names = {id(u): nmx for nmx, u in pool}
         f = lambda x: '-' if x is None else str(x)
         for u, mv, esc, sg, bomb, col, bl, wd, cnt, by in rows:
-            L.append(f"  {names[id(u)][:28]:28s} {mv:2d} {f(esc):>6s} {f(sg):>5s} {bomb:4d} {col:6d}hp {f(bl):>5s} {wd:5d}  {', '.join(cnt) or '-'} / {', '.join(by) or '-'}")
+            fe, fs, ai = self._extra.get(id(u), (None, None, ''))
+            L.append(f"  {names[id(u)][:28]:28s} {mv:2d} {f(esc):>6s} {f(sg):>5s} {f(fe):>5s} {f(fs):>5s} {bomb:4d} {col:6d}hp {f(bl):>5s} {wd:5d}  {', '.join(cnt) or '-'} / {', '.join(by) or '-'}" + (f"; AI {ai}" if ai else ''))
+        # counters: for each enemy unit type seen or fieldable, our unit types with a bonus against it
+        seen_t = [f[1]['type'] for f in self.foreign() if self.R.rec(f[1]['type']).get('Domain') == 'DOMAIN_LAND']
+        fld_t = [u['type'] for us in self.fieldable([p['id'] for p in self.S['players'] if p.get('atWar')]).values() for u in us]
+        enemy_types = sorted(set(seen_t + fld_t))
+        L.append('\nCOUNTERS (land types seen from any player, or fieldable by players at war: our candidates with a bonus against each, and its bonuses against ours)')
+        ourt = {u['type'] for _, u in pool}
+        for et in enemy_types:
+            E = self.C.attrs(dict(type=et, promotions=[]))
+            vs = [f"{short(t)} +{v}%" for t in ourt for k, v in list(self.C.attrs(dict(type=t, promotions=[]))['ucMod'].items()) if k == E['combat'] and v > 0] + \
+                 [f"{short(t)} +{v}%" for t in ourt for k, v in list(self.C.attrs(dict(type=t, promotions=[]))['clsAtt'].items()) if k == E['cls'] and v > 0]
+            it = [f"+{v}% {short(k)}" for k, v in E['ucMod'].items() if v > 0 and any(self.C.attrs(dict(type=t, promotions=[]))['combat'] == k for t in ourt)]
+            L.append(f"  {short(et):18s} str {E['base']:2d}: beaten by {', '.join(sorted(set(vs))) or '-'}; it has {', '.join(it) or '-'}")
         L.append('  (* not trainable now: see the lists above for what it lacks)')
         L.append('\nUPGRADES (each upgrade the game offers, the unit with its promotions in its plot: lowest chance to hold against the attackers seen, now and after; gold)')
         ups = self.upgrades()

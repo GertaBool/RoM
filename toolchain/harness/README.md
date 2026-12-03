@@ -174,6 +174,10 @@ The other seats stay AI. Works in scenario and save mode; in save mode the seat 
   revealed foreign cities (size and defence, with and without buildings, only while seen);
 - for each military group's head and each ship that fights or carries: the game's path turns (as if at war,
   MOVE_DECLARE_WAR) to the nearest plot next to each foreign city revealed within 25 plots (`cityPaths`);
+- the events since the last view (`events`; before play-main21 the view cleared them before the state was written,
+  so the state's were always empty);
+- how the AI rates each unit our cities can train, role by role (`me.aiUnitValue`: `CvPlayerAI::AI_unitValue` per
+  `UnitAI` with a value above 0);
 - in the map, per plot, the directions whose crossing is a river crossing (`riverCross`, bit d for DirectionTypes d);
 - the combat and war events of the seat since the last view;
 - on the first view, and on request, a map of revealed plots and an ownership map.
@@ -548,6 +552,8 @@ regression check, next to game outcomes and human play.
 | `play_screens.py`, `whatif.py`, `battery.py`, `battery.sh` | The play seat's screens, what-if sums and order battery |
 | `fork.py`, `newgame.sh`, `check_scenario.py`, `guide.py`, `selftest.py`, `GUIDE.md` | The decision package: plan forks, game start with the scenario check and the game's guide, the package's self-test, the guide |
 | `journal.py`, `yardstick.py` | The game's journal (trajectory, beliefs with their contradicting conditions, the plan, the sweep every 10 turns) and the yardstick against the logged human games |
+| `forecast.py` | Assault forecast: each fight's outcome distribution round by round (resolveCombat), collateral (collateralCombat), the defender the game picks (Lead From Behind), chained over a stack: capture chance, expected losses |
+| `autoplay.py` | Supervised turns: routine orders, stops when the player must look (`test_autoplay.py`) |
 | `combat.py` | The game's combat odds from the records: CvUnit::maxCombatStr, currCombatStr, currFirepower, getCombatOdds and the Lead-From-Behind odds, ported; `combat.py check` compares with a `combatcheck` answer |
 | `army.py` | The army screen: units by role against the units seen, with combat.py's odds |
 | `war.py` | The war screen: targets, reach by path turns, attack odds and expected attacks, our stacks |

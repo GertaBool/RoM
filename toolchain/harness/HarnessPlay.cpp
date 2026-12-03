@@ -43,6 +43,7 @@ namespace
 {
 	int g_iSeat = -1;
 	std::string g_events;           // events since the last view
+	std::string g_lastEvents;       // the events the last view showed: the state, written after the view, carries them
 	bool g_bAlert = false;          // something a player must look at (auto stops)
 	std::set<int> g_seenForeign;    // foreign military units near the seat at the last interrupt check
 	bool g_bMapShown = false;
@@ -671,6 +672,7 @@ extern "C" __declspec(dllexport) int HH_playView(char* szBuf, int iSize, int bFu
 
 	appendOptions(s);
 	if (!g_events.empty()) s << "EVENTS\n" << g_events;
+	g_lastEvents = g_events;        // the view clears the list; the state is written after it
 	g_events.clear();
 	g_bAlert = false;
 
@@ -2170,6 +2172,29 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 		JArr cr; for (int r = 0; r < GC.getNumReligionInfos(); ++r) if (k.canConvert((ReligionTypes)r)) cr.s(GC.getReligionInfo((ReligionTypes)r).getType());
 		me.add("canConvert", cr.str());
 	}
+	// How the AI rates each unit our cities can train, role by role: CvPlayerAI::AI_unitValue(unit, UnitAI, area of the
+	// capital) for every UnitAI type with a value above 0 (the function the AI's production, upgrades and conscription
+	// choose by). {"UNIT_X": {"UNITAI_ATTACK": v, ...}, ...}
+	{
+		std::set<int> trainable;
+		int iLoopC;
+		for (CvCity* pc = k.firstCity(&iLoopC); pc != NULL; pc = k.nextCity(&iLoopC))
+			for (int u = 0; u < GC.getNumUnitInfos(); ++u) if (pc->canTrain((UnitTypes)u)) trainable.insert(u);
+		CvCity* pCap = k.getCapitalCity();
+		CvArea* pArea = pCap != NULL ? pCap->area() : NULL;
+		JObj av;
+		for (std::set<int>::iterator it = trainable.begin(); it != trainable.end(); ++it)
+		{
+			JObj e; bool bAny = false;
+			for (int a = 0; a < NUM_UNITAI_TYPES; ++a)
+			{
+				const int v = k.AI_unitValue((UnitTypes)*it, (UnitAITypes)a, pArea);
+				if (v > 0) { e.n(GC.getUnitAIInfo((UnitAITypes)a).getType(), v); bAny = true; }
+			}
+			if (bAny) av.add(tn(*it, "unit").c_str(), e.str());
+		}
+		me.add("aiUnitValue", av.str());
+	}
 	me.s("era", GC.getEraInfo((EraTypes)k.getCurrentEra()).getType()).n("score", g.getPlayerScore((PlayerTypes)g_iSeat)).n("power", k.getPower());
 	me.n("population", k.getTotalPopulation()).n("cities", k.getNumCities());
 	// the player's commerce of every kind after modifiers (CvPlayer::calculateTotalCommerce), as the war log's M lines give it
@@ -2260,7 +2285,7 @@ extern "C" __declspec(dllexport) int HH_playState(char* szBuf, int iSize)
 	root.add("map", mapJson());
 	root.add("routes", routesJson());
 	root.add("military", militaryJson());
-	root.s("events", g_events);
+	root.s("events", g_lastEvents);
 
 	const std::string sOut = root.str();
 	const int n = std::min((int)sOut.size(), iSize - 1);

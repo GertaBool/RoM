@@ -5,6 +5,8 @@ usage: selftest.py <game root> <records.json> [--no-fork]
   (run with the toolchain environment, as fork.py; the game must be waiting at a view of the seat)
 
 Checks, each reported pass/FAIL with what it compared:
+  autoplay    test_autoplay.py: autoplay.py's routine orders and reasons to stop, on constructed states and on g10's turns
+              167-169 (it must stop the turn before Athens fell)
   screens     every screen renders from every state in play/ (old states without the map included)
   state       the latest state: the active player is the seat (the shown yields of unowned plots are computed for it), it
               has the map, and every city plot's builds carry worker turns
@@ -18,11 +20,14 @@ Checks, each reported pass/FAIL with what it compared:
   settle      if the seat has a unit that founds cities: a fork orders 'settle' to the first site the sites screen lists, and
               the city must stand there by the turn after the path's turns
   sizes       the game's numbers for the next sizes, at today's size, equal the city's own threshold, angry citizens and food
-  memory      memory.json holds every revealed plot, and those visible now are marked seen this turn
+  memory      memory.json holds every revealed plot, those visible now are marked seen this turn, and every foreign city
+              visible now is remembered with this turn's defenders
   canfound    in a fork: canfound agrees with the map's foundable flag on a sample of revealed land plots
   connected   in a fork: connected agrees with each city's own connection flag
   combat      in a fork: for every pair of units the seat sees, combat.py's strengths, firepower and odds equal the game's
               (the order combatcheck: getCombatOdds, currCombatStr, currFirepower)
+  forecast    the forecast's fight model (forecast.py, round by round as resolveCombat) within 10 per mille of the game's
+              odds for every pair combatcheck gives, attackers with a combat limit apart
   path        in a fork: a land unit is moved after its path is asked, and stands at each turn's predicted end plot
   schedule    in a fork: an idle worker's first two scheduled jobs (operations.py) stand on their plots on the predicted turns
   trade       each city's current trade partners' profits (as updateTradeRoutes ranks them) sum to its trade profit
@@ -78,6 +83,10 @@ def main():
                 M = __import__(mod)
                 getattr(M, cls)(R, st, play).text()
             except Exception as ex: bad.append(f'state {n} {mod}: {type(ex).__name__}: {ex}')
+    # autoplay: its decisions (routine orders, reasons to stop), on constructed states and g10's turns 167-169
+    ta = subprocess.run([sys.executable, os.path.join(H, 'test_autoplay.py'), rec], capture_output=True, text=True)
+    last = [l for l in (ta.stdout + ta.stderr).split('\n') if l.startswith('Ran ') or l.startswith('OK') or l.startswith('FAILED')]
+    check('autoplay', ta.returncode == 0, ' '.join(last) or (ta.stdout + ta.stderr)[-300:])
     check('screens', not bad, f'{len(ns)} states x 15 screens' + (': ' + '; '.join(bad[:5]) if bad else ' rendered'))
     S = P.load_state(play, ns[-1])
     g = S['game']
@@ -128,8 +137,16 @@ def main():
     mpl = S.get('map', {}).get('plots', [])
     miss = [f'{p[0]},{p[1]}' for p in mpl if f'{p[0]},{p[1]}' not in Mm['plots']]
     stale = [f'{p[0]},{p[1]}' for p in mpl if p[17] and Mm['plots'].get(f'{p[0]},{p[1]}', {}).get('seen') != g['turn']]
-    check('memory', Mm['turn'] == g['turn'] and not miss and not stale,
-          f"memory at turn {Mm['turn']} (state turn {g['turn']}): {len(mpl)} plots revealed, {len(miss)} missing, {len(stale)} visible but not marked seen now")
+    # a foreign city visible now is remembered with this turn's defenders, exactly the foreign units of its owner on its plot
+    badd = []
+    for c in S['foreignCities']:
+        if 'size' not in c: continue
+        e = Mm['cities'].get(f"{c['x']},{c['y']}", {})
+        now = sorted((u['type'], u.get('id')) for u in S['foreignUnits'] if (u['x'], u['y']) == (c['x'], c['y']) and u['owner'] == c['owner'])
+        if e.get('defendersSeen') != g['turn'] or sorted((u['type'], u.get('id')) for u in e.get('defenders', [])) != now: badd.append(f"({c['x']},{c['y']})")
+    check('memory', Mm['turn'] == g['turn'] and not miss and not stale and not badd,
+          f"memory at turn {Mm['turn']} (state turn {g['turn']}): {len(mpl)} plots revealed, {len(miss)} missing, {len(stale)} visible but not marked seen now; "
+          f"{sum(1 for c in S['foreignCities'] if 'size' in c)} visible foreign cities, {len(badd)} without this turn's defenders" + (f" {badd[:5]}" if badd else ''))
     # trade: for each city whose current partners are all revealed, their profits sum to the city's trade profit
     badt, nt2 = [], 0
     for e in (S.get('military') or {}).get('trade', []):
@@ -293,7 +310,9 @@ def main():
     land = sorted((p[0], p[1]) for p in mpl if p[3] != 'w')
     sample = rnd.sample(land, min(40, len(land)))
     flag = {(p[0], p[1]): p[15] for p in mpl}
-    unowned = [(p[0], p[1]) for p in mpl if p[9] < 0][:5]     # an unowned plot must be answered 'no', not crash the game
+    # an unowned plot must be answered 'no', not crash the game; visible ones only (the map gives the revealed owner, which
+    # for a plot in the fog may be out of date)
+    unowned = [(p[0], p[1]) for p in mpl if p[9] < 0 and p[17]][:5]
     lines = [f'canfound {x} {y}' for x, y in sample] + [f"connected {c['x']} {c['y']}" for c in S['cities']] + [f'connected {x} {y}' for x, y in unowned]
     mover = next((u for u in S['units'] if u['moves'] > 0 and 'mission' not in u and not u.get('automated') and R.rec(u['type']).get('Domain') == 'DOMAIN_LAND'), None)
     target = None
@@ -345,6 +364,20 @@ def main():
         else:
             nn, bad = CB.compare(R, S0, J)
             check('combat', not bad, f"{nn} pairs of units the seat sees: combat.py's strengths, firepower and odds equal the game's" if not bad else f"{len(bad)} of {nn} differ: {bad[:3]}")
+            # the forecast's fight model (round by round, as resolveCombat) against the game's odds (Lead From Behind
+            # interpolates the round odds in steps of 16 per mille): within 10 per mille, attackers with a combat limit apart
+            # (the odds formula counts reaching the limit, the fight needs one hit past it)
+            import forecast as FCx
+            CRx = CB.Rules(R); Ux = dict(enumerate(J['units'])); far = []; nf = 0
+            for ai, di, godds, *_ in J['pairs']:
+                a, dd = Ux[ai], Ux[di]
+                if CRx.attrs(a)['limit'] < CRx.MAXHP: continue
+                plx = CB.plot_of(S0, R, dd['x'], dd['y'], dd['owner'], (a['x'], a['y']))
+                if plx is None: continue
+                nf += 1
+                w = sum(q for q, o, _, _ in FCx.fight(CRx, a, dd, plx) if o == 'win') * 1000
+                if abs(w - godds) > 10: far.append((a['type'], dd['type'], round(w), godds))
+            check('forecast', not far, f"{nf} fights: the forecast's chance to win is within 10 per mille of getCombatOdds" if not far else f"{len(far)} of {nf} off: {far[:3]}")
         if not target: check('path', True, 'skipped: no idle land unit with moves')
         else:
             m = re.search(r'path \d+ \d+ \d+ -> path for unit \d+ .*?: (\d+) turn\(s\).*?ends of turns:((?: T\d+ \(\d+,\d+\))+)', logq)
