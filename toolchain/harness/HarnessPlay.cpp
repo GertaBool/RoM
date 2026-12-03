@@ -1794,7 +1794,21 @@ namespace
 		o.n("production", pCity->getProduction()).n("productionNeeded", pCity->getOrderQueueLength() > 0 ? pCity->getProductionNeeded() : 0)
 		 .n("productionDiff", pCity->getCurrentProductionDifference(false, false)).n("hammersDiff", pCity->getCurrentProductionDifference(true, false))
 		 .b("foodProduction", pCity->isFoodProduction());
-		JArr tr; for (int u = 0; u < GC.getNumUnitInfos(); ++u) if (pCity->canTrain((UnitTypes)u)) { JObj e; e.s("type", tn(u, "unit")).n("turns", pCity->getProductionTurnsLeft((UnitTypes)u, 0)).n("needed", pCity->getProductionNeeded((UnitTypes)u)).b("food", pCity->isFoodProduction((UnitTypes)u)); tr.add(e.str()); }
+		// per unit: the free experience a unit built here gets (CvCity::getProductionExperience, given only to a unit that
+		// can take a promotion, CvCity::addProductionExperience), the promotions it buys (levels from 1 while the experience
+		// reaches calculateExperience(level), the mod's getExperienceNeeded), and the city's free promotions for its combat type
+		JArr tr; for (int u = 0; u < GC.getNumUnitInfos(); ++u) if (pCity->canTrain((UnitTypes)u)) {
+			JObj e; e.s("type", tn(u, "unit")).n("turns", pCity->getProductionTurnsLeft((UnitTypes)u, 0)).n("needed", pCity->getProductionNeeded((UnitTypes)u)).b("food", pCity->isFoodProduction((UnitTypes)u));
+			const CvUnitInfo& ui = GC.getUnitInfo((UnitTypes)u);
+			if (ui.getCombat() > 0 && ui.getUnitCombatType() != NO_UNITCOMBAT)
+			{
+				const int iXP = pCity->getProductionExperience((UnitTypes)u);
+				int iLevel = 1; while (iXP > 0 && iLevel < 50 && iXP >= calculateExperience(iLevel, (PlayerTypes)g_iSeat)) ++iLevel;
+				e.n("xp", iXP).n("promotionsFromXp", iLevel - 1);
+				JArr fp; for (int p = 0; p < GC.getNumPromotionInfos(); ++p) if (pCity->isFreePromotion((PromotionTypes)p) && GC.getPromotionInfo((PromotionTypes)p).getUnitCombat(ui.getUnitCombatType())) fp.s(GC.getPromotionInfo((PromotionTypes)p).getType());
+				e.add("cityFreePromotions", fp.str());
+			}
+			tr.add(e.str()); }
 		o.add("canTrain", tr.str());
 		JArr cb; for (int b = 0; b < GC.getNumBuildingInfos(); ++b) if (pCity->canConstruct((BuildingTypes)b)) { JObj e; e.s("type", tn(b, "building")).n("turns", pCity->getProductionTurnsLeft((BuildingTypes)b, 0)).n("needed", pCity->getProductionNeeded((BuildingTypes)b)); cb.add(e.str()); }
 		o.add("canBuild", cb.str());

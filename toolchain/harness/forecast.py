@@ -58,7 +58,9 @@ def _fight(CR, a, d, dplot):
     dmgA = max(1, (CR.DAMAGE * (Df + sf)) // (Af + sf))
     dmgD = max(1, (CR.DAMAGE * (Af + sf)) // (Df + sf))
     AA, DA = CR.attrs(a), CR.attrs(d)
-    wd = int(CR.R.rec(a['type']).get('iWithdrawalProb') or 0) / 100.0
+    # CvUnit::withdrawalProbability: the unit's own plus its promotions' iWithdrawalChange (0 for a land unit on water)
+    wd = max(0, int(CR.R.rec(a['type']).get('iWithdrawalProb') or 0)
+             + sum(int(CR.R.rec(p).get('iWithdrawalChange') or 0) for p in a.get('promotions', []))) / 100.0
     limit = AA['limit']
     pD = dodds / die
     aFSlo, aFShi = (0, 0) if DA['fsImmune'] else (AA['fs'], AA['fs'] + AA['cfs'])

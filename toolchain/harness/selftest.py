@@ -314,7 +314,12 @@ def main():
     # for a plot in the fog may be out of date)
     unowned = [(p[0], p[1]) for p in mpl if p[9] < 0 and p[17]][:5]
     lines = [f'canfound {x} {y}' for x, y in sample] + [f"connected {c['x']} {c['y']}" for c in S['cities']] + [f'connected {x} {y}' for x, y in unowned]
-    mover = next((u for u in S['units'] if u['moves'] > 0 and 'mission' not in u and not u.get('automated') and R.rec(u['type']).get('Domain') == 'DOMAIN_LAND'), None)
+    # a human group's move order is cleared at the start of a turn with danger within 2 plots (CvSelectionGroup::doTurn,
+    # AI_getAnyPlotDanger(plot, 2)), and the player orders it again: the mover is the idle land unit farthest from the
+    # foreign units seen, and the move is given again every turn
+    cand = [u for u in S['units'] if u['moves'] > 0 and 'mission' not in u and not u.get('automated') and R.rec(u['type']).get('Domain') == 'DOMAIN_LAND']
+    fus = [(f['x'], f['y']) for f in S.get('foreignUnits', [])]
+    mover = max(cand, key=lambda u: min((max(abs(u['x'] - x), abs(u['y'] - y)) for x, y in fus), default=99)) if cand else None
     target = None
     if mover:
         kind = {(p[0], p[1]): p[3] for p in mpl}
@@ -334,7 +339,8 @@ def main():
     lines.append('combatcheck')
     if target: lines += [f"path {mover['id']} {target[0]} {target[1]}", f"move {mover['id']} {target[0]} {target[1]}"]
     planq = os.path.join(tmp, 'queries.plan')
-    open(planq, 'w').write('name queries\nturns 8\nstart: ' + '; '.join(lines) + '\n')
+    again = ''.join(f"turn {k}: move {mover['id']} {target[0]} {target[1]}\n" for k in range(1, 8)) if target else ''
+    open(planq, 'w').write('name queries\nturns 8\nstart: ' + '; '.join(lines) + '\n' + again)
     fq = F.Fork(root, outd, F.Plan(planq), None, game, point)
     fq.go()
     logq = open(os.path.join(fq.dir, 'plan.log')).read()
@@ -391,7 +397,7 @@ def main():
                     if u: pos[st['game']['turn']] = (u['x'], u['y'])
                 # the end of turn i of the path is where the unit stands at the start of game turn (fork turn + i)
                 wrong = [f"T{i}: predicted {xy}, at {pos.get(point[1] + i)}" for i, xy in ends if pos.get(point[1] + i) != xy]
-                check('path', not wrong, f"unit {mover['id']} to {target}: {m.group(1)} turn(s); the unit stood at every predicted end of turn" if not wrong else '; '.join(wrong))
+                check('path', not wrong, f"unit {mover['id']} to {target}: {m.group(1)} turn(s); the unit stood at every predicted end of turn (the move given again each turn)" if not wrong else '; '.join(wrong))
     shutil.rmtree(tmp, ignore_errors=True)
     return finish()
 

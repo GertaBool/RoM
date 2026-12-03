@@ -6,7 +6,8 @@ and leave the harness running for play.
 usage: resume.py <game root>
   (run with the toolchain environment, as newgame.sh)
 
-The old play folder is moved to play.prev<N>; the new play folder numbers its views from 0 again. An order file the old
+The old play folder is moved to play.prev<N>; the new play folder numbers its views from 0 again. The DLL of the build
+game.json names is copied into the game folder first when it differs (a game moved to a newer build). An order file the old
 harness never answered (no reply file) is dropped: give that order again. memory.json and journal.json stay as they are.
 The seat's state after the replay must equal the state of the last answered view (all of it but the events since the
 last view, and fields a newer build exports that the old state lacks); if not, the harness is stopped and nothing is left running.
@@ -25,6 +26,11 @@ def main():
     if subprocess.run(['pgrep', '-f', f'harness.exe .*'], capture_output=True).stdout and \
        any(root.replace('/', '\\\\') in l or os.path.basename(root) in l for l in subprocess.run(['pgrep', '-af', 'harness.exe'], capture_output=True, text=True).stdout.splitlines()):
         raise SystemExit(f'a harness for {root} is running')
+    # the game's build (game.json) may have changed since the folder was made: its DLL goes in before the harness starts
+    dll = os.path.join(game['build'], 'release', 'CvGameCoreDLL.dll')
+    here = os.path.join(root, 'CvGameCoreDLL.dll')
+    if os.path.exists(dll) and (not os.path.exists(here) or open(dll, 'rb').read() != open(here, 'rb').read()):
+        shutil.copy2(dll, here); print(f"DLL of build {game['build']} copied in")
     vs = F.views(old)
     answered = [k for k in vs if os.path.exists(os.path.join(old, f'reply.{k}.txt'))]
     if answered:

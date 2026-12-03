@@ -178,6 +178,9 @@ The other seats stay AI. Works in scenario and save mode; in save mode the seat 
   so the state's were always empty);
 - how the AI rates each unit our cities can train, role by role (`me.aiUnitValue`: `CvPlayerAI::AI_unitValue` per
   `UnitAI` with a value above 0);
+- per city and trainable fighting unit (from play-main22): the free experience a unit built there gets
+  (`canTrain[].xp`, `CvCity::getProductionExperience`), the promotions it buys (`promotionsFromXp`, the mod's experience
+  levels) and the city's free promotions for its combat type (`cityFreePromotions`);
 - in the map, per plot, the directions whose crossing is a river crossing (`riverCross`, bit d for DirectionTypes d);
 - the combat and war events of the seat since the last view;
 - on the first view, and on request, a map of revealed plots and an ownership map.
