@@ -72,7 +72,7 @@ class Rules(unittest.TestCase):
 
     def test_goal_reached_and_forgotten(self):
         G = {'goals': {'7': [3, 4]}}
-        u = dict(id=7, x=3, y=4, canMove=True)
+        u = dict(id=7, type='UNIT_WARRIOR', x=3, y=4, canMove=True)
         why = A.stop_reasons(R, state(), state(units=[u]), None, G)
         self.assertTrue(any('reached' in w for w in why)); self.assertEqual(G['goals'], {})
 
@@ -83,6 +83,24 @@ class Rules(unittest.TestCase):
         self.assertFalse(A.stop_reasons(R, state(), state(), None, {'goals': {}}, [(c, 3, [1], [], 0.9, None)]))   # 3 turns: shown, not a stop
 
 
+class Idle(unittest.TestCase):
+    def test_idle_workboat_stops_worker_does_not(self):
+        boat = dict(id=5, type='UNIT_WORKBOAT', x=1, y=1, canMove=True, activity='AWAKE')
+        work = dict(id=6, type='UNIT_WORKER', x=1, y=1, canMove=True, activity='AWAKE')
+        why = A.stop_reasons(R, state(), state(units=[boat, work]), None, {'goals': {}})
+        self.assertEqual([w for w in why if w.startswith('idle')], ['idle: 5 WORKBOAT (1,1)'])
+        busy = dict(boat, mission='MISSION_BUILD')
+        self.assertFalse(A.stop_reasons(R, state(), state(units=[busy]), None, {'goals': {}}))
+
+
+class Techs(unittest.TestCase):
+    def test_new_tech_stops(self):
+        a, b = state(), state()
+        a['me']['techs'] = ['TECH_HUNTING']; b['me']['techs'] = ['TECH_HUNTING', 'TECH_SLAVERY']
+        self.assertIn('new tech: SLAVERY', A.stop_reasons(R, a, b, None, {'goals': {}}))
+        self.assertFalse(A.stop_reasons(R, a, a, None, {'goals': {}}))
+
+
 class Orders(unittest.TestCase):
     def test_queue_skips_palace_and_slave_market(self):
         S = state()
@@ -90,11 +108,12 @@ class Orders(unittest.TestCase):
         S['cities'][0]['canBuild'] = [dict(type='BUILDING_PALACE', turns=1), dict(type='BUILDING_SLAVE_MARKET', turns=2), dict(type='BUILDING_WALLS', turns=5)]
         self.assertEqual(A.queue_orders(R, S), ['build 0 WALLS'])
 
-    def test_queue_falls_back_to_a_defender(self):
+    def test_queue_never_picks_a_unit(self):
         S = state()
         S['cities'][0]['queue'] = []
         S['cities'][0]['canTrain'] = [dict(type='UNIT_WARRIOR', turns=2), dict(type='UNIT_SPEARMAN', turns=5), dict(type='UNIT_WORKER', turns=3)]
-        self.assertEqual(A.queue_orders(R, S), ['build 0 SPEARMAN'])
+        self.assertEqual(A.queue_orders(R, S), [])
+        self.assertIn('C0: nothing in production', A.stop_reasons(R, state(), S, None, {'goals': {}}))
 
     def test_promotion_prefers_combat(self):
         S = state(units=[dict(id=1, promoOptions=['PROMOTION_GUERILLA1', 'PROMOTION_COMBAT2'])])

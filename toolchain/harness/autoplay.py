@@ -11,7 +11,8 @@ Routine orders, each turn (functions orders_for and their parts):
   workers      operations.orders: each idle worker's job (resources that do not count first, then the schedule; at war
                no job near an enemy fighter, a worker that close goes to our nearest city)
   queues       a city with nothing in production: up to four of the buildings the game lets it build, cheapest first
-               (not the Palace, not the Slave Market: -2 happiness); with none left, our best defender type
+               (not the Palace, not the Slave Market: -2 happiness); never a unit: with no building left the loop stops
+               (which unit, if any, is the player's choice from what it must answer)
   promotions   a unit with a promotion ready: the next Combat promotion offered, else the first offered
   borders      open borders with every player the overview says would sign
   trades       for each player that would trade: each of the techs it would give ([OK] on the diplomacy screen) for each
@@ -23,6 +24,10 @@ Stops after the turn (function stop_reasons) when:
   - a city of ours would fall to the enemies that can reach it next turn with a chance above 5% (army.Army.defence)
   - gold falls with less than 10 turns of runway
   - a remembered destination is reached
+  - a city has nothing in production after the routine orders (no building left to queue)
+  - a tech was learned (its civics, buildings, units and builds are choices for the player)
+  - a unit is idle (awake, no mission, can move, not automated, not carried) that no routine order covers: land workers
+    get their jobs, a unit with a remembered destination its move; any other (a new Workboat, Settler or fighter) stops
   - the harness did not answer (play.sh: HARNESS EXITED, or no new view)
 Prints one line per turn: turn, gold and its change, research, and why it stopped.
 """
@@ -65,10 +70,6 @@ def queue_orders(R, S, refused=None):
         no = set(refused.get(str(c['id']), []))
         bs = [b['type'].replace('BUILDING_', '') for b in sorted(c['canBuild'], key=lambda b: b['turns'])
               if b['type'] not in SKIP_BUILDINGS and b['type'].replace('BUILDING_', '') not in no][:4]
-        if not bs:
-            tr = [e for e in c['canTrain'] if R.rec(e['type']).get('Domain') == 'DOMAIN_LAND' and R.rec(e['type']).get('iCombat')
-                  and R.rec(e['type']).get('DefaultUnitAI') not in ('UNITAI_EXPLORE',)]
-            if tr: bs = [max(tr, key=lambda e: (int(R.rec(e['type']).get('iCombat') or 0), -e['turns']))['type'].replace('UNIT_', '')]
         if bs: out.append(f"build {c['id']} " + ' '.join(bs))
     return out
 
@@ -155,6 +156,11 @@ def stop_reasons(R, prev, S, play, G, defence=None, viewtext=''):
     if prev is not None and len(prev['cities']) != len(S['cities']):
         out.append(f"cities {len(prev['cities'])} -> {len(S['cities'])}")
     me = S['me']
+    if prev is not None and prev['me'].get('techs') is not None and me.get('techs') is not None:
+        new = sorted(set(me['techs']) - set(prev['me']['techs']))
+        if new: out.append('new tech: ' + ' '.join(P.short(t) for t in new))
+    for c in S['cities']:
+        if not c.get('queue'): out.append(f"{c['name'].replace('TXT_KEY_CITY_NAME_', '').title()}: nothing in production")
     rate = me.get('goldRate')
     if rate is not None and rate < 0 and me['gold'] / -rate < RUNWAY:
         out.append(f"gold {me['gold']} at {rate}/turn: {me['gold'] // -rate} turns left")
@@ -163,6 +169,11 @@ def stop_reasons(R, prev, S, play, G, defence=None, viewtext=''):
         u = units.get(uid)
         if u is None: out.append(f"unit {uid} with a destination is gone"); G['goals'].pop(uid)
         elif (u['x'], u['y']) == (x, y): out.append(f"unit {uid} reached ({x},{y})"); G['goals'].pop(uid)
+    for u in S['units']:
+        if (u.get('head', True) and not u.get('automated') and 'mission' not in u and u.get('activity', 'AWAKE') == 'AWAKE'
+                and u.get('canMove') and 'transport' not in u and str(u['id']) not in G['goals']
+                and R.rec(u['type']).get('DefaultUnitAI') != 'UNITAI_WORKER'):
+            out.append(f"idle: {u['id']} {P.short(u['type'])} ({u['x']},{u['y']})")
     if defence is not None:
         for c, h, att, mine, pf, need in defence:
             if h == 1 and pf > THRESHOLD:

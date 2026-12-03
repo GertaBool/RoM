@@ -27,6 +27,17 @@ import combat as C
 CIVIL = ('UNITAI_MERCHANT', 'UNITAI_MISSIONARY', 'UNITAI_WORKER', 'UNITAI_SETTLE', 'UNITAI_WORKER_SEA', 'UNITAI_SPY', 'UNITAI_EXECUTIVE')
 
 
+def free_promotions(R, S, t, owner):
+    r = R.rec(t)
+    out = [e['PromotionType'] for e in (r.get('FreePromotions') or []) if isinstance(e, dict)]
+    traits = S['me'].get('traits', []) if owner == S['game']['seat'] else next((p.get('traits', []) for p in S['players'] if p['id'] == owner), [])
+    for tr in traits:
+        q = R.rec(tr)
+        if r.get('Combat') in [e['UnitCombatType'] for e in (q.get('FreePromotionUnitCombats') or []) if isinstance(e, dict)]:
+            out += [e['PromotionType'] for e in (q.get('FreePromotions') or []) if isinstance(e, dict)]
+    return sorted(set(out))
+
+
 def short(t):
     return P.short(t) if t else '-'
 
@@ -65,7 +76,11 @@ class Army:
         return out
 
     def fresh(self, t, owner=None):
-        return dict(type=t, promotions=[], damage=0, fortifyTurns=0, owner=self.seat if owner is None else owner)
+        """A new unit of type t for owner (default us), with the promotions it is born with: the unit's FreePromotions and
+        its owner's traits' FreePromotions for the unit's combat type (FreePromotionUnitCombats), from the records. Free
+        experience (civics, buildings) is not counted: it buys a promotion the player picks."""
+        owner = self.seat if owner is None else owner
+        return dict(type=t, promotions=free_promotions(self.R, self.S, t, owner), damage=0, fortifyTurns=0, owner=owner)
 
     def foreign(self):
         """Foreign units seen, grouped: [(key, unit dict, count, plots)]."""
@@ -167,7 +182,7 @@ class Army:
                     if brepl.get(bcls, R.rec(bcls).get('DefaultBuilding')) != pb: continue
                 need = [x for x in [r.get('PrereqTech')] + [y for y in (r.get('TechTypes') or []) if isinstance(y, str)] if x not in (None, 'NONE')]
                 if all(x in techs for x in need) and r.get('ObsoleteTech') not in techs:
-                    units.append(dict(type=t, promotions=[], damage=0, fortifyTurns=0, owner=p['id']))
+                    units.append(dict(type=t, promotions=free_promotions(self.R, self.S, t, p['id']), damage=0, fortifyTurns=0, owner=p['id']))
             out[p['id']] = units
         return out
 
