@@ -1426,5 +1426,26 @@
   "paths": [
    "toolchain/harness/"
   ]
+ },
+ {
+  "id": "P49",
+  "type": "prediction",
+  "line": "harness-play",
+  "hypotheses": [
+   "H14"
+  ],
+  "variable": "completed",
+  "evidence": "runs",
+  "change": "The play seat's supervision and forecasting tools, after the review of g10's losses: autoplay.py (supervised turns: routine orders; stops on combat, war, a city changing hands, a unit lost, a city that would fall next turn with more than 5%, a gold runway under 10 turns, a destination reached, a harness that does not answer; test_autoplay.py, including g10's turns 167 to 169); forecast.py (each fight round by round as CvUnit::resolveCombat, collateral as collateralCombat, the defender as LFBisBetterDefenderThan, chained over a stack: capture chance and expected losses; within 10 per mille of getCombatOdds on every pair checked, combat-limited attackers apart); army.py DEFENCE per city, ROLES against units seen and against what rivals at war can field, the AI's own AI_unitValue by role, COUNTERS; war.py forecast per target, remembered defenders with their age, stack summaries; memory.py keeps each foreign city's defenders with the turn seen (and maps the state's rows by position again); combat.can_defend (ships do not defend land cities) and memoized odds; resume.py resumes a folder with no answered view. The DLL (build play-main21) writes the state's events (the view had cleared them first: the state's were always empty) and exports AI_unitValue by role for the units our cities can train: exports only. Arm a: build play-main21 (this commit's HarnessPlay.cpp); arm b: build play-main20; both GitLab main ede81881b7de with its own XML, the Mediterranean Standard scenario from turn 0, all seats AI, Noble, Marathon, 150 turns, seeds from ledger.py seeds.",
+  "claim": {
+   "direction": "a>=b",
+   "alpha": 0.05,
+   "min_effect": 0.6,
+   "min_n": 10,
+   "seat": 0
+  },
+  "paths": [
+   "toolchain/harness/"
+  ]
  }
 ]
