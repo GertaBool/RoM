@@ -1,0 +1,1048 @@
+record_type	field	class	family	depth	questions	read_by	other_families
+BonusInfo	BonusClassType	edge	AI valuation	0	Z1	CvPlayerAI::AI_bestTech	
+BonusInfo	TechCityTrade	edge	capture and raids	0	X3	CvPlot::updatePlotGroupBonus	AI valuation
+BonusInfo	TechObsolete	edge	capture and raids	1	X3	CvTeam::isBonusObsolete	AI valuation
+BonusInfo	TechReveal	edge	economy	0	P1	CvPlot::calculateNatureYield	AI valuation capture and raids effect production replacement and time requirement
+BonusInfo	TechReveal	edge	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation capture and raids effect production replacement and time requirement
+BonusInfo	TechReveal	edge	work	0	U2	CvPlot::canHaveImprovement	AI valuation capture and raids effect production replacement and time requirement
+BonusInfo	YieldChanges	attribute	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+BonusInfo	iAIObjective	AI only	AI valuation	1	Y2	CvTeamAI::AI_calculatePlotWarValue	
+BonusInfo	iAITradeModifier	AI only	AI valuation	1	Y3	CvPlayerAI::AI_bonusTradeVal	
+BonusInfo	iHappiness	attribute	AI valuation	1	V2 V3 Z1	CvPlayerAI::AI_bonusVal	
+BonusInfo	iHealth	attribute	AI valuation	1	V2 V3 Z1	CvPlayerAI::AI_bonusVal	
+BuildInfo	FeatureStructs	edge	work	0	U2	CvPlot::canBuild	AI valuation economy
+BuildInfo	ImprovementType	edge	work	0	U2	CvPlot::canBuild	AI valuation capture and raids combat economy espionage movement production recovery replacement and time requirement unit jobs
+BuildInfo	PrereqTech	edge	economy	1	P1	CvPlayer::getBestRoute	AI valuation effect
+BuildInfo	PrereqTech	edge	work	1	U2	CvPlayer::canBuild	AI valuation effect
+BuildInfo	RouteType	edge	work	0	U2	CvPlot::canBuild	AI valuation capture and raids economy effect espionage movement
+BuildInfo	iCost	attribute	work	2	U2	CvPlayer::getBuildCost	AI valuation economy
+BuildInfo	iTime	attribute	work	0	U2	CvPlot::getBuildTime	AI valuation
+BuildingClassInfo	DefaultBuilding	edge	AI valuation	0	Z1	CvPlayerAI::AI_techBuildingValue	
+BuildingClassInfo	bNoLimit	attribute	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingClassInfo	iExtraPlayerInstances	attribute	capture and raids	1	S5	CvPlayer::isProductionMaxedBuildingClass	AI valuation unit jobs
+BuildingClassInfo	iExtraPlayerInstances	attribute	requirement	1	B1	CvPlayer::isBuildingClassMaxedOut	AI valuation unit jobs
+BuildingClassInfo	iMaxGlobalInstances	attribute	capture and raids	1	S5	isWorldWonderClass	AI valuation effect espionage movement production replacement and time unit jobs
+BuildingClassInfo	iMaxGlobalInstances	attribute	requirement	1	B1	CvGame::isBuildingClassMaxedOut	AI valuation effect espionage movement production replacement and time unit jobs
+BuildingClassInfo	iMaxPlayerInstances	attribute	requirement	1	B1	isNationalWonderClass	AI valuation capture and raids effect espionage movement production replacement and time unit jobs
+BuildingClassInfo	iMaxTeamInstances	attribute	requirement	1	B1	isTeamWonderClass	AI valuation capture and raids effect espionage movement production replacement and time unit jobs
+BuildingInfo	Advisor	edge	AI valuation	2	V3	CvCityAI::AI_bestBuildingThreshold	
+BuildingInfo	AreaYieldModifiers	unset	economy	2	P4	CvCity::getBaseYieldRateModifier via CvArea::m_aaiYieldRateModifier	AI valuation effect production unit jobs
+BuildingInfo	Bonus	edge	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	BonusHappinessChanges	edge	economy	1	P3	CvCity::unhappyLevel via CvCity::m_iBonusBadHappiness	AI valuation effect production unit jobs
+BuildingInfo	BonusHealthChanges	edge	economy	1	P3	CvCity::goodHealth via CvCity::m_iBonusGoodHealth	AI valuation effect production unit jobs
+BuildingInfo	BonusProductionModifiers	edge	production	0	W4	CvCity::getProductionModifier	AI valuation unit jobs
+BuildingInfo	BonusYieldModifiers	edge	economy	2	P4	CvCity::getBaseYieldRateModifier via CvCity::m_aiBonusYieldRateModifier	AI valuation effect production unit jobs
+BuildingInfo	BuildingClass	edge	capture and raids	0	S5	CvPlayer::acquireCity	AI valuation effect espionage movement production replacement and time unit jobs
+BuildingInfo	BuildingClass	edge	requirement	0	B1	CvCity::canConstruct	AI valuation effect espionage movement production replacement and time unit jobs
+BuildingInfo	BuildingClassNeededs	edge	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	BuildingHappinessChanges	unset	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	BuildingHappinessChanges	unset	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	CivicOption	edge	requirement	2	B4	CvPlayer::isHasCivicOption via CvPlayer::m_paiHasCivicOptionCount	AI valuation effect espionage movement
+BuildingInfo	CommerceChangeDoubleTimes	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	CommerceChangeOriginalOwners	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	CommerceChanges	attribute	AI valuation	0	V3 Z1	CvCityAI::AI_buildingValueThreshold | CvPlayerAI::AI_techBuildingValue	
+BuildingInfo	CommerceFlexibles	unset	economy	4	W10	CvPlayer::isCommerceFlexible via CvPlayer::m_aiCommerceFlexibleCount	AI valuation effect
+BuildingInfo	CommerceHappinesses	attribute	economy	3	P3	CvCity::getCommerceHappinessByType via CvCity::m_aiCommerceHappinessPer	AI valuation effect production unit jobs
+BuildingInfo	CommerceModifiers	attribute	AI valuation	0	V3 Z1	CvCityAI::AI_buildingValueThreshold | CvPlayerAI::AI_techBuildingValue	
+BuildingInfo	CommerceModifiers	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	DiploVoteType	edge	AI valuation	0	V3 Z1	CvCityAI::AI_buildingValueThreshold | CvPlayerAI::AI_techBuildingValue	
+BuildingInfo	DiploVoteType	edge	effect	0	B2	CvGame::processBuilding	
+BuildingInfo	DomainFreeExperiences	edge	free things	0	W8	CvCity::getProductionExperience	AI valuation effect
+BuildingInfo	DomainProductionModifiers	edge	production	1	W4	CvCity::getProductionModifier via CvCity::m_aiDomainProductionModifier	AI valuation effect unit jobs
+BuildingInfo	Flavors	AI only	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	FoundsCorporation	edge	requirement	0	B1	CvCity::canConstruct	AI valuation effect unit jobs
+BuildingInfo	FreeBonus	edge	capture and raids	1	X3	CvPlot::updatePlotGroupBonus via CvCity::m_paiFreeBonus	AI valuation effect
+BuildingInfo	FreeBuilding	edge	effect	0	B2	CvPlayer::processBuilding	AI valuation
+BuildingInfo	FreePromotion	edge	free things	2	W8	CvCity::isFreePromotion via CvCity::m_paiFreePromotionCount	AI valuation effect
+BuildingInfo	FreeSpecialistCounts	edge	capture and raids	1	S5	CvCity::getAddedFreeSpecialistCount	AI valuation effect
+BuildingInfo	FreeStartEra	edge	production	2	W4	CvPlayer::getProductionNeeded via CvPlayer::m_aUnitExtraCosts	AI valuation unit jobs
+BuildingInfo	FreeStartEra	edge	replacement and time	2	W7	CvPlayer::getProductionNeeded via CvPlayer::m_aUnitExtraCosts	AI valuation unit jobs
+BuildingInfo	GlobalCommerceModifiers	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	GlobalCommerceModifiers	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	GlobalCorporationCommerce	edge	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	GlobalReligionCommerce	edge	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	GlobalSeaPlotYieldChanges	attribute	economy	1	P1	CvPlot::calculateYield via CvPlayer::m_aiSeaPlotYield	AI valuation effect
+BuildingInfo	GlobalYieldModifiers	unset	economy	2	P4	CvCity::getBaseYieldRateModifier via CvArea::m_aaiYieldRateModifier	AI valuation effect production unit jobs
+BuildingInfo	GreatPeopleUnitClass	edge	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	GreatPeopleUnitClass	edge	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	HappinessTraits	edge	AI valuation	3	V3	CvCity::getAdditionalHappinessByBuilding via CvPlayer::m_paiExtraBuildingHappiness	
+BuildingInfo	HolyCity	edge	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	ImprovementFreeSpecialists	edge	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	ImprovementFreeSpecialists	edge	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	MaxStartEra	edge	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	NoBonus	edge	capture and raids	3	X3	CvCity::isNoBonus via CvCity::m_paiNoBonus	AI valuation economy effect production replacement and time requirement unit jobs
+BuildingInfo	NotGameOption	unset	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	ObsoleteSafeCommerceChanges	attribute	AI valuation	0	V3 Z1	CvCityAI::AI_buildingValueThreshold | CvPlayerAI::AI_techBuildingValue	
+BuildingInfo	ObsoleteTech	edge	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	ObsoleteTech	edge	effect	0	B3	CvTeam::processTech	
+BuildingInfo	PowerBonus	edge	economy	3	P4	CvCity::isPower via CvCity::m_iPowerCount	AI valuation effect production unit jobs
+BuildingInfo	PowerYieldModifiers	attribute	economy	2	P4	CvCity::getBaseYieldRateModifier via CvCity::m_aiPowerYieldRateModifier	AI valuation effect production unit jobs
+BuildingInfo	PrereqBonuses	edge	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	PrereqBuildingClasses	edge	requirement	1	B1	CvPlayer::getBuildingClassPrereqBuilding	AI valuation unit jobs
+BuildingInfo	PrereqCorporation	edge	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	PrereqGameOption	unset	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	PrereqReligion	edge	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	PrereqTech	edge	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	ProductionTraits	edge	production	1	W4	CvPlayer::getProductionModifier	AI valuation replacement and time unit jobs
+BuildingInfo	ReligionChanges	edge	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	ReligionChanges	edge	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	ReligionType	edge	economy	2	P3	CvCity::getCurrentStateReligionHappiness via CvCity::m_paiStateReligionHappiness	AI valuation effect production unit jobs
+BuildingInfo	RiverPlotYieldChanges	attribute	economy	1	P1	CvPlot::calculateYield via CvCity::m_aiRiverPlotYield	AI valuation effect
+BuildingInfo	SeaPlotYieldChanges	attribute	economy	1	P1	CvPlot::calculateYield via CvCity::m_aiSeaPlotYield	AI valuation effect
+BuildingInfo	SpecialBuildingType	edge	requirement	0	B1	CvPlayer::canConstruct	AI valuation capture and raids effect production replacement and time unit jobs
+BuildingInfo	SpecialistCounts	edge	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	SpecialistCounts	edge	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	SpecialistExtraCommerces	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	SpecialistExtraCommerces	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	SpecialistYieldChanges	edge	economy	1	P4	CvPlayer::specialistYield via CvPlayer::m_ppaaiSpecialistExtraYield	AI valuation effect
+BuildingInfo	StateReligion	edge	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	StateReligionCommerces	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	StateReligionCommerces	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	TechTypes	edge	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	UnitCombatFreeExperiences	edge	free things	0	W8	CvCity::getProductionExperience	AI valuation effect
+BuildingInfo	VictoryPrereq	edge	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	YieldChanges	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	YieldChanges	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	YieldModifiers	attribute	economy	2	P4	CvCity::getBaseYieldRateModifier via CvCity::m_aiYieldRateModifier	AI valuation effect production unit jobs
+BuildingInfo	bAllowsNukes	attribute	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	bAreaCleanPower	attribute	economy	5	P4	CvArea::isCleanPower via CvArea::m_aiCleanPowerCount	AI valuation effect production unit jobs
+BuildingInfo	bBorderObstacle	attribute	movement	3	C4 D1 N2	CvArea::isBorderObstacle via CvArea::m_aiBorderObstacleCount	AI valuation effect
+BuildingInfo	bBorderObstacle	attribute	unit jobs	3	U3	CvArea::isBorderObstacle via CvArea::m_aiBorderObstacleCount	AI valuation effect
+BuildingInfo	bBuildingOnlyHealthy	attribute	economy	3	P3	CvCity::isBuildingOnlyHealthy via CvCity::m_iBuildingOnlyHealthyCount	AI valuation effect production unit jobs
+BuildingInfo	bCapital	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	bDirtyPower	attribute	economy	3	P4	CvCity::isPower via CvCity::m_iPowerCount	AI valuation effect production unit jobs
+BuildingInfo	bForceTeamVoteEligible	attribute	effect	0	B2	CvTeam::processBuilding	AI valuation
+BuildingInfo	bGoldenAge	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	bGovernmentCenter	attribute	requirement	0	B1	CvCity::canConstruct	AI valuation economy effect unit jobs
+BuildingInfo	bMapCentering	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	bMapCentering	attribute	effect	0	B2	CvTeam::processBuilding	
+BuildingInfo	bNeverCapture	attribute	capture and raids	0	S5	CvPlayer::acquireCity	
+BuildingInfo	bNoUnhappiness	attribute	economy	2	P3	CvCity::isNoUnhappiness via CvCity::m_iNoUnhappinessCount	AI valuation effect production unit jobs
+BuildingInfo	bNoUnhealthyPopulation	attribute	economy	3	P3	CvCity::isNoUnhealthyPopulation via CvCity::m_iNoUnhealthyPopulationCount	AI valuation effect production unit jobs
+BuildingInfo	bPower	attribute	economy	3	P4	CvCity::isPower via CvCity::m_iPowerCount	AI valuation effect production unit jobs
+BuildingInfo	bPrereqReligion	unset	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	bRiver	attribute	capture and raids	1	S5	CvCity::isValidBuildingLocation	AI valuation unit jobs
+BuildingInfo	bRiver	attribute	requirement	1	B1	CvCity::isValidBuildingLocation	AI valuation unit jobs
+BuildingInfo	bStateReligion	attribute	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	bTeamShare	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	bWater	attribute	capture and raids	1	S5	CvCity::isValidBuildingLocation	AI valuation unit jobs
+BuildingInfo	bWater	attribute	requirement	1	B1	CvCity::isValidBuildingLocation	AI valuation unit jobs
+BuildingInfo	iAIWeight	AI only	AI valuation	0	V3 Z1	CvCityAI::AI_buildingValueThreshold | CvPlayerAI::AI_techBuildingValue	
+BuildingInfo	iAirModifier	attribute	combat	1	A1 S6	CvUnit::airCombatDamage via CvCity::m_iAirModifier | CvUnit::collateralCombat via CvCity::m_iAirModifier	AI valuation effect
+BuildingInfo	iAirUnitCapacity	attribute	movement	1	N1	CvUnit::canUnload via CvCity::m_iAirUnitCapacity	AI valuation effect
+BuildingInfo	iAirlift	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iAirlift	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	iAllCityDefense	attribute	combat	1	S2	CvCity::getTotalDefense via CvPlayer::m_iCityDefenseModifier	AI valuation capture and raids effect movement
+BuildingInfo	iAnarchyModifier	attribute	economy	1	B4	CvPlayer::getCivicAnarchyLength via CvPlayer::m_iAnarchyModifier	AI valuation effect
+BuildingInfo	iAnarchyModifier	attribute	espionage	1	E2	CvPlayer::doEspionageMission via CvPlayer::m_iAnarchyModifier	AI valuation effect
+BuildingInfo	iAreaFreeSpecialist	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iAreaFreeSpecialist	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	iAreaHappiness	attribute	economy	1	P3	CvCity::unhappyLevel via CvArea::m_aiBuildingHappiness	AI valuation effect production unit jobs
+BuildingInfo	iAreaHealth	attribute	economy	2	P3	CvCity::totalGoodBuildingHealth via CvArea::m_aiBuildingGoodHealth	AI valuation effect production unit jobs
+BuildingInfo	iAsset	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	iBombardDefense	attribute	combat	1	S1 S4	CvCity::getBuildingBombardDefense via CvCity::m_iBuildingBombardDefense | CvUnit::bombardRanged via CvCity::m_iBuildingBombardDefense	AI valuation effect
+BuildingInfo	iCitiesPrereq	attribute	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	iCoastalTradeRoutes	unset	economy	1	O1	CvCity::getTradeRoutes via CvPlayer::m_iCoastalTradeRoutes	AI valuation capture and raids effect
+BuildingInfo	iConquestProb	attribute	capture and raids	0	S5	CvPlayer::acquireCity	
+BuildingInfo	iCost	attribute	requirement	0	B1	CvPlayer::canConstruct	AI valuation espionage movement production replacement and time unit jobs
+BuildingInfo	iDefense	attribute	combat	1	S2	CvCity::getBuildingDefense via CvCity::m_iBuildingDefense	AI valuation capture and raids effect movement
+BuildingInfo	iDomesticGreatGeneralRateModifier	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iDomesticGreatGeneralRateModifier	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	iEnemyWarWearinessModifier	attribute	war weariness	1	W2	CvPlayer::updateWarWearinessPercentAnger via CvTeam::m_iEnemyWarWearinessModifier	AI valuation effect
+BuildingInfo	iEspionageDefense	attribute	espionage	2	E1 E2	CvPlayer::getEspionageMissionCostModifier via CvCity::m_iEspionageDefenseModifier | CvPlot::isEspionageCounterSpy via CvCity::m_iEspionageDefenseModifier	AI valuation effect movement
+BuildingInfo	iExperience	attribute	free things	1	W8	CvCity::getProductionExperience via CvCity::m_iFreeExperience	AI valuation effect
+BuildingInfo	iFoodKept	attribute	AI valuation	0	V3 Z1	CvCityAI::AI_buildingValueThreshold | CvPlayerAI::AI_techBuildingValue	
+BuildingInfo	iFoodKept	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	iForeignTradeRouteModifier	attribute	economy	1	O1	CvCity::totalTradeModifier via CvCity::m_iForeignTradeRouteModifier	AI valuation capture and raids effect unit jobs
+BuildingInfo	iFreeSpecialist	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iFreeSpecialist	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	iFreeTechs	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iGlobalExperience	attribute	free things	1	W8	CvCity::getProductionExperience via CvPlayer::m_iFreeExperience	AI valuation effect
+BuildingInfo	iGlobalFreeSpecialist	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iGlobalFreeSpecialist	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	iGlobalGreatPeopleRateModifier	attribute	economy	2	P6	CvCity::getTotalGreatPeopleRateModifier via CvPlayer::m_iGreatPeopleRateModifier	AI valuation effect
+BuildingInfo	iGlobalHappiness	attribute	economy	1	P3	CvCity::unhappyLevel via CvArea::m_aiBuildingHappiness	AI valuation effect production unit jobs
+BuildingInfo	iGlobalHealth	attribute	economy	2	P3	CvCity::totalGoodBuildingHealth via CvArea::m_aiBuildingGoodHealth	AI valuation effect production unit jobs
+BuildingInfo	iGlobalHurryModifier	attribute	production	4	W5	CvCity::getHurryCostModifier via CvPlayer::m_iGlobalHurryModifier	AI valuation effect
+BuildingInfo	iGlobalPopulationChange	attribute	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_iPopulation	AI valuation movement unit jobs
+BuildingInfo	iGlobalPopulationChange	attribute	economy	1	P1 P2 P3	CvCity::foodDifference via CvCity::m_iPopulation | CvCity::unhappyLevel via CvCity::m_iPopulation | CvPlot::calculateYield via CvCity::m_iPopulation	AI valuation movement unit jobs
+BuildingInfo	iGlobalPopulationChange	attribute	espionage	1	E1 E2	CvPlayer::doEspionageMission via CvCity::m_iPopulation | CvPlayer::getEspionageMissionBaseCost via CvCity::m_iPopulation	AI valuation movement unit jobs
+BuildingInfo	iGlobalPopulationChange	attribute	production	1	W5 W6	CvCity::canConscript via CvCity::m_iPopulation | CvCity::getHurryPercentAnger via CvCity::m_iPopulation	AI valuation movement unit jobs
+BuildingInfo	iGlobalSpaceProductionModifier	attribute	production	2	W4	CvPlayer::getProductionModifier via CvPlayer::m_iSpaceProductionModifier	AI valuation effect unit jobs
+BuildingInfo	iGlobalTradeRoutes	attribute	economy	1	O1	CvCity::getTradeRoutes via CvPlayer::m_iTradeRoutes	AI valuation capture and raids effect
+BuildingInfo	iGlobalWarWearinessModifier	attribute	war weariness	1	W2	CvCity::getWarWearinessPercentAnger via CvPlayer::m_iWarWearinessModifier	AI valuation economy effect production unit jobs
+BuildingInfo	iGoldenAgeModifier	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iGoldenAgeModifier	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	iGreatGeneralRateModifier	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iGreatGeneralRateModifier	attribute	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	iGreatPeopleRateChange	attribute	economy	1	P6	CvCity::getGreatPeopleRate via CvCity::m_iBaseGreatPeopleRate	AI valuation effect
+BuildingInfo	iGreatPeopleRateModifier	attribute	economy	2	P6	CvCity::getTotalGreatPeopleRateModifier via CvCity::m_iGreatPeopleRateModifier	AI valuation effect
+BuildingInfo	iHappiness	attribute	economy	1	P3	CvCity::unhappyLevel via CvCity::m_iBuildingBadHappiness	AI valuation effect production unit jobs
+BuildingInfo	iHealRateChange	attribute	recovery	1	D2	CvUnit::healRate via CvCity::m_iHealRate	AI valuation effect
+BuildingInfo	iHealth	attribute	economy	2	P3	CvCity::totalGoodBuildingHealth via CvCity::m_iBuildingGoodHealth	AI valuation effect production unit jobs
+BuildingInfo	iHurryAngerModifier	attribute	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_iHurryAngerTimer	AI valuation economy effect unit jobs
+BuildingInfo	iHurryAngerModifier	attribute	production	1	W5	CvCity::getHurryPercentAnger via CvCity::m_iHurryAngerTimer	AI valuation economy effect unit jobs
+BuildingInfo	iHurryCostModifier	attribute	production	2	W5	CvCity::getHurryCostModifier	AI valuation
+BuildingInfo	iLevelPrereq	attribute	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	iMaintenanceModifier	attribute	AI valuation	0	V3 Z1	CvCityAI::AI_buildingValueThreshold | CvPlayerAI::AI_techBuildingValue	
+BuildingInfo	iMaintenanceModifier	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	iMaxLatitude	attribute	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	iMilitaryProductionModifier	attribute	production	1	W4	CvCity::getProductionModifier via CvCity::m_iMilitaryProductionModifier	AI valuation effect unit jobs
+BuildingInfo	iMinAreaSize	attribute	capture and raids	1	S5	CvCity::isValidBuildingLocation	AI valuation unit jobs
+BuildingInfo	iMinAreaSize	attribute	requirement	1	B1	CvCity::isValidBuildingLocation	AI valuation unit jobs
+BuildingInfo	iMinLatitude	unset	requirement	0	B1	CvCity::canConstruct	AI valuation unit jobs
+BuildingInfo	iNukeModifier	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iNukeModifier	attribute	effect	0	B2	CvCity::processBuilding	
+BuildingInfo	iNumFreeBonuses	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	effect
+BuildingInfo	iPower	attribute	effect	0	B2	CvCity::processBuilding	AI valuation
+BuildingInfo	iRevIdxDistanceModifier	unset	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iRevIdxLocal	unset	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iRevIdxNational	unset	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+BuildingInfo	iRevIdxNational	unset	effect	0	B2	CvPlayer::processBuilding	
+BuildingInfo	iSpaceProductionModifier	attribute	production	1	W4	CvCity::getProductionModifier via CvCity::m_iSpaceProductionModifier	AI valuation effect unit jobs
+BuildingInfo	iStateReligionHappiness	attribute	economy	2	P3	CvCity::getCurrentStateReligionHappiness via CvCity::m_paiStateReligionHappiness	AI valuation effect production unit jobs
+BuildingInfo	iTeamsPrereq	attribute	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+BuildingInfo	iTradeRouteModifier	attribute	economy	1	O1	CvCity::totalTradeModifier via CvCity::m_iTradeRouteModifier	AI valuation capture and raids effect unit jobs
+BuildingInfo	iTradeRoutes	attribute	economy	1	O1	CvCity::getTradeRoutes via CvCity::m_iExtraTradeRoutes	AI valuation capture and raids effect
+BuildingInfo	iUnitUpgradePriceModifier	attribute	replacement and time	1	W7	CvUnit::upgradePrice via CvPlayer::m_iUnitUpgradePriceModifier	AI valuation effect
+BuildingInfo	iWarWearinessModifier	attribute	war weariness	1	W2	CvCity::getWarWearinessPercentAnger via CvCity::m_iWarWearinessModifier	AI valuation economy effect production unit jobs
+BuildingInfo	iWorkerSpeedModifier	attribute	work	1	U2	CvUnit::workRate via CvPlayer::m_iWorkerSpeedModifier	AI valuation effect
+CivicInfo	BuildingHappinessChanges	edge	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	BuildingHappinessChanges	edge	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	BuildingHealthChanges	edge	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	BuildingHealthChanges	edge	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	CapitalCommerceModifiers	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	CapitalCommerceModifiers	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	CapitalYieldModifiers	attribute	economy	2	P4	CvCity::getBaseYieldRateModifier via CvPlayer::m_aiCapitalYieldRateModifier	AI valuation effect production unit jobs
+CivicInfo	CivicOptionType	edge	requirement	0	B4	CvPlayer::canDoCivics	AI valuation capture and raids economy espionage movement production replacement and time unit jobs
+CivicInfo	CommerceModifiers	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	CommerceModifiers	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	FeatureHappinessChanges	unset	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	FeatureHappinessChanges	unset	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	Hurrys	edge	production	2	W5	CvPlayer::canHurry via CvPlayer::m_paiHurryCount	AI valuation effect
+CivicInfo	ImprovementYieldChanges	edge	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation effect
+CivicInfo	SpecialBuildingNotRequireds	unset	requirement	3	U1	CvPlayer::isSpecialBuildingNotRequired via CvPlayer::m_paiSpecialBuildingNotRequiredCount	AI valuation capture and raids effect production replacement and time
+CivicInfo	SpecialistExtraCommerces	unset	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	SpecialistExtraCommerces	unset	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	SpecialistValids	edge	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	SpecialistValids	edge	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	TechPrereq	edge	requirement	0	B4 U1	CvPlayer::canDoCivics | CvPlayer::canTrain	AI valuation capture and raids espionage movement production replacement and time
+CivicInfo	TradeYieldModifiers	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	TradeYieldModifiers	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	Upkeep	edge	economy	1	B4	CvPlayer::getSingleCivicUpkeep	AI valuation
+CivicInfo	YieldModifiers	attribute	economy	2	P4	CvCity::getBaseYieldRateModifier via CvPlayer::m_aiYieldRateModifier	AI valuation effect production unit jobs
+CivicInfo	bAllowInquisitions	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	bAllowInquisitions	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	bBuildingOnlyHealthy	unset	economy	4	P3	CvPlayer::isBuildingOnlyHealthy via CvPlayer::m_iBuildingOnlyHealthyCount	AI valuation effect production unit jobs
+CivicInfo	bDisallowInquisitions	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	bDisallowInquisitions	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	bMilitaryFoodProduction	attribute	production	3	W4	CvPlayer::isMilitaryFoodProduction via CvPlayer::m_iMilitaryFoodProductionCount	AI valuation economy effect unit jobs
+CivicInfo	bNoCorporations	attribute	requirement	2	B1	CvPlayer::isNoCorporations via CvPlayer::m_iNoCorporationsCount	AI valuation capture and raids economy effect production replacement and time unit jobs
+CivicInfo	bNoForeignCorporations	attribute	unit jobs	3	U3	CvPlayer::isNoForeignCorporations via CvPlayer::m_iNoForeignCorporationsCount	AI valuation capture and raids economy effect production replacement and time requirement
+CivicInfo	bNoForeignTrade	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	bNoForeignTrade	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	bNoNonStateReligionSpread	attribute	unit jobs	2	U3	CvPlayer::isNoNonStateReligionSpread via CvPlayer::m_iNoNonStateReligionSpreadCount	AI valuation effect
+CivicInfo	bNoUnhealthyPopulation	unset	economy	4	P3	CvPlayer::isNoUnhealthyPopulation via CvPlayer::m_iNoUnhealthyPopulationCount	AI valuation effect production unit jobs
+CivicInfo	bStateReligion	attribute	free things	3	W8	CvPlayer::isStateReligion via CvPlayer::m_iStateReligionCount	AI valuation capture and raids economy effect espionage great generals movement replacement and time
+CivicInfo	bStateReligion	attribute	production	3	W4	CvPlayer::isStateReligion via CvPlayer::m_iStateReligionCount	AI valuation capture and raids economy effect espionage great generals movement replacement and time
+CivicInfo	bStateReligion	attribute	promotion	3	W9	CvPlayer::isStateReligion via CvPlayer::m_iStateReligionCount	AI valuation capture and raids economy effect espionage great generals movement replacement and time
+CivicInfo	bStateReligion	attribute	requirement	3	B1 U1	CvPlayer::isStateReligion via CvPlayer::m_iStateReligionCount	AI valuation capture and raids economy effect espionage great generals movement replacement and time
+CivicInfo	bStateReligion	attribute	unit jobs	3	U3	CvPlayer::isStateReligion via CvPlayer::m_iStateReligionCount	AI valuation capture and raids economy effect espionage great generals movement replacement and time
+CivicInfo	bUpgradeAnywhere	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	bUpgradeAnywhere	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	fRevIdxBadReligionMod	attribute	AI valuation	1	Z1	CvPlayerAI::AI_RevCalcCivicRelEffect	
+CivicInfo	fRevIdxGoodReligionMod	attribute	AI valuation	1	Z1	CvPlayerAI::AI_RevCalcCivicRelEffect	
+CivicInfo	iAIWeight	AI only	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iAnarchyLength	attribute	economy	0	B4	CvPlayer::getCivicAnarchyLength	AI valuation
+CivicInfo	iBaseFreeMilitaryUnits	unset	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iBaseFreeMilitaryUnits	AI valuation economy effect
+CivicInfo	iBaseFreeUnits	attribute	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iBaseFreeUnits	AI valuation economy effect
+CivicInfo	iCivicPercentAnger	unset	economy	1	P3	CvPlayer::getCivicPercentAnger	AI valuation production unit jobs
+CivicInfo	iCorporationMaintenanceModifier	attribute	economy	3	P5	CvCity::calculateCorporationMaintenanceTimes100 via CvPlayer::m_iCorporationMaintenanceModifier	AI valuation effect
+CivicInfo	iDistanceMaintenanceModifier	attribute	economy	2	P5	CvCity::calculateDistanceMaintenanceTimes100 via CvPlayer::m_iDistanceMaintenanceModifier	AI valuation effect
+CivicInfo	iDomesticGreatGeneralRateModifier	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iDomesticGreatGeneralRateModifier	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iExpInBorderModifier	unset	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iExpInBorderModifier	unset	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iExtraHealth	attribute	economy	1	P3	CvCity::goodHealth via CvPlayer::m_iExtraHealth	AI valuation effect production unit jobs
+CivicInfo	iFreeExperience	attribute	free things	1	W8	CvCity::getProductionExperience via CvPlayer::m_iFreeExperience	AI valuation effect
+CivicInfo	iFreeMilitaryUnitsPopulationPercent	unset	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iFreeMilitaryUnitsPopulationPercent	AI valuation economy effect
+CivicInfo	iFreeSpecialist	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iFreeSpecialist	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iFreeUnitsPopulationPercent	attribute	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iFreeUnitsPopulationPercent	AI valuation economy effect
+CivicInfo	iGoldPerMilitaryUnit	attribute	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iGoldPerMilitaryUnit	AI valuation economy effect
+CivicInfo	iGoldPerUnit	attribute	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iGoldPerUnit	AI valuation economy effect
+CivicInfo	iGreatGeneralRateModifier	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iGreatGeneralRateModifier	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iGreatPeopleRateModifier	attribute	economy	2	P6	CvCity::getTotalGreatPeopleRateModifier via CvPlayer::m_iGreatPeopleRateModifier	AI valuation effect
+CivicInfo	iHappyPerMilitaryUnit	attribute	economy	2	P3	CvCity::getMilitaryHappiness via CvPlayer::m_iHappyPerMilitaryUnit	AI valuation effect production unit jobs
+CivicInfo	iImprovementUpgradeRateModifier	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iImprovementUpgradeRateModifier	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iLargestCityHappiness	attribute	economy	2	P3	CvCity::getLargestCityHappiness via CvPlayer::m_iLargestCityHappiness	AI valuation effect production unit jobs
+CivicInfo	iMaxConscript	attribute	production	1	W6	CvCity::canConscript via CvPlayer::m_iMaxConscript	AI valuation effect
+CivicInfo	iMilitaryProductionModifier	attribute	production	2	W4	CvPlayer::getProductionModifier via CvPlayer::m_iMilitaryProductionModifier	AI valuation effect unit jobs
+CivicInfo	iNonStateReligionHappiness	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iNonStateReligionHappiness	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iNumCitiesMaintenanceModifier	attribute	economy	2	P5	CvCity::calculateNumCitiesMaintenanceTimes100 via CvPlayer::m_iNumCitiesMaintenanceModifier	AI valuation effect
+CivicInfo	iRevIdxDistanceModifier	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iRevIdxHolyCityBad	attribute	AI valuation	1	Z1	CvPlayerAI::AI_RevCalcCivicRelEffect	
+CivicInfo	iRevIdxHolyCityGood	attribute	AI valuation	1	Z1	CvPlayerAI::AI_RevCalcCivicRelEffect	
+CivicInfo	iRevIdxLocal	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iRevIdxNational	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iRevIdxNational	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iStateReligionBuildingProductionModifier	attribute	production	1	W4	CvCity::getProductionModifier via CvPlayer::m_iStateReligionBuildingProductionModifier	AI valuation effect unit jobs
+CivicInfo	iStateReligionFreeExperience	attribute	free things	1	W8	CvCity::getProductionExperience via CvPlayer::m_iStateReligionFreeExperience	AI valuation effect
+CivicInfo	iStateReligionGreatPeopleRateModifier	attribute	economy	2	P6	CvCity::getTotalGreatPeopleRateModifier via CvPlayer::m_iStateReligionGreatPeopleRateModifier	AI valuation effect
+CivicInfo	iStateReligionHappiness	attribute	AI valuation	0	Z1	CvPlayerAI::AI_civicValue	
+CivicInfo	iStateReligionHappiness	attribute	effect	0	B4	CvPlayer::processCivics	
+CivicInfo	iStateReligionUnitProductionModifier	attribute	production	1	W4	CvCity::getProductionModifier via CvPlayer::m_iStateReligionUnitProductionModifier	AI valuation effect unit jobs
+CivicInfo	iTradeRoutes	attribute	economy	1	O1	CvCity::getTradeRoutes via CvPlayer::m_iTradeRoutes	AI valuation capture and raids effect
+CivicInfo	iWarWearinessModifier	attribute	war weariness	1	W2	CvCity::getWarWearinessPercentAnger via CvPlayer::m_iWarWearinessModifier	AI valuation economy effect production unit jobs
+CivicInfo	iWorkerSpeedModifier	attribute	work	1	U2	CvUnit::workRate via CvPlayer::m_iWorkerSpeedModifier	AI valuation effect
+CivilizationInfo	Buildings	edge	capture and raids	0	S5	CvPlayer::acquireCity	AI valuation effect espionage movement production replacement and time unit jobs
+CivilizationInfo	Buildings	edge	free things	0	W8	CvCity::getProductionExperience	AI valuation effect espionage movement production replacement and time unit jobs
+CivilizationInfo	Buildings	edge	requirement	0	B1	CvCity::canConstruct	AI valuation effect espionage movement production replacement and time unit jobs
+CivilizationInfo	Cities	attribute	capture and raids	1	R1 S5 X2	CvPlayer::acquireCity via CvCity::m_szName | CvPlot::doCulture via CvCity::m_szName | CvUnit::collectBlockadeGold via CvCity::m_szName	AI valuation
+CivilizationInfo	Cities	attribute	combat	1	S1 S4	CvUnit::bombard via CvCity::m_szName | CvUnit::bombardRanged via CvCity::m_szName	AI valuation
+CivilizationInfo	Cities	attribute	espionage	1	E2	CvUnit::espionage via CvCity::m_szName	AI valuation
+CivilizationInfo	DisableTechs	edge	requirement	1	W10	CvPlayer::canEverResearch	AI valuation espionage movement unit jobs
+CivilizationInfo	InitialCivics	edge	economy	1	B4	CvPlayer::getCivicUpkeep via CvPlayer::m_paeCivics	AI valuation capture and raids espionage movement production replacement and time requirement unit jobs
+CivilizationInfo	Leaders	edge	capture and raids	3	S5	CvPlayer::getSplitEmpireLeaders	AI valuation
+CivilizationInfo	UnitArtStyleType	edge	capture and raids	0	X1 X2	CvUnit::collectBlockadeGold | CvUnit::pillage	
+CivilizationInfo	UnitArtStyleType	edge	combat	0	D3 S1 S4 S6	CvUnit::airStrike | CvUnit::bombard | CvUnit::bombardRanged | CvUnit::collateralCombat	
+CivilizationInfo	UnitArtStyleType	edge	espionage	0	E2	CvUnit::espionage	
+CivilizationInfo	Units	edge	production	0	W6	CvCity::getConscriptUnit	AI valuation capture and raids effect work
+CivilizationInfo	Units	edge	replacement and time	0	W7	CvUnit::upgradeAvailable	AI valuation capture and raids effect work
+CivilizationInfo	Units	edge	requirement	0	U1	CvCity::canTrain	AI valuation capture and raids effect work
+CivilizationInfo	bAIPlayable	attribute	capture and raids	3	S5	CvPlayer::getSplitEmpireLeaders	AI valuation
+CivilizationInfo	bPlayable	attribute	capture and raids	3	S5	CvPlayer::getSplitEmpireLeaders	AI valuation
+CommerceInfo	bFlexiblePercent	attribute	economy	3	W10	CvPlayer::isCommerceFlexible	AI valuation
+CommerceInfo	iAIWeightPercent	AI only	AI valuation	1	V1 V3 Z1	CvPlayerAI::AI_commerceWeight	
+CommerceInfo	iInitialHappiness	attribute	economy	3	P3	CvCity::getCommerceHappinessByType via CvCity::m_aiCommerceHappinessPer	AI valuation production unit jobs
+CommerceInfo	iInitialPercent	attribute	economy	1	P4	CvCity::getCommerceFromPercent via CvPlayer::m_aiCommercePercent	AI valuation production unit jobs
+CorporationInfo	BonusProduced	edge	AI valuation	1	V3	CvPlayerAI::AI_corporationValue	
+CorporationInfo	CommercesProduced	attribute	AI valuation	1	V3 Y3	CvPlayerAI::AI_corporationBonusVal	
+CorporationInfo	HeadquarterCommerces	attribute	economy	2	P5	CvCity::calculateCorporationMaintenanceTimes100	AI valuation
+CorporationInfo	PrereqBonuses	edge	requirement	0	B1	CvCity::canConstruct	AI valuation capture and raids economy production replacement and time
+CorporationInfo	PrereqBonuses	edge	unit jobs	0	U3	CvUnit::canSpreadCorporation	AI valuation capture and raids economy production replacement and time
+CorporationInfo	TechPrereq	unset	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+CorporationInfo	YieldsProduced	attribute	AI valuation	1	V3 Y3	CvPlayerAI::AI_corporationBonusVal	
+CorporationInfo	iMaintenance	attribute	economy	2	P5	CvCity::calculateCorporationMaintenanceTimes100	AI valuation
+CorporationInfo	iSpreadCost	attribute	unit jobs	1	U3	CvUnit::spreadCorporationCost	AI valuation
+CorporationInfo	iSpreadFactor	attribute	unit jobs	1	U3	CvUnit::spreadCorporationCost	
+CultureLevelInfo	SpeedThresholds	edge	economy	1	P6	CvGame::getCultureThreshold	AI valuation
+CultureLevelInfo	iCityDefenseModifier	attribute	combat	0	S2	CvCity::getNaturalDefense	AI valuation capture and raids movement
+EntityEventInfo	EffectTypes	edge	espionage	0	E2	CvPlayer::doEspionageMission	
+EraInfo	AudioUnitDefeatScript	attribute	combat	1	C2	CvUnit::flankingStrikeCombat	
+EraInfo	AudioUnitVictoryScript	attribute	combat	1	C2	CvUnit::flankingStrikeCombat	
+EraInfo	iAnarchyPercent	attribute	economy	0	B4	CvPlayer::getCivicAnarchyLength	AI valuation
+EraInfo	iBuildPercent	attribute	work	0	U2	CvPlot::getBuildTime	
+EraInfo	iConstructPercent	attribute	capture and raids	0	I1	CvUnit::influencePlots	AI valuation espionage movement production replacement and time unit jobs
+EraInfo	iCreatePercent	attribute	espionage	1	E1	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+EraInfo	iCreatePercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+EraInfo	iFreePopulation	attribute	production	2	W4	CvPlayer::getProductionNeeded via CvPlayer::m_aUnitExtraCosts	AI valuation unit jobs
+EraInfo	iFreePopulation	attribute	replacement and time	2	W7	CvPlayer::getProductionNeeded via CvPlayer::m_aUnitExtraCosts	AI valuation unit jobs
+EraInfo	iGreatPeoplePercent	attribute	great generals	0	G1	CvPlayer::greatPeopleThreshold	AI valuation
+EraInfo	iGrowthPercent	attribute	economy	1	P2	CvPlayer::getGrowthThreshold	AI valuation production replacement and time unit jobs
+EraInfo	iImprovementPercent	attribute	AI valuation	1	V2	CvGame::getImprovementUpgradeTime	
+EraInfo	iResearchPercent	attribute	economy	0	W10	CvTeam::getResearchCost	AI valuation espionage movement unit jobs
+EraInfo	iTechCostModifier	unset	economy	0	W10	CvPlayer::calculateResearchModifier	AI valuation
+EraInfo	iTrainPercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation unit jobs
+EraInfo	iTrainPercent	attribute	replacement and time	1	W7	CvPlayer::getProductionNeeded	AI valuation unit jobs
+EspionageMissionInfo	TechPrereq	unset	espionage	0	E1	CvPlayer::canDoEspionageMission	AI valuation movement
+EspionageMissionInfo	bDestroyImprovement	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	bIsPassive	attribute	espionage	0	E1	CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	bIsTwoPhases	attribute	espionage	0	E2	CvUnit::espionage	
+EspionageMissionInfo	bNoActiveMissions	attribute	movement	1	C4 D1 N2	CvPlayer::canSpiesEnterBorders	AI valuation
+EspionageMissionInfo	bSelectPlot	attribute	espionage	0	E1	CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	bTargetsCity	attribute	espionage	0	E1	CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iBuyCityCostFactor	unset	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iBuyTechCostFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iBuyUnitCostFactor	attribute	espionage	0	E1 E2	CvPlayer::canDoEspionageMission | CvPlayer::doEspionageMission	AI valuation movement
+EspionageMissionInfo	iCityInsertCultureAmountFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iCityInsertCultureCostFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iCityPoisonWaterCounter	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation economy movement production unit jobs
+EspionageMissionInfo	iCityRevoltCounter	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iCityUnhappinessCounter	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation economy movement production unit jobs
+EspionageMissionInfo	iCost	attribute	espionage	0	E1	CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iCounterespionageMod	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iCounterespionageNumTurns	attribute	espionage	0	E2	CvPlayer::doEspionageMission	AI valuation economy movement production unit jobs
+EspionageMissionInfo	iDestroyBuildingCostFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iDestroyProductionCostFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iDestroyProjectCostFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iDestroyUnitCostFactor	attribute	espionage	0	E1 E2	CvPlayer::canDoEspionageMission | CvPlayer::doEspionageMission	AI valuation movement
+EspionageMissionInfo	iDifficultyMod	attribute	espionage	0	E2	CvUnit::espionage	
+EspionageMissionInfo	iPlayerAnarchyCounter	unset	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation economy movement production unit jobs
+EspionageMissionInfo	iStealTreasuryTypes	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iSwitchCivicCostFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EspionageMissionInfo	iSwitchReligionCostFactor	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+EventInfo	BonusGift	edge	AI valuation	1	Y3	CvPlayerAI::AI_dealVal via CvDiploParameters|CvNetAdvancedStartAction|CvNetPushOrder|TradeData::m_iData	
+EventInfo	BonusRevealed	edge	economy	3	P1	CvTeam::isForceRevealedBonus via CvTeam::m_aeRevealedBonuses	AI valuation capture and raids effect
+EventInfo	BonusRevealed	edge	movement	3	C4 D1 N2	CvTeam::isForceRevealedBonus via CvTeam::m_aeRevealedBonuses	AI valuation capture and raids effect
+EventInfo	BonusRevealed	edge	work	3	U2	CvTeam::isForceRevealedBonus via CvTeam::m_aeRevealedBonuses	AI valuation capture and raids effect
+EventInfo	BonusType	edge	economy	1	P1	CvPlot::calculateNatureYield via CvPlot::m_eBonusType	AI valuation capture and raids effect
+EventInfo	BonusType	edge	movement	1	C4 D1 N2	CvUnit::canMoveInto via CvPlot::m_eBonusType	AI valuation capture and raids effect
+EventInfo	BonusType	edge	work	1	U2	CvPlot::canHaveImprovement via CvPlot::m_eBonusType	AI valuation capture and raids effect
+EventInfo	BuildingExtraCommerces	edge	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_aBuildingCommerceChange	AI valuation
+EventInfo	BuildingExtraHappies	edge	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_aBuildingHappyChange	AI valuation
+EventInfo	BuildingExtraHealths	edge	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_aBuildingHealthChange	AI valuation
+EventInfo	BuildingExtraYields	edge	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_aBuildingYieldChange	AI valuation effect
+EventInfo	FeatureType	edge	combat	1	C1 S2	CvPlot::defenseModifier via CvPlot::m_eFeatureType | CvUnit::maxCombatStr via CvPlot::m_eFeatureType	AI valuation capture and raids espionage replacement and time
+EventInfo	FeatureType	edge	economy	1	P1	CvPlot::calculateNatureYield via CvPlot::m_eFeatureType	AI valuation capture and raids espionage replacement and time
+EventInfo	FeatureType	edge	movement	1	C4 D1 N2	CvPlot::movementCost via CvPlot::m_eFeatureType | CvUnit::canMoveInto via CvPlot::m_eFeatureType	AI valuation capture and raids espionage replacement and time
+EventInfo	FeatureType	edge	unit jobs	1	U3	CvPlayer::canFound via CvPlot::m_eFeatureType	AI valuation capture and raids espionage replacement and time
+EventInfo	FeatureType	edge	work	1	U2	CvPlot::canHaveImprovement via CvPlot::m_eFeatureType	AI valuation capture and raids espionage replacement and time
+EventInfo	PlotExtraYields	edge	economy	1	P1	CvPlot::calculateYield via CvCity|CvFlyoutMenuData|CvNetAdvancedStartAction|CvNetPing|CvPlot|CvUnit|FAStarNode|PlotExtraCost|PlotExtraYield::m_iX	AI valuation
+EventInfo	RouteType	unset	capture and raids	1	X1	CvUnit::pillage via CvPlot::m_eRouteType	AI valuation
+EventInfo	RouteType	unset	economy	1	P1	CvPlot::calculateImprovementYieldChange via CvPlot::m_eRouteType	AI valuation
+EventInfo	RouteType	unset	espionage	1	E1	CvPlayer::getEspionageMissionBaseCost via CvPlot::m_eRouteType	AI valuation
+EventInfo	RouteType	unset	movement	1	D1	CvPlot::movementCost via CvPlot::m_eRouteType	AI valuation
+EventInfo	RouteType	unset	work	1	U2	CvPlot::canBuild via CvPlot::m_eRouteType	AI valuation
+EventInfo	UnitClassPromotions	edge	promotion	1	W9	CvUnit::canAcquirePromotion via CvUnit::m_pabHasPromotion	AI valuation espionage free things great generals
+EventInfo	UnitCombatPromotions	edge	promotion	1	W9	CvUnit::canAcquirePromotion via CvUnit::m_pabHasPromotion	AI valuation espionage free things great generals
+EventInfo	UnitName	attribute	capture and raids	1	X1 X2	CvUnit::collectBlockadeGold via CvUnit::m_szName | CvUnit::pillage via CvUnit::m_szName	AI valuation espionage movement
+EventInfo	UnitName	attribute	combat	1	C1 D3 N2 S1 S4 S6	CvUnit::airStrike via CvUnit::m_szName | CvUnit::bombard via CvUnit::m_szName | CvUnit::bombardRanged via CvUnit::m_szName | CvUnit::collateralCombat via CvUnit::m_szName | CvUnit::maxCombatStr via CvUnit::m_szName	AI valuation espionage movement
+EventInfo	UnitPromotion	unset	promotion	1	W9	CvUnit::canAcquirePromotion via CvUnit::m_pabHasPromotion	AI valuation espionage free things great generals
+EventInfo	iAttitudeModifier	attribute	AI valuation	1	Y3 Z1 Z4	CvPlayerAI::AI_considerOffer via CvPlayerAI::m_aaiMemoryCount | CvPlayerAI::AI_getStrategicContext via CvPlayerAI::m_aaiMemoryCount | CvPlayerAI::AI_techValue via CvPlayerAI::m_aaiMemoryCount	
+EventInfo	iFreeUnitSupport	attribute	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iBaseFreeUnits	AI valuation economy
+EventInfo	iHappy	attribute	economy	1	P3	CvCity::unhappyLevel via CvCity::m_iExtraHappiness	AI valuation production unit jobs
+EventInfo	iHappyTurns	attribute	economy	1	P3	CvCity::happyLevel via CvCity::m_iHappinessTimer	AI valuation production unit jobs
+EventInfo	iHealth	attribute	economy	1	P3	CvCity::goodHealth via CvCity::m_iExtraHealth	AI valuation production unit jobs
+EventInfo	iHurryAnger	attribute	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_iHurryAngerTimer	AI valuation economy unit jobs
+EventInfo	iHurryAnger	attribute	production	1	W5	CvCity::getHurryPercentAnger via CvCity::m_iHurryAngerTimer	AI valuation economy unit jobs
+EventInfo	iInflationMod	attribute	unit jobs	3	U3	CvPlayer::calculateInflationRate via CvPlayer::m_iInflationModifier	AI valuation economy work
+EventInfo	iOurAttitudeModifier	attribute	AI valuation	1	Y3 Z1 Z4	CvPlayerAI::AI_considerOffer via CvPlayerAI::m_aaiMemoryCount | CvPlayerAI::AI_getStrategicContext via CvPlayerAI::m_aaiMemoryCount | CvPlayerAI::AI_techValue via CvPlayerAI::m_aaiMemoryCount	
+EventInfo	iSpaceProductionMod	attribute	production	1	W4	CvCity::getProductionModifier via CvCity::m_iSpaceProductionModifier	AI valuation unit jobs
+EventInfo	iTheirEnemyAttitudeModifier	attribute	AI valuation	1	Y3 Z1 Z4	CvPlayerAI::AI_considerOffer via CvPlayerAI::m_aaiMemoryCount | CvPlayerAI::AI_getStrategicContext via CvPlayerAI::m_aaiMemoryCount | CvPlayerAI::AI_techValue via CvPlayerAI::m_aaiMemoryCount	
+FeatureInfo	HillsYieldChange	unset	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+FeatureInfo	RiverYieldChange	attribute	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+FeatureInfo	YieldChanges	attribute	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+FeatureInfo	bAddsFreshWater	attribute	capture and raids	1	X2	CvPlot::isFreshWater	AI valuation economy
+FeatureInfo	bAddsFreshWater	attribute	unit jobs	1	U3	CvPlot::isFreshWater	AI valuation economy
+FeatureInfo	bAddsFreshWater	attribute	work	1	U2	CvPlot::isFreshWater	AI valuation economy
+FeatureInfo	bImpassable	attribute	economy	1	P1	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+FeatureInfo	bImpassable	attribute	movement	1	C4 D1 N2	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+FeatureInfo	bImpassable	attribute	unit jobs	1	U3	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+FeatureInfo	bImpassable	attribute	work	1	U2	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+FeatureInfo	bNoCity	attribute	unit jobs	0	U3	CvPlayer::canFound	AI valuation
+FeatureInfo	bNoImprovement	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+FeatureInfo	iDefense	attribute	combat	0	S2	CvPlot::defenseModifier	AI valuation capture and raids movement
+FeatureInfo	iHealthPercent	attribute	economy	1	P3	CvCity::goodHealth via CvCity::m_iFeatureGoodHealth	AI valuation production unit jobs
+FeatureInfo	iMovement	attribute	movement	0	D1	CvPlot::movementCost	
+FeatureInfo	iSeeThrough	attribute	combat	3	D3	CvPlot::seeThroughLevel	AI valuation movement
+GameSpeedInfo	GameTurnInfos	attribute	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_paiBuildingOriginalOwner	AI valuation free things movement production replacement and time requirement
+GameSpeedInfo	GameTurnInfos	attribute	espionage	1	E1 E2	CvPlayer::doEspionageMission via CvCity::m_paiNumRealBuilding | CvPlayer::getEspionageMissionBaseCost via CvCity::m_paiNumRealBuilding	AI valuation free things movement production replacement and time requirement
+GameSpeedInfo	GameTurnInfos	attribute	unit jobs	1	U3	CvUnit::canConstruct via CvCity::m_paiNumRealBuilding	AI valuation free things movement production replacement and time requirement
+GameSpeedInfo	iAnarchyPercent	attribute	economy	0	B4	CvPlayer::getCivicAnarchyLength	AI valuation movement production unit jobs
+GameSpeedInfo	iAnarchyPercent	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement production unit jobs
+GameSpeedInfo	iBuildPercent	attribute	espionage	0	E1	CvPlayer::getEspionageMissionBaseCost	AI valuation movement
+GameSpeedInfo	iBuildPercent	attribute	work	0	U2	CvPlot::getBuildTime	AI valuation movement
+GameSpeedInfo	iConstructPercent	attribute	capture and raids	0	I1	CvUnit::influencePlots	AI valuation espionage movement production replacement and time unit jobs
+GameSpeedInfo	iCreatePercent	attribute	espionage	1	E1	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+GameSpeedInfo	iCreatePercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+GameSpeedInfo	iFeatureProductionPercent	attribute	AI valuation	1	V2	CvPlot::getFeatureProduction	
+GameSpeedInfo	iGoldenAgePercent	attribute	economy	2	B4 P1	CvPlayer::isGoldenAge via CvPlayer::m_iGoldenAgeTurns	AI valuation
+GameSpeedInfo	iGreatPeoplePercent	attribute	great generals	0	G1	CvPlayer::greatPeopleThreshold	AI valuation
+GameSpeedInfo	iGrowthPercent	attribute	espionage	0	E1	CvPlayer::getEspionageMissionBaseCost	AI valuation economy movement production replacement and time unit jobs
+GameSpeedInfo	iHurryConscriptAngerPercent	attribute	capture and raids	1	S5	CvPlayer::acquireCity via CvCity::m_iConscriptAngerTimer	AI valuation unit jobs
+GameSpeedInfo	iHurryConscriptAngerPercent	attribute	economy	1	P3	CvCity::getRevRequestPercentAnger	AI valuation unit jobs
+GameSpeedInfo	iHurryConscriptAngerPercent	attribute	production	1	W5 W6	CvCity::flatConscriptAngerLength | CvCity::flatHurryAngerLength	AI valuation unit jobs
+GameSpeedInfo	iHurryPercent	attribute	production	2	W5	CvGame::getProductionPerPopulation	AI valuation
+GameSpeedInfo	iImprovementPercent	attribute	AI valuation	1	V2	CvGame::getImprovementUpgradeTime	
+GameSpeedInfo	iInflationOffset	attribute	unit jobs	2	U3	CvPlayer::calculateInflationRate	AI valuation economy work
+GameSpeedInfo	iInflationPercent	attribute	unit jobs	2	U3	CvPlayer::calculateInflationRate	AI valuation economy work
+GameSpeedInfo	iResearchPercent	attribute	economy	0	W10	CvTeam::getResearchCost	AI valuation movement production unit jobs
+GameSpeedInfo	iResearchPercent	attribute	espionage	0	E1 E2	CvPlayer::doEspionageMission | CvPlayer::getEspionageMissionBaseCost	AI valuation movement production unit jobs
+GameSpeedInfo	iTrainPercent	attribute	great generals	0	G1	CvPlayer::greatPeopleThreshold	AI valuation espionage movement production replacement and time unit jobs
+GameSpeedInfo	iUnitDiscoverPercent	attribute	unit jobs	1	U3	CvUnit::getDiscoverResearch	
+GameSpeedInfo	iUnitGreatWorkPercent	attribute	espionage	0	E2	CvPlayer::doEspionageMission	unit jobs
+GameSpeedInfo	iUnitHurryPercent	attribute	unit jobs	2	U3	CvUnit::getMaxHurryProduction	
+GameSpeedInfo	iUnitTradePercent	attribute	unit jobs	1	U3	CvUnit::getTradeGold	
+GameSpeedInfo	iVictoryDelayPercent	attribute	requirement	1	B1	CvPlayer::canConstruct via CvTeam::m_aiVictoryCountdown	AI valuation espionage movement unit jobs
+HandicapInfo	iAIAdvancedStartPercent	attribute	requirement	1	W10	CvPlayer::canResearch via CvPlayer::m_iAdvancedStartPoints	AI valuation espionage movement unit jobs
+HandicapInfo	iAIAnimalBonus	attribute	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+HandicapInfo	iAIBarbarianBonus	attribute	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+HandicapInfo	iAICivicUpkeepPercent	attribute	economy	1	B4	CvPlayer::getSingleCivicUpkeep	AI valuation
+HandicapInfo	iAIConstructPercent	attribute	espionage	1	E1	CvPlayer::getProductionNeeded	AI valuation movement replacement and time unit jobs
+HandicapInfo	iAIConstructPercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation movement replacement and time unit jobs
+HandicapInfo	iAICreatePercent	attribute	espionage	1	E1	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+HandicapInfo	iAICreatePercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+HandicapInfo	iAIDeclareWarProb	AI only	AI valuation	0	Y2	CvTeamAI::AI_doWar	
+HandicapInfo	iAIGrowthPercent	attribute	economy	1	P2	CvPlayer::getGrowthThreshold	AI valuation production replacement and time unit jobs
+HandicapInfo	iAIInflationPercent	attribute	unit jobs	2	U3	CvPlayer::calculateInflationRate	AI valuation economy work
+HandicapInfo	iAIPerEraModifier	attribute	production	0	W3	CvPlayer::calculateUnitCost	AI valuation economy espionage movement unit jobs work
+HandicapInfo	iAIPerEraModifier	attribute	replacement and time	0	W7	CvUnit::upgradePrice	AI valuation economy espionage movement unit jobs work
+HandicapInfo	iAIPerEraModifier	attribute	war weariness	0	W2	CvPlayer::getModifiedWarWearinessPercentAnger	AI valuation economy espionage movement unit jobs work
+HandicapInfo	iAITrainPercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation unit jobs
+HandicapInfo	iAITrainPercent	attribute	replacement and time	1	W7	CvPlayer::getProductionNeeded	AI valuation unit jobs
+HandicapInfo	iAIUnitCostPercent	attribute	production	0	W3	CvPlayer::calculateUnitCost	AI valuation economy
+HandicapInfo	iAIUnitSupplyPercent	attribute	production	0	W3	CvPlayer::calculateUnitSupply	AI valuation economy
+HandicapInfo	iAIUnitUpgradePercent	attribute	replacement and time	0	W7	CvUnit::upgradePrice	AI valuation
+HandicapInfo	iAIWarWearinessPercent	attribute	war weariness	0	W2	CvPlayer::getModifiedWarWearinessPercentAnger	AI valuation
+HandicapInfo	iAIWorkRateModifier	attribute	work	0	U2	CvUnit::workRate	AI valuation economy
+HandicapInfo	iAIWorldConstructPercent	attribute	espionage	1	E1	CvPlayer::getProductionNeeded	AI valuation movement replacement and time unit jobs
+HandicapInfo	iAIWorldConstructPercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation movement replacement and time unit jobs
+HandicapInfo	iAIWorldCreatePercent	attribute	espionage	1	E1	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+HandicapInfo	iAIWorldCreatePercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+HandicapInfo	iAIWorldTrainPercent	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation unit jobs
+HandicapInfo	iAIWorldTrainPercent	attribute	replacement and time	1	W7	CvPlayer::getProductionNeeded	AI valuation unit jobs
+HandicapInfo	iAdvancedStartPointsMod	attribute	requirement	1	W10	CvPlayer::canResearch via CvPlayer::m_iAdvancedStartPoints	AI valuation espionage movement unit jobs
+HandicapInfo	iAnimalBonus	attribute	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+HandicapInfo	iAttitudeChange	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getAttitudeVal	
+HandicapInfo	iBarbarianBonus	attribute	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+HandicapInfo	iBarbarianDefenders	attribute	AI valuation	0	Z5	CvCityAI::AI_neededDefenders	
+HandicapInfo	iCivicUpkeepPercent	attribute	economy	1	B4	CvPlayer::getSingleCivicUpkeep	AI valuation
+HandicapInfo	iColonyMaintenancePercent	attribute	economy	1	P5	CvCity::calculateColonyMaintenanceTimes100	
+HandicapInfo	iCorporationMaintenancePercent	attribute	economy	2	P5	CvCity::calculateCorporationMaintenanceTimes100	AI valuation
+HandicapInfo	iDistanceMaintenancePercent	attribute	economy	1	P5	CvCity::calculateDistanceMaintenanceTimes100	AI valuation
+HandicapInfo	iFreeUnits	attribute	production	0	W3	CvPlayer::calculateUnitCost	AI valuation economy
+HandicapInfo	iFreeWinsVsBarbs	attribute	combat	1	C2	CvUnit::getDefenderCombatValues	
+HandicapInfo	iHappyBonus	attribute	economy	0	P3	CvCity::unhappyLevel	AI valuation production unit jobs
+HandicapInfo	iHealthBonus	attribute	economy	0	P3	CvCity::goodHealth	AI valuation production unit jobs
+HandicapInfo	iInflationPercent	attribute	unit jobs	2	U3	CvPlayer::calculateInflationRate	AI valuation economy work
+HandicapInfo	iMaxColonyMaintenance	attribute	economy	1	P5	CvCity::calculateColonyMaintenanceTimes100	
+HandicapInfo	iMaxNumCitiesMaintenance	attribute	economy	1	P5	CvCity::calculateNumCitiesMaintenanceTimes100	
+HandicapInfo	iNoTechTradeModifier	AI only	AI valuation	2	Y3	CvTeamAI::AI_techTrade	
+HandicapInfo	iNumCitiesMaintenancePercent	attribute	economy	1	P5	CvCity::calculateNumCitiesMaintenanceTimes100	
+HandicapInfo	iResearchPercent	attribute	economy	0	W10	CvTeam::getResearchCost	AI valuation espionage movement unit jobs
+HandicapInfo	iTechTradeKnownModifier	AI only	AI valuation	2	Y3	CvTeamAI::AI_techTrade	
+HandicapInfo	iUnitCostPercent	attribute	production	0	W3	CvPlayer::calculateUnitCost	AI valuation economy
+HurryInfo	iGoldPerProduction	attribute	production	1	W5	CvCity::getHurryGold	AI valuation
+HurryInfo	iProductionPerPopulation	attribute	production	1	W5	CvCity::getHurryPopulation	AI valuation
+ImprovementInfo	BonusTypeStructs	edge	capture and raids	0	X3	CvPlot::updatePlotGroupBonus	AI valuation
+ImprovementInfo	BonusTypeStructs	edge	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation
+ImprovementInfo	BonusTypeStructs	edge	work	0	U2	CvPlot::canHaveImprovement	AI valuation
+ImprovementInfo	FeatureMakesValids	edge	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	HillsYieldChange	unset	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation
+ImprovementInfo	ImprovementPillage	edge	capture and raids	0	X1	CvUnit::pillage	AI valuation economy movement production recovery replacement and time requirement unit jobs work
+ImprovementInfo	ImprovementPillage	edge	combat	0	S4	CvUnit::bombardRanged	AI valuation economy movement production recovery replacement and time requirement unit jobs work
+ImprovementInfo	ImprovementPillage	edge	espionage	0	E2	CvPlayer::doEspionageMission	AI valuation economy movement production recovery replacement and time requirement unit jobs work
+ImprovementInfo	ImprovementUpgrade	edge	capture and raids	1	I1 X1 X3	CvPlot::updatePlotGroupBonus via CvPlot::m_eImprovementType | CvUnit::canPillage via CvPlot::m_eImprovementType | CvUnit::doVictoryInfluence via CvPlot::m_eImprovementType	AI valuation economy production recovery replacement and time requirement unit jobs
+ImprovementInfo	ImprovementUpgrade	edge	combat	1	S2 S4	CvPlot::defenseModifier via CvPlot::m_eImprovementType | CvUnit::canBombardAtRanged via CvPlot::m_eImprovementType	AI valuation economy production recovery replacement and time requirement unit jobs
+ImprovementInfo	ImprovementUpgrade	edge	espionage	1	E1	CvPlayer::getEspionageMissionBaseCost via CvPlot::m_eImprovementType	AI valuation economy production recovery replacement and time requirement unit jobs
+ImprovementInfo	ImprovementUpgrade	edge	movement	1	C4 D1 N2	CvUnit::canMoveInto via CvPlot::m_eImprovementType	AI valuation economy production recovery replacement and time requirement unit jobs
+ImprovementInfo	ImprovementUpgrade	edge	work	1	U2	finalImprovementUpgrade	AI valuation economy production recovery replacement and time requirement unit jobs
+ImprovementInfo	IrrigatedYieldChange	attribute	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation
+ImprovementInfo	PrereqNatureYields	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	RiverSideYieldChange	attribute	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation
+ImprovementInfo	RouteYieldChanges	edge	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation
+ImprovementInfo	TechYieldChanges	edge	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation effect
+ImprovementInfo	TerrainMakesValids	edge	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	YieldChanges	attribute	economy	0	P1	CvPlot::calculateImprovementYieldChange	AI valuation
+ImprovementInfo	bActsAsCity	attribute	capture and raids	1	I1 X1 X3	CvPlot::isCity	AI valuation economy production replacement and time requirement
+ImprovementInfo	bActsAsCity	attribute	combat	1	C1 N2	CvPlot::isCity	AI valuation economy production replacement and time requirement
+ImprovementInfo	bActsAsCity	attribute	espionage	1	E1	CvPlot::isCity	AI valuation economy production replacement and time requirement
+ImprovementInfo	bActsAsCity	attribute	movement	1	C4 D1 F1 N2	CvPlot::isCity	AI valuation economy production replacement and time requirement
+ImprovementInfo	bActsAsCity	attribute	recovery	1	D2	CvPlot::isCity	AI valuation economy production replacement and time requirement
+ImprovementInfo	bActsAsCity	attribute	unit jobs	1	U3	CvPlot::isCity	AI valuation economy production replacement and time requirement
+ImprovementInfo	bActsAsCity	attribute	work	1	U2	CvPlot::isCity	AI valuation economy production replacement and time requirement
+ImprovementInfo	bCarriesIrrigation	attribute	AI valuation	0	V2 Z1	CvCityAI::AI_bestPlotBuild | CvPlayerAI::AI_techValue	
+ImprovementInfo	bFreshWaterMakesValid	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bGoody	attribute	AI valuation	2	Z2	CvPlot::isGoody	
+ImprovementInfo	bHillsMakesValid	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bNoFreshWater	unset	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bOutsideBorders	attribute	work	0	U2	CvPlot::canBuild	AI valuation capture and raids combat economy espionage movement production recovery replacement and time requirement unit jobs
+ImprovementInfo	bPermanent	attribute	capture and raids	0	X1	CvUnit::canPillage	AI valuation economy
+ImprovementInfo	bPermanent	attribute	combat	0	S4	CvUnit::canBombardAtRanged	AI valuation economy
+ImprovementInfo	bPermanent	attribute	work	0	U2	CvPlot::canBuild	AI valuation economy
+ImprovementInfo	bRequiresFeature	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bRequiresFlatlands	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bRequiresIrrigation	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bRequiresRiverSide	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bRiverSideMakesValid	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	bWater	attribute	work	0	U2	CvPlot::canHaveImprovement	AI valuation economy
+ImprovementInfo	iAirBombDefense	attribute	combat	0	S4	CvUnit::canBombardAtRanged	
+ImprovementInfo	iDefenseModifier	attribute	capture and raids	0	I1	CvUnit::doVictoryInfluence	AI valuation movement
+ImprovementInfo	iDefenseModifier	attribute	combat	0	S2	CvPlot::defenseModifier	AI valuation movement
+ImprovementInfo	iHappiness	attribute	AI valuation	0	V2	CvCityAI::AI_bestPlotBuild	
+ImprovementInfo	iUpgradeTime	attribute	AI valuation	0	V2	CvCityAI::AI_bestPlotBuild	
+LeaderHeadInfo	AdoptCivicRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvPlayerAI::AI_civicTrade	
+LeaderHeadInfo	ContactDelays	AI only	AI valuation	0	Y4	CvPlayerAI::AI_doPeace	
+LeaderHeadInfo	ContactRands	AI only	AI valuation	0	Y4	CvPlayerAI::AI_doPeace	
+LeaderHeadInfo	ConvertReligionRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvPlayerAI::AI_religionTrade	
+LeaderHeadInfo	DeclareWarRefuseAttitudeThreshold	AI only	AI valuation	0	Y3	CvTeamAI::AI_declareWarTrade	
+LeaderHeadInfo	DeclareWarThemRefuseAttitudeThreshold	AI only	AI valuation	0	Y3	CvTeamAI::AI_declareWarTrade	
+LeaderHeadInfo	DefensivePactRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvTeamAI::AI_defensivePactTrade	
+LeaderHeadInfo	FavoriteCivic	edge	AI valuation	0	Z1 Z4	CvPlayerAI::AI_civicValue | CvPlayerAI::AI_getStrategicContext	
+LeaderHeadInfo	FavoriteReligion	AI only	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+LeaderHeadInfo	Flavors	AI only	AI valuation	1	V3 Z1	CvPlayerAI::AI_getFlavorValue	
+LeaderHeadInfo	HappinessBonusRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvPlayerAI::AI_bonusTrade	
+LeaderHeadInfo	HealthBonusRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvPlayerAI::AI_bonusTrade	
+LeaderHeadInfo	ImprovementWeightModifiers	AI only	AI valuation	0	V2	CvCityAI::AI_bestPlotBuild	
+LeaderHeadInfo	MapRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvTeamAI::AI_mapTrade	
+LeaderHeadInfo	MemoryAttitudePercents	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getMemoryAttitude	
+LeaderHeadInfo	NoWarAttitudeProbs	AI only	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+LeaderHeadInfo	OpenBordersRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvTeamAI::AI_openBordersTrade	
+LeaderHeadInfo	PermanentAllianceRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvTeamAI::AI_permanentAllianceTrade	
+LeaderHeadInfo	StopTradingRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvPlayerAI::AI_stopTradingTrade	
+LeaderHeadInfo	StopTradingThemRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvPlayerAI::AI_stopTradingTrade	
+LeaderHeadInfo	StrategicBonusRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvPlayerAI::AI_bonusTrade	
+LeaderHeadInfo	TechRefuseAttitudeThreshold	AI only	AI valuation	2	Y3	CvTeamAI::AI_techTrade	
+LeaderHeadInfo	Traits	edge	free things	1	W8	CvPlayer::hasTrait	AI valuation effect production replacement and time unit jobs
+LeaderHeadInfo	UnitAIWeightModifiers	AI only	AI valuation	2	V3	CvCityAI::AI_bestUnit	
+LeaderHeadInfo	VassalRefuseAttitudeThreshold	AI only	AI valuation	0	Y3 Y4	CvPlayerAI::AI_considerOffer | CvTeamAI::AI_surrenderTrade	
+LeaderHeadInfo	iAtPeaceAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getPeaceAttitude	
+LeaderHeadInfo	iAtPeaceAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getPeaceAttitude	
+LeaderHeadInfo	iAtWarAttitudeChangeLimit	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getWarAttitude	
+LeaderHeadInfo	iAtWarAttitudeDivisor	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getWarAttitude	
+LeaderHeadInfo	iBaseAttitude	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getAttitudeVal	
+LeaderHeadInfo	iBasePeaceWeight	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getAttitudeVal via CvPlayerAI::m_iPeaceWeight	
+LeaderHeadInfo	iBetterRankDifferenceAttitudeChange	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getAttitudeVal	
+LeaderHeadInfo	iBonusTradeAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getBonusTradeAttitude	
+LeaderHeadInfo	iBonusTradeAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getBonusTradeAttitude	
+LeaderHeadInfo	iBuildUnitProb	AI only	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+LeaderHeadInfo	iCloseBordersAttitudeChange	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getAttitudeVal	
+LeaderHeadInfo	iConquestVictoryWeight	AI only	AI valuation	2	Z4	CvPlayerAI::AI_getConquestVictoryStage	
+LeaderHeadInfo	iCultureVictoryWeight	AI only	AI valuation	2	Z4	CvPlayerAI::AI_getCultureVictoryStage	
+LeaderHeadInfo	iDefensivePactAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getDefensivePactAttitude	
+LeaderHeadInfo	iDefensivePactAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getDefensivePactAttitude	
+LeaderHeadInfo	iDemandRebukedSneakProb	AI only	AI valuation	3	Y4	CvPlayerAI::AI_demandRebukedSneak	
+LeaderHeadInfo	iDemandRebukedWarProb	AI only	AI valuation	1	Y4	CvPlayerAI::AI_beginDiplomacy	
+LeaderHeadInfo	iDifferentReligionAttitudeChange	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getDifferentReligionAttitude	
+LeaderHeadInfo	iDifferentReligionAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getDifferentReligionAttitude	
+LeaderHeadInfo	iDifferentReligionAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getDifferentReligionAttitude	
+LeaderHeadInfo	iDiplomacyVictoryWeight	AI only	AI valuation	2	Z4	CvPlayerAI::AI_getDiplomacyVictoryStage	
+LeaderHeadInfo	iDogpileWarRand	AI only	AI valuation	1	Y4	CvTeamAI::AI_dogpileWarRand	
+LeaderHeadInfo	iDominationVictoryWeight	AI only	AI valuation	2	Z4	CvPlayerAI::AI_getDominationVictoryStage	
+LeaderHeadInfo	iEspionageWeight	AI only	AI valuation	1	Z1 Z4	CvPlayerAI::AI_civicValue via CvPlayerAI::m_iEspionageWeight | CvPlayerAI::AI_getStrategicContext via CvPlayerAI::m_iEspionageWeight	
+LeaderHeadInfo	iFavoriteCivicAttitudeChange	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getFavoriteCivicAttitude	
+LeaderHeadInfo	iFavoriteCivicAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getFavoriteCivicAttitude	
+LeaderHeadInfo	iFavoriteCivicAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getFavoriteCivicAttitude	
+LeaderHeadInfo	iFreedomAppreciation	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getColonyAttitude	
+LeaderHeadInfo	iLimitedWarPowerRatio	AI only	AI valuation	1	Y2	CvTeamAI::AI_limitedWarPowerRatio	
+LeaderHeadInfo	iLimitedWarRand	AI only	AI valuation	1	Y4	CvTeamAI::AI_limitedWarRand	
+LeaderHeadInfo	iLostWarAttitudeChange	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getAttitudeVal	
+LeaderHeadInfo	iMakePeaceRand	AI only	AI valuation	1	Y2	CvTeamAI::AI_makePeaceRand	
+LeaderHeadInfo	iMaxGoldPerTurnTradePercent	AI only	AI valuation	1	Y3	CvPlayerAI::AI_maxGoldPerTurnTrade	
+LeaderHeadInfo	iMaxGoldTradePercent	AI only	AI valuation	1	Y3 Y4	CvPlayerAI::AI_maxGoldTrade	
+LeaderHeadInfo	iMaxWarDistantPowerRatio	AI only	AI valuation	1	Y2	CvTeamAI::AI_maxWarDistantPowerRatio	
+LeaderHeadInfo	iMaxWarMinAdjacentLandPercent	AI only	AI valuation	1	Y2	CvTeamAI::AI_maxWarMinAdjacentLandPercent	
+LeaderHeadInfo	iMaxWarNearbyPowerRatio	AI only	AI valuation	1	V3 Y2	CvPlayerAI::AI_getTotalFloatingDefendersNeeded | CvTeamAI::AI_maxWarNearbyPowerRatio	
+LeaderHeadInfo	iMaxWarRand	AI only	AI valuation	0	Z1 Z4	CvPlayerAI::AI_civicValue | CvPlayerAI::AI_getStrategicContext	
+LeaderHeadInfo	iNoTechTradeThreshold	AI only	AI valuation	3	Y3	CvTeamAI::AI_noTechTradeThreshold	
+LeaderHeadInfo	iOpenBordersAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getOpenBordersAttitude	
+LeaderHeadInfo	iOpenBordersAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getOpenBordersAttitude	
+LeaderHeadInfo	iPeaceWeightRand	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getAttitudeVal via CvPlayerAI::m_iPeaceWeight	
+LeaderHeadInfo	iRefuseToTalkWarThreshold	AI only	AI valuation	1	Y4	CvPlayerAI::AI_isWillingToTalk	
+LeaderHeadInfo	iSameReligionAttitudeChange	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getSameReligionAttitude	
+LeaderHeadInfo	iSameReligionAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getSameReligionAttitude	
+LeaderHeadInfo	iSameReligionAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getSameReligionAttitude	
+LeaderHeadInfo	iShareWarAttitudeChange	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getShareWarAttitude	
+LeaderHeadInfo	iShareWarAttitudeChangeLimit	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getShareWarAttitude	
+LeaderHeadInfo	iShareWarAttitudeDivisor	AI only	AI valuation	1	Y1	CvPlayerAI::AI_getShareWarAttitude	
+LeaderHeadInfo	iSpaceVictoryWeight	AI only	AI valuation	2	Z4	CvPlayerAI::AI_getSpaceVictoryStage	
+LeaderHeadInfo	iTechTradeKnownPercent	AI only	AI valuation	3	Y3	CvTeamAI::AI_techTradeKnownPercent	
+LeaderHeadInfo	iVassalPowerModifier	AI only	AI valuation	0	Y4	CvTeamAI::AI_surrenderTrade	
+LeaderHeadInfo	iWarmongerRespect	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getAttitudeVal	
+LeaderHeadInfo	iWonderConstructRand	AI only	AI valuation	0	V3	CvCityAI::AI_chooseProduction	
+LeaderHeadInfo	iWorseRankDifferenceAttitudeChange	AI only	AI valuation	0	Y1	CvPlayerAI::AI_getAttitudeVal	
+MissionInfo	EntityEventType	edge	espionage	0	E2	CvPlayer::doEspionageMission	
+MissionInfo	iTime	attribute	capture and raids	0	X1	CvUnit::pillage	
+MissionInfo	iTime	attribute	combat	0	D3 S1 S4	CvUnit::bombard | CvUnit::bombardRanged | CvUnit::rangeStrike	
+ProcessInfo	ProductionToCommerceModifiers	attribute	AI valuation	0	V1 Z1	CvCityAI::AI_yieldValue | CvPlayerAI::AI_techValue	
+ProcessInfo	TechPrereq	edge	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+ProjectInfo	AnyonePrereqProject	edge	AI valuation	3	V2 V3 Z1	CvPlayer::canCreate	
+ProjectInfo	BonusProductionModifiers	edge	production	0	W4	CvCity::getProductionModifier	AI valuation unit jobs
+ProjectInfo	EveryoneSpecialBuilding	edge	AI valuation	2	V3	CvCityAI::AI_bestProject	
+ProjectInfo	EveryoneSpecialUnit	unset	requirement	1	U1	CvPlayer::canTrain via CvGame::m_pabSpecialUnitValid	AI valuation capture and raids production replacement and time
+ProjectInfo	PrereqProjects	edge	AI valuation	3	V2 V3 Z1	CvCityAI::AI_projectValue | CvPlayer::canCreate	
+ProjectInfo	TechPrereq	edge	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+ProjectInfo	VictoryMinThresholds	edge	requirement	1	B1	CvPlayer::canConstruct via CvTeam::m_aiVictoryCountdown	AI valuation espionage movement unit jobs
+ProjectInfo	VictoryPrereq	edge	espionage	1	E1	CvPlayer::canSpyDestroyProject	AI valuation movement
+ProjectInfo	VictoryThresholds	edge	requirement	1	B1	CvPlayer::canConstruct via CvTeam::m_aiVictoryCountdown	AI valuation espionage movement unit jobs
+ProjectInfo	bAllowsNukes	unset	AI valuation	2	V3	CvCityAI::AI_bestProject	
+ProjectInfo	bSpaceship	attribute	production	0	W4	CvCity::getProductionModifier	AI valuation espionage movement unit jobs
+ProjectInfo	iCost	attribute	espionage	1	E1	CvPlayer::canSpyDestroyProject	AI valuation movement unit jobs
+ProjectInfo	iCost	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation movement unit jobs
+ProjectInfo	iMaxGlobalInstances	attribute	espionage	2	E1	isWorldProject	AI valuation movement unit jobs
+ProjectInfo	iMaxGlobalInstances	attribute	production	2	W4	isWorldProject	AI valuation movement unit jobs
+ProjectInfo	iMaxTeamInstances	attribute	AI valuation	3	V2 V3 Z1	CvTeam::isProjectMaxedOut	
+ProjectInfo	iNukeInterception	attribute	AI valuation	3	V3	CvCityAI::AI_projectValue	
+ProjectInfo	iTechShare	attribute	AI valuation	3	V3	CvCityAI::AI_projectValue	
+ProjectInfo	iVictoryDelayPercent	attribute	requirement	1	B1	CvPlayer::canConstruct via CvTeam::m_aiVictoryCountdown	AI valuation espionage movement unit jobs
+PromotionInfo	DomainMods	edge	combat	1	A1 C1 N2	CvUnit::airMaxCombatStr via CvUnit::m_aiExtraDomainModifier | CvUnit::maxCombatStr via CvUnit::m_aiExtraDomainModifier	AI valuation capture and raids movement
+PromotionInfo	FeatureAttacks	edge	combat	1	C1 N2	CvUnit::maxCombatStr via CvUnit::m_paiExtraFeatureAttackPercent	AI valuation capture and raids movement
+PromotionInfo	FeatureDefenses	edge	combat	1	C1 N2	CvUnit::maxCombatStr via CvUnit::m_paiExtraFeatureDefensePercent	AI valuation capture and raids movement
+PromotionInfo	FeatureDoubleMoves	edge	movement	2	D1	CvUnit::isFeatureDoubleMove via CvUnit::m_paiFeatureDoubleMoveCount	
+PromotionInfo	PromotionPrereq	edge	promotion	0	W9	CvUnit::canAcquirePromotion	espionage free things great generals
+PromotionInfo	PromotionPrereqOr1	edge	promotion	0	W9	CvUnit::canAcquirePromotion	espionage free things great generals
+PromotionInfo	PromotionPrereqOr2	edge	promotion	0	W9	CvUnit::canAcquirePromotion	espionage free things great generals
+PromotionInfo	StateReligionPrereq	edge	promotion	0	W9	CvUnit::canAcquirePromotion	espionage free things great generals
+PromotionInfo	TechPrereq	edge	promotion	0	W9	CvUnit::canAcquirePromotion	espionage free things great generals
+PromotionInfo	TerrainAttacks	edge	combat	1	C1 N2	CvUnit::maxCombatStr via CvUnit::m_paiExtraTerrainAttackPercent	AI valuation capture and raids movement
+PromotionInfo	TerrainDefenses	edge	combat	1	C1 N2	CvUnit::maxCombatStr via CvUnit::m_paiExtraTerrainDefensePercent	AI valuation capture and raids movement
+PromotionInfo	TerrainDoubleMoves	edge	movement	2	D1	CvUnit::isTerrainDoubleMove via CvUnit::m_paiTerrainDoubleMoveCount	
+PromotionInfo	UnitCombatMods	edge	combat	1	A1 C1 N2	CvUnit::airMaxCombatStr via CvUnit::m_paiExtraUnitCombatModifier | CvUnit::maxCombatStr via CvUnit::m_paiExtraUnitCombatModifier	AI valuation capture and raids movement
+PromotionInfo	UnitCombats	edge	free things	0	W8	CvCity::addProductionExperience	AI valuation espionage great generals promotion
+PromotionInfo	bAlwaysHeal	attribute	espionage	2	E2	CvUnit::isAlwaysHeal via CvUnit::m_iAlwaysHealCount	
+PromotionInfo	bAmphib	attribute	combat	1	N2	CvUnit::isAmphib via CvUnit::m_iAmphibCount	AI valuation capture and raids espionage free things great generals movement promotion
+PromotionInfo	bBlitz	attribute	combat	2	D3	CvUnit::isBlitz via CvUnit::m_iBlitzCount	AI valuation espionage free things great generals
+PromotionInfo	bBlitz	attribute	movement	2	C4 D1 N2	CvUnit::isBlitz via CvUnit::m_iBlitzCount	AI valuation espionage free things great generals
+PromotionInfo	bBlitz	attribute	promotion	2	W9	isPromotionValid	AI valuation espionage free things great generals
+PromotionInfo	bEnemyRoute	attribute	movement	1	D1	CvUnit::isEnemyRoute via CvUnit::m_iEnemyRouteCount	AI valuation
+PromotionInfo	bHillsDoubleMove	attribute	movement	2	D1	CvUnit::isHillsDoubleMove via CvUnit::m_iHillsDoubleMoveCount	
+PromotionInfo	bImmuneToFirstStrikes	attribute	combat	1	C2 C3	CvUnit::isBetterDefenderThan via CvUnit::m_iImmuneToFirstStrikesCount | getCombatOdds via CvUnit::m_iImmuneToFirstStrikesCount	AI valuation capture and raids movement
+PromotionInfo	bLeader	attribute	promotion	0	W9	CvUnit::canPromote	espionage free things great generals
+PromotionInfo	bRiver	attribute	combat	2	C1 N2	CvUnit::isRiver via CvUnit::m_iRiverCount	AI valuation capture and raids espionage free things great generals movement
+PromotionInfo	bRiver	attribute	promotion	2	W9	isPromotionValid	AI valuation capture and raids espionage free things great generals movement
+PromotionInfo	iAdjacentTileHealChange	attribute	recovery	1	D2	CvUnit::healRate via CvUnit::m_iAdjacentTileHeal	
+PromotionInfo	iAirRangeChange	attribute	combat	1	A1 D3	CvUnit::canAirStrike via CvUnit::m_iExtraAirRange	AI valuation movement
+PromotionInfo	iBombardRateChange	attribute	combat	1	S1 S4	CvUnit::bombardRanged via CvUnit::m_iExtraBombardRate | CvUnit::bombardRate via CvUnit::m_iExtraBombardRate	AI valuation
+PromotionInfo	iCargoChange	attribute	movement	1	F1 N1	CvUnit::cargoSpace via CvUnit::m_iCargoCapacity	AI valuation
+PromotionInfo	iChanceFirstStrikesChange	attribute	combat	1	C2 C3	CvUnit::isBetterDefenderThan via CvUnit::m_iExtraChanceFirstStrikes | getCombatOdds via CvUnit::m_iExtraChanceFirstStrikes	AI valuation capture and raids movement
+PromotionInfo	iCityAttack	attribute	combat	1	C1 N2	CvUnit::cityAttackModifier via CvUnit::m_iExtraCityAttackPercent | CvUnit::maxCombatStr via CvUnit::m_iExtraCityAttackPercent	AI valuation capture and raids espionage free things great generals movement promotion
+PromotionInfo	iCityDefense	attribute	combat	1	C1 N2	CvUnit::cityDefenseModifier via CvUnit::m_iExtraCityDefensePercent | CvUnit::maxCombatStr via CvUnit::m_iExtraCityDefensePercent	AI valuation capture and raids movement
+PromotionInfo	iCollateralDamageChange	attribute	combat	1	S6	CvUnit::collateralCombat via CvUnit::m_iExtraCollateralDamage	espionage free things great generals promotion
+PromotionInfo	iCollateralDamageProtection	attribute	combat	1	S6	CvUnit::getCollateralDamageProtection via CvUnit::m_iCollateralDamageProtection	
+PromotionInfo	iCombatPercent	attribute	combat	1	A1 C1 N2	CvUnit::airMaxCombatStr via CvUnit::m_iExtraCombatPercent | CvUnit::maxCombatStr via CvUnit::m_iExtraCombatPercent	AI valuation capture and raids movement
+PromotionInfo	iEnemyHealChange	attribute	espionage	1	E2	CvPlayer::doEspionageMission via CvUnit::m_iExtraEnemyHeal	
+PromotionInfo	iEnemyHealChange	attribute	recovery	1	D2	CvUnit::healRate via CvUnit::m_iExtraEnemyHeal	
+PromotionInfo	iEvasionChange	attribute	combat	1	A2	CvUnit::evasionProbability via CvUnit::m_iExtraEvasion	espionage free things great generals
+PromotionInfo	iEvasionChange	attribute	promotion	1	W9	CvUnit::isPromotionValid	espionage free things great generals
+PromotionInfo	iFirstStrikesChange	attribute	combat	1	C2 C3	CvUnit::isBetterDefenderThan via CvUnit::m_iExtraFirstStrikes | getCombatOdds via CvUnit::m_iExtraFirstStrikes	AI valuation capture and raids movement
+PromotionInfo	iFriendlyHealChange	attribute	espionage	1	E2	CvPlayer::doEspionageMission via CvUnit::m_iExtraFriendlyHeal	
+PromotionInfo	iFriendlyHealChange	attribute	recovery	1	D2	CvUnit::healRate via CvUnit::m_iExtraFriendlyHeal	
+PromotionInfo	iHillsAttack	attribute	combat	1	C1 N2	CvUnit::maxCombatStr via CvUnit::m_iExtraHillsAttackPercent	AI valuation capture and raids espionage free things great generals movement promotion
+PromotionInfo	iHillsDefense	attribute	combat	1	C1 N2	CvUnit::maxCombatStr via CvUnit::m_iExtraHillsDefensePercent	AI valuation capture and raids movement
+PromotionInfo	iInterceptChange	attribute	combat	1	A2	CvUnit::currInterceptionProbability via CvUnit::m_iExtraIntercept	AI valuation capture and raids espionage free things great generals movement
+PromotionInfo	iInterceptChange	attribute	promotion	1	W9	CvUnit::isPromotionValid	AI valuation capture and raids espionage free things great generals movement
+PromotionInfo	iKamikazePercent	attribute	combat	1	A1 C1 N2	CvUnit::airMaxCombatStr via CvUnit::m_iKamikazePercent | CvUnit::maxCombatStr via CvUnit::m_iKamikazePercent	AI valuation capture and raids movement
+PromotionInfo	iMoveDiscountChange	attribute	movement	1	D1	CvPlot::movementCost via CvUnit::m_iExtraMoveDiscount	espionage free things great generals promotion
+PromotionInfo	iMovesChange	attribute	movement	1	D1 F2	CvPlot::movementCost via CvUnit::m_iExtraMoves | CvSelectionGroup::baseMoves via CvUnit::m_iExtraMoves	AI valuation combat replacement and time work
+PromotionInfo	iNeutralHealChange	attribute	espionage	1	E2	CvPlayer::doEspionageMission via CvUnit::m_iExtraNeutralHeal	
+PromotionInfo	iNeutralHealChange	attribute	recovery	1	D2	CvUnit::healRate via CvUnit::m_iExtraNeutralHeal	
+PromotionInfo	iRevoltProtection	attribute	capture and raids	1	R1	CvCity::getRevoltTestProbability via CvUnit::m_iRevoltProtection	
+PromotionInfo	iSameTileHealChange	attribute	recovery	1	D2	CvUnit::healRate via CvUnit::m_iSameTileHeal	AI valuation capture and raids combat movement
+PromotionInfo	iUpgradeDiscount	attribute	replacement and time	1	W7	CvUnit::upgradePrice via CvUnit::m_iUpgradeDiscount	AI valuation espionage movement
+PromotionInfo	iVisibilityChange	attribute	movement	1	D4	CvUnit::visibilityRange via CvUnit::m_iExtraVisibilityRange	AI valuation
+PromotionInfo	iWithdrawalChange	attribute	capture and raids	1	X1	CvUnit::pillage via CvUnit::m_iExtraWithdrawal	espionage free things great generals
+PromotionInfo	iWithdrawalChange	attribute	combat	1	C2	CvUnit::withdrawalProbability via CvUnit::m_iExtraWithdrawal	espionage free things great generals
+PromotionInfo	iWithdrawalChange	attribute	promotion	1	W9	CvUnit::isPromotionValid	espionage free things great generals
+ReligionInfo	GlobalReligionCommerces	attribute	AI valuation	0	V3	CvCityAI::AI_buildingValueThreshold	
+ReligionInfo	TechPrereq	edge	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+RouteInfo	BonusType	edge	work	0	U2	CvPlot::canBuild	AI valuation economy
+RouteInfo	PrereqOrBonuses	edge	work	0	U2	CvPlot::canBuild	AI valuation economy
+RouteInfo	TechMovementChanges	edge	movement	1	D1	CvPlot::movementCost via CvTeam::m_paiRouteChange	AI valuation effect
+RouteInfo	Yields	attribute	economy	0	P1	CvPlot::calculateYield	AI valuation
+RouteInfo	iFlatMovement	attribute	movement	0	D1	CvPlot::movementCost	
+RouteInfo	iMovement	attribute	movement	0	D1	CvPlot::movementCost	
+RouteInfo	iValue	attribute	work	0	U2	CvPlot::canBuild	AI valuation economy
+SpecialBuildingInfo	ObsoleteTech	edge	effect	0	B3	CvTeam::processTech	
+SpecialBuildingInfo	ProductionTraits	edge	production	1	W4	CvPlayer::getProductionModifier	AI valuation replacement and time unit jobs
+SpecialBuildingInfo	TechPrereq	edge	requirement	0	B1	CvPlayer::canConstruct	AI valuation unit jobs
+SpecialUnitInfo	ProductionTraits	unset	production	1	W4	CvPlayer::getProductionModifier	AI valuation unit jobs
+SpecialUnitInfo	bCityLoad	attribute	movement	0	F1	CvUnit::canLoadUnit	AI valuation
+SpecialistInfo	Commerces	attribute	economy	1	P4	CvCity::getSpecialistCommerce via CvCity::m_aiSpecialistCommerce	AI valuation
+SpecialistInfo	GreatPeopleUnitClass	edge	AI valuation	0	V1	CvCityAI::AI_specialistValue	
+SpecialistInfo	Yields	attribute	economy	0	P4	CvPlayer::specialistYield	AI valuation
+SpecialistInfo	iExperience	attribute	free things	1	W8	CvCity::getProductionExperience via CvCity::m_iSpecialistFreeExperience	AI valuation
+SpecialistInfo	iGreatPeopleRateChange	attribute	economy	1	P6	CvCity::getGreatPeopleRate via CvCity::m_iBaseGreatPeopleRate	AI valuation
+TechInfo	Advisor	edge	AI valuation	0	Z1	CvPlayerAI::AI_bestTech	
+TechInfo	AndPreReqs	edge	requirement	0	W10	CvPlayer::canResearch	AI valuation espionage movement unit jobs
+TechInfo	CommerceFlexible	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	CommerceFlexible	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	DomainExtraMoves	edge	movement	1	D1 F2	CvPlot::movementCost via CvTeam::m_aiExtraMoves | CvSelectionGroup::baseMoves via CvTeam::m_aiExtraMoves	AI valuation combat effect replacement and time work
+TechInfo	Era	edge	economy	0	W10	CvPlayer::calculateResearchModifier	AI valuation capture and raids combat effect espionage free things movement production replacement and time requirement unit jobs war weariness work
+TechInfo	FirstFreeUnitClass	edge	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	Flavors	attribute	unit jobs	2	U3	getDiscoveryTech	AI valuation
+TechInfo	OrPreReqs	edge	economy	0	W10	CvPlayer::calculateResearchModifier	AI valuation espionage movement unit jobs
+TechInfo	TerrainTrades	edge	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	TerrainTrades	edge	effect	0	B3	CvTeam::processTech	
+TechInfo	bBridgeBuilding	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bBridgeBuilding	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bDefensivePactTrading	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bDefensivePactTrading	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bDisable	attribute	requirement	1	W10	CvPlayer::canEverResearch	AI valuation espionage movement unit jobs
+TechInfo	bExtraWaterSeeFrom	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bExtraWaterSeeFrom	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bGoldTrading	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bGoldTrading	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bIgnoreIrrigation	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bIgnoreIrrigation	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bIrrigation	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bIrrigation	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bMapCentering	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bMapCentering	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bMapTrading	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bMapTrading	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bMapVisible	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bOpenBordersTrading	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bOpenBordersTrading	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bPermanentAllianceTrading	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bPermanentAllianceTrading	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bRepeat	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bRiverTrade	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bRiverTrade	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bTechTrading	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bTechTrading	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bTrade	attribute	AI valuation	1	Y4	CvPlayer::canTradeItem	
+TechInfo	bVassalTrading	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bVassalTrading	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	bWaterWork	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	bWaterWork	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	iAITradeModifier	AI only	AI valuation	0	Y3	CvTeamAI::AI_techTradeVal	
+TechInfo	iAIWeight	AI only	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	iAsset	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	iCost	attribute	economy	0	W10	CvTeam::getResearchCost	AI valuation espionage movement unit jobs
+TechInfo	iFeatureProductionModifier	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	iFeatureProductionModifier	attribute	effect	0	B3	CvTeam::processTech	
+TechInfo	iFirstFreeTechs	attribute	AI valuation	0	Z1	CvPlayerAI::AI_techValue	
+TechInfo	iHappiness	attribute	economy	1	P3	CvCity::unhappyLevel via CvPlayer::m_iExtraHappiness	AI valuation effect production unit jobs
+TechInfo	iHealth	attribute	economy	1	P3	CvCity::goodHealth via CvPlayer::m_iExtraHealth	AI valuation effect production unit jobs
+TechInfo	iPower	attribute	effect	0	B3	CvTeam::processTech	AI valuation
+TechInfo	iTradeRoutes	attribute	economy	1	O1	CvCity::getTradeRoutes via CvPlayer::m_iTradeRoutes	AI valuation capture and raids effect
+TechInfo	iWorkerSpeedModifier	attribute	work	1	U2	CvUnit::workRate via CvPlayer::m_iWorkerSpeedModifier	AI valuation effect
+TerrainInfo	HillsYieldChange	unset	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+TerrainInfo	RiverYieldChange	attribute	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+TerrainInfo	Yields	attribute	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+TerrainInfo	bFound	unset	unit jobs	0	U3	CvPlayer::canFound	AI valuation
+TerrainInfo	bFoundCoast	attribute	unit jobs	0	U3	CvPlayer::canFound	AI valuation
+TerrainInfo	bFoundFreshWater	attribute	unit jobs	0	U3	CvPlayer::canFound	AI valuation
+TerrainInfo	bImpassable	unset	economy	1	P1	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+TerrainInfo	bImpassable	unset	movement	1	C4 D1 N2	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+TerrainInfo	bImpassable	unset	unit jobs	1	U3	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+TerrainInfo	bImpassable	unset	work	1	U2	CvPlot::isImpassable	AI valuation capture and raids espionage replacement and time
+TerrainInfo	bWater	attribute	capture and raids	2	X1 X2	CvPlot::isWater via CvPlot::m_ePlotType	AI valuation espionage production replacement and time requirement
+TerrainInfo	bWater	attribute	combat	2	C1 C2 C4 N2 S2 S4	CvPlot::isHills via CvPlot::m_ePlotType | CvPlot::isWater via CvPlot::m_ePlotType	AI valuation espionage production replacement and time requirement
+TerrainInfo	bWater	attribute	economy	2	P1	CvPlot::isWater via CvPlot::m_ePlotType	AI valuation espionage production replacement and time requirement
+TerrainInfo	bWater	attribute	movement	2	C4 D1 N2	CvPlot::isWater via CvPlot::m_ePlotType	AI valuation espionage production replacement and time requirement
+TerrainInfo	bWater	attribute	unit jobs	2	U3	CvPlot::isWater via CvPlot::m_ePlotType	AI valuation espionage production replacement and time requirement
+TerrainInfo	bWater	attribute	work	2	U2	CvPlot::isWater via CvPlot::m_ePlotType	AI valuation espionage production replacement and time requirement
+TerrainInfo	iBuildModifier	attribute	work	0	U2	CvPlot::getBuildTime	
+TerrainInfo	iDefense	attribute	combat	0	S2	CvPlot::defenseModifier	AI valuation capture and raids movement
+TerrainInfo	iMovement	attribute	movement	0	D1	CvPlot::movementCost	
+TerrainInfo	iSeeFrom	attribute	combat	3	D3	CvPlot::seeFromLevel	AI valuation movement
+TerrainInfo	iSeeThrough	attribute	combat	3	D3	CvPlot::seeThroughLevel	AI valuation movement
+TraitInfo	CommerceChanges	attribute	AI valuation	1	Z2	CvPlayerAI::AI_foundValue	
+TraitInfo	CommerceModifiers	attribute	AI valuation	2	V1 V3	CvCity::getTotalCommerceRateModifier via CvPlayer::m_aiCommerceRateModifier	
+TraitInfo	ExtraYieldThresholds	attribute	economy	1	P1	CvPlot::calculateYield via CvPlayer::m_aiExtraYieldThreshold	AI valuation
+TraitInfo	FreePromotionUnitCombats	edge	free things	1	W8	CvTraitInfo::isFreePromotionUnitCombat	AI valuation
+TraitInfo	FreePromotions	edge	free things	1	W8	CvTraitInfo::isFreePromotion	AI valuation
+TraitInfo	TradeYieldModifiers	attribute	AI valuation	1	Z1	CvPlayerAI::AI_civicValue via CvPlayer::m_aiTradeYieldModifier	
+TraitInfo	bNonStateReligionCommerce	unset	AI valuation	2	V3	CvCityAI::AI_trainInquisitor via CvPlayer::m_bNonStateReligionCommerce	
+TraitInfo	bUpgradeAnywhere	unset	replacement and time	2	W7	CvUnit::isReadyForUpgrade via CvPlayer::m_bUpgradeAnywhere	effect
+TraitInfo	iGreatPeopleRateModifier	attribute	economy	2	P6	CvCity::getTotalGreatPeopleRateModifier via CvPlayer::m_iGreatPeopleRateModifier	AI valuation
+TraitInfo	iHappiness	attribute	economy	1	P3	CvCity::unhappyLevel via CvPlayer::m_iExtraHappiness	AI valuation production unit jobs
+TraitInfo	iHealth	attribute	economy	1	P3	CvCity::goodHealth via CvPlayer::m_iExtraHealth	AI valuation production unit jobs
+TraitInfo	iMaxAnarchy	attribute	economy	1	B4	CvPlayer::getCivicAnarchyLength via CvPlayer::m_iMaxAnarchyTurns	AI valuation
+TraitInfo	iMaxGlobalBuildingProductionModifier	attribute	production	2	W4	CvPlayer::getProductionModifier via CvPlayer::m_iMaxGlobalBuildingProductionModifier	AI valuation unit jobs
+TraitInfo	iMaxPlayerBuildingProductionModifier	attribute	production	2	W4	CvPlayer::getProductionModifier via CvPlayer::m_iMaxPlayerBuildingProductionModifier	AI valuation unit jobs
+TraitInfo	iMaxTeamBuildingProductionModifier	attribute	production	2	W4	CvPlayer::getProductionModifier via CvPlayer::m_iMaxTeamBuildingProductionModifier	AI valuation unit jobs
+TraitInfo	iUpkeepModifier	attribute	economy	2	B4	CvPlayer::getSingleCivicUpkeep via CvPlayer::m_iUpkeepModifier	AI valuation
+UnitClassInfo	DefaultUnit	edge	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+UnitClassInfo	iInstanceCostModifier	attribute	production	1	W4	CvPlayer::getProductionNeeded	AI valuation unit jobs
+UnitClassInfo	iInstanceCostModifier	attribute	replacement and time	1	W7	CvPlayer::getProductionNeeded	AI valuation unit jobs
+UnitClassInfo	iMaxGlobalInstances	attribute	combat	1	C3	isWorldUnitClass	AI valuation capture and raids movement production replacement and time unit jobs
+UnitClassInfo	iMaxGlobalInstances	attribute	requirement	1	U1	CvGame::isUnitClassMaxedOut	AI valuation capture and raids movement production replacement and time unit jobs
+UnitClassInfo	iMaxPlayerInstances	attribute	requirement	1	U1	CvPlayer::isUnitClassMaxedOut	AI valuation capture and raids combat movement production replacement and time
+UnitClassInfo	iMaxTeamInstances	attribute	requirement	1	U1	CvTeam::isUnitClassMaxedOut	AI valuation capture and raids combat movement production replacement and time
+UnitInfo	Advisor	edge	AI valuation	0	V3	CvCityAI::AI_bestUnitAI	
+UnitInfo	BonusProductionModifiers	edge	production	0	W4	CvCity::getProductionModifier	AI valuation unit jobs
+UnitInfo	BonusType	edge	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	Buildings	edge	unit jobs	0	U3	CvUnit::canConstruct	AI valuation
+UnitInfo	Builds	edge	work	0	U2	CvUnit::canBuild	AI valuation
+UnitInfo	Class	edge	combat	0	C1 C3 N2	CvUnit::isBetterDefenderThan | CvUnit::maxCombatStr	AI valuation capture and raids free things movement production replacement and time unit jobs
+UnitInfo	Class	edge	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids free things movement production replacement and time unit jobs
+UnitInfo	Combat	edge	combat	0	A1 C1 N2 S6	CvUnit::airMaxCombatStr | CvUnit::collateralCombat | CvUnit::maxCombatStr	AI valuation capture and raids espionage great generals movement promotion
+UnitInfo	Combat	edge	free things	0	W8	CvCity::getProductionExperience	AI valuation capture and raids espionage great generals movement promotion
+UnitInfo	Combat	edge	requirement	0	U1	CvCity::canTrain	AI valuation capture and raids espionage great generals movement promotion
+UnitInfo	CorporationSpreads	edge	unit jobs	0	U3	CvUnit::canSpreadCorporation	AI valuation
+UnitInfo	DefaultUnitAI	edge	AI valuation	0	V3	CvCityAI::AI_bestUnitAI	
+UnitInfo	Domain	edge	capture and raids	0	I1 S5 X1 X2	CvPlayer::acquireCity | CvUnit::canPlunder | CvUnit::doVictoryInfluence | CvUnit::pillage	AI valuation economy espionage replacement and time requirement work
+UnitInfo	Domain	edge	combat	0	A1 A2 A3 C1 C2 C3 D3 S6	CvPlot::getBestDefender | CvUnit::canAirBomb | CvUnit::canAirStrike | CvUnit::collateralCombat | CvUnit::currInterceptionProbability | CvUnit::maxCombatStr | CvUnit::withdrawalProbability	AI valuation economy espionage replacement and time requirement work
+UnitInfo	Domain	edge	free things	0	W8	CvCity::getProductionExperience	AI valuation economy espionage replacement and time requirement work
+UnitInfo	Domain	edge	movement	0	C4 D1 F1 F2 N1 N2	CvPlot::movementCost | CvSelectionGroup::baseMoves | CvUnit::canLoadUnit | CvUnit::canMoveInto | CvUnit::canUnload	AI valuation economy espionage replacement and time requirement work
+UnitInfo	Domain	edge	production	0	W4	CvCity::getProductionModifier	AI valuation economy espionage replacement and time requirement work
+UnitInfo	Domain	edge	unit jobs	0	U3	CvUnit::canSeaPatrol	AI valuation economy espionage replacement and time requirement work
+UnitInfo	DomainCargo	edge	movement	0	F1	CvUnit::domainCargo	AI valuation replacement and time
+UnitInfo	DomainMods	edge	combat	0	A1 C1 N2	CvUnit::airMaxCombatStr | CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	FeatureAttacks	edge	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	FeatureDefenses	edge	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	FeatureImpassables	edge	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	FeaturePassableTechs	unset	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	FlankingStrikes	edge	combat	1	C2	CvUnit::flankingStrikeCombat	
+UnitInfo	Flavors	attribute	unit jobs	2	U3	getDiscoveryTech	
+UnitInfo	ForceBuildings	edge	unit jobs	0	U3	CvUnit::canConstruct	AI valuation
+UnitInfo	ForceObsoleteTech	unset	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	ForceObsoleteUnitClasses	attribute	requirement	1	U1	CvCity::isForceObsoleteUnitClassAvailable	AI valuation capture and raids production replacement and time
+UnitInfo	FreePromotions	edge	free things	1	W8	CvUnitInfo::getFreePromotions	AI valuation espionage great generals promotion
+UnitInfo	GreatPeoples	edge	unit jobs	0	U3	CvUnit::canJoin	
+UnitInfo	HolyCity	unset	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	Invisible	edge	movement	0	D4	CvUnit::isInvisible	AI valuation capture and raids combat espionage unit jobs
+UnitInfo	LeaderPromotion	edge	great generals	0	G2	CvUnit::lead	
+UnitInfo	LeaderPromotion	edge	promotion	0	W9	CvUnit::canPromote	
+UnitInfo	MaxStartEra	unset	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	NotGameOption	edge	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	NotUnitAIs	AI only	AI valuation	0	U4 Z1	CvPlayerAI::AI_unitValue	
+UnitInfo	PrereqBonuses	edge	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqBuilding	edge	requirement	1	U1	CvCity::isPlotTrainable	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqBuildingClasses	attribute	free things	1	W8	CvPlayer::isBuildingClassRequiredToTrain	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqBuildingClasses	attribute	requirement	1	U1	CvCity::isPlotTrainable	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqCorporation	edge	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqGameOption	unset	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqOrCivics	edge	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqReligion	edge	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	PrereqTech	edge	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	ProductionTraits	edge	production	1	W4	CvPlayer::getProductionModifier	AI valuation unit jobs
+UnitInfo	ReligionSpreads	edge	unit jobs	0	U3	CvUnit::canSpread	AI valuation
+UnitInfo	SeeInvisible	edge	AI valuation	0	U4 Z1	CvPlayerAI::AI_unitValue	
+UnitInfo	Special	edge	movement	0	F1	CvUnit::canLoadUnit	AI valuation capture and raids production replacement and time unit jobs
+UnitInfo	Special	edge	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time unit jobs
+UnitInfo	SpecialCargo	edge	movement	0	F1	CvUnit::specialCargo	AI valuation replacement and time
+UnitInfo	StateReligion	edge	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	TechTypes	edge	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	TerrainAttacks	edge	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	TerrainDefenses	edge	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	TerrainImpassables	edge	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	TerrainPassableTechs	edge	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	UnitAIs	edge	AI valuation	0	U4 Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_unitValue	
+UnitInfo	UnitClassAttackMods	edge	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	UnitClassDefenders	unset	combat	1	C3	CvUnit::isTargetOf	AI valuation capture and raids movement
+UnitInfo	UnitClassDefenseMods	edge	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	UnitClassTargets	unset	combat	1	C3	CvUnit::isTargetOf	AI valuation capture and raids movement
+UnitInfo	UnitClassUpgrades	edge	replacement and time	0	W7	CvUnit::upgradeAvailable	AI valuation capture and raids production requirement
+UnitInfo	UnitCombatCollateralImmunes	edge	combat	0	S6	CvUnit::collateralCombat	AI valuation
+UnitInfo	UnitCombatDefenders	unset	combat	1	C3	CvUnit::isTargetOf	AI valuation capture and raids movement
+UnitInfo	UnitCombatMods	edge	combat	0	A1 C1 N2	CvUnit::airMaxCombatStr | CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	UnitCombatTargets	edge	combat	1	C3	CvUnit::isTargetOf	AI valuation capture and raids movement
+UnitInfo	UnitMeshGroups	edge	combat	1	C2	CvUnit::isRanged	capture and raids espionage
+UnitInfo	bAlwaysHostile	attribute	capture and raids	1	I1	CvUnit::isAlwaysHostile	AI valuation combat espionage movement recovery unit jobs
+UnitInfo	bAnimal	attribute	capture and raids	0	I1	CvUnit::doVictoryInfluence	AI valuation
+UnitInfo	bAnimal	attribute	combat	0	A1 C1	CvUnit::airMaxCombatStr | CvUnit::maxCombatStr	AI valuation
+UnitInfo	bAnimal	attribute	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	bCanMoveAllTerrain	attribute	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation capture and raids combat work
+UnitInfo	bCanMoveImpassable	attribute	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	bCounterSpy	attribute	espionage	1	E2	PUF_isCounterSpy	AI valuation
+UnitInfo	bDestroy	attribute	AI valuation	0	U4 Z1	CvPlayerAI::AI_unitValue	
+UnitInfo	bFirstStrikeImmune	attribute	combat	0	C2 C3	CvUnit::isBetterDefenderThan | getCombatOdds	AI valuation capture and raids movement
+UnitInfo	bFlatMovementCost	attribute	movement	0	D1	CvPlot::movementCost	
+UnitInfo	bFood	attribute	production	1	W4	CvCity::isFoodProduction	AI valuation economy unit jobs
+UnitInfo	bFound	attribute	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	bFound	attribute	unit jobs	0	U3	CvUnit::canFound	AI valuation capture and raids production replacement and time
+UnitInfo	bGoldenAge	attribute	unit jobs	0	U3	CvUnit::canGoldenAge	
+UnitInfo	bHiddenNationality	attribute	movement	0	F1	CvUnit::canLoadUnit	AI valuation capture and raids combat unit jobs war weariness
+UnitInfo	bIgnoreBuildingDefense	attribute	combat	0	C1 N2 S1 S2 S4	CvUnit::bombard | CvUnit::bombardRanged | CvUnit::ignoreBuildingDefense | CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	bIgnoreTerrainCost	attribute	movement	0	D1	CvPlot::movementCost	espionage free things great generals promotion
+UnitInfo	bInquisitor	attribute	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	bInvisible	attribute	movement	0	D4	CvUnit::isInvisible	AI valuation capture and raids combat espionage unit jobs
+UnitInfo	bLineOfSight	unset	combat	0	D3	CvUnit::canRangeStrikeAt	
+UnitInfo	bMilitaryProduction	attribute	production	0	W4	CvCity::getProductionModifier	AI valuation economy unit jobs
+UnitInfo	bNoBadGoodies	attribute	AI valuation	0	U4 Z1	CvPlayerAI::AI_unitValue	
+UnitInfo	bNoCapture	attribute	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	bNoDefensiveBonus	attribute	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement unit jobs
+UnitInfo	bNoRevealMap	unset	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	bOnlyDefensive	attribute	combat	0	C4	CvUnit::canAttack	AI valuation capture and raids espionage free things great generals movement promotion
+UnitInfo	bOnlyDefensive	attribute	unit jobs	0	U3	CvUnit::canSeaPatrol	AI valuation capture and raids espionage free things great generals movement promotion
+UnitInfo	bPillage	attribute	capture and raids	0	X1 X2	CvUnit::canPillage | CvUnit::canPlunder	
+UnitInfo	bPrereqBonuses	attribute	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	bPrereqReligion	unset	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	bRivalTerritory	attribute	movement	2	C4 D1 N2	CvUnit::canEnterTerritory	AI valuation
+UnitInfo	bRivalTerritory	attribute	unit jobs	2	U3	CvUnit::canEnterTerritory	AI valuation
+UnitInfo	bSabotage	attribute	AI valuation	0	U4 Z1	CvPlayerAI::AI_unitValue	
+UnitInfo	bSpy	attribute	espionage	0	E1	CvUnit::canEspionage	AI valuation capture and raids combat great generals production promotion replacement and time
+UnitInfo	bSpy	attribute	free things	0	W8	CvCity::getProductionExperience	AI valuation capture and raids combat great generals production promotion replacement and time
+UnitInfo	bSpy	attribute	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation capture and raids combat great generals production promotion replacement and time
+UnitInfo	bSpy	attribute	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids combat great generals production promotion replacement and time
+UnitInfo	bStateReligion	attribute	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	bSuicide	attribute	AI valuation	0	U4 V3 Z1 Z4	CvCityAI::AI_bestUnitAI | CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_unitValue	
+UnitInfo	iAIWeight	AI only	AI valuation	0	U4 Z1	CvPlayerAI::AI_unitValue	
+UnitInfo	iAirCombat	attribute	combat	0	A1 D3 S6	CvUnit::airMaxCombatStr | CvUnit::canRangeStrike | CvUnit::collateralCombat	AI valuation movement
+UnitInfo	iAirCombatLimit	attribute	combat	0	C3 D3	CvPlot::getBestDefender | CvUnit::airStrike	AI valuation movement
+UnitInfo	iAirRange	attribute	combat	0	A1 D3	CvUnit::canAirStrike	AI valuation movement
+UnitInfo	iAirUnitCap	attribute	movement	0	C4 D1 N2	CvUnit::canMoveInto	AI valuation
+UnitInfo	iAnimalCombat	attribute	combat	0	A1 C1 N2	CvUnit::airMaxCombatStr | CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	iAsset	attribute	combat	0	C3	CvUnit::isBetterDefenderThan	AI valuation capture and raids movement
+UnitInfo	iBaseDiscover	attribute	unit jobs	1	U3	CvUnit::getDiscoverResearch	
+UnitInfo	iBaseHurry	attribute	unit jobs	2	U3	CvUnit::getMaxHurryProduction	
+UnitInfo	iBaseTrade	attribute	unit jobs	1	U3	CvUnit::getTradeGold	
+UnitInfo	iBombRate	attribute	combat	0	A3 S4	CvUnit::airBombCurrRate | CvUnit::canAirBomb	AI valuation capture and raids movement
+UnitInfo	iBombardRate	attribute	combat	0	S1 S4	CvUnit::bombardRanged | CvUnit::bombardRate	AI valuation
+UnitInfo	iCargo	attribute	movement	1	F1 N1	CvUnit::cargoSpace via CvUnit::m_iCargoCapacity	AI valuation replacement and time
+UnitInfo	iChanceFirstStrikes	attribute	combat	0	C2 C3	CvUnit::isBetterDefenderThan | getCombatOdds	AI valuation capture and raids movement
+UnitInfo	iCityAttack	attribute	combat	0	C1 N2	CvUnit::cityAttackModifier | CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	iCityDefense	attribute	combat	0	C1 N2	CvUnit::cityDefenseModifier | CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	iCollateralDamage	attribute	combat	0	C3 S6	CvUnit::collateralDamage | CvUnit::isBetterDefenderThan	AI valuation capture and raids espionage free things great generals movement promotion
+UnitInfo	iCollateralDamageLimit	attribute	combat	0	S6	CvUnit::collateralDamageLimit	AI valuation espionage free things great generals promotion
+UnitInfo	iCollateralDamageMaxUnits	attribute	combat	0	S6	CvUnit::collateralDamageMaxUnits	AI valuation espionage free things great generals promotion
+UnitInfo	iCombat	attribute	combat	1	C1 N2 S6	CvUnit::collateralCombat via CvUnit::m_iBaseCombat | CvUnit::maxCombatStr via CvUnit::m_iBaseCombat	AI valuation capture and raids movement unit jobs
+UnitInfo	iCombatLimit	attribute	combat	0	C2 C4	CvUnit::canAttack | getCombatOdds	AI valuation capture and raids espionage movement recovery replacement and time work
+UnitInfo	iConscription	attribute	production	0	W6	CvCity::getConscriptUnit	AI valuation capture and raids
+UnitInfo	iCost	attribute	production	0	W6	CvCity::getConscriptPopulation	AI valuation capture and raids replacement and time unit jobs
+UnitInfo	iCost	attribute	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids replacement and time unit jobs
+UnitInfo	iCultureGarrison	attribute	capture and raids	1	R1	CvCity::cultureGarrison	
+UnitInfo	iDCMBombAccuracy	attribute	combat	1	S4	CvUnit::getDCMBombAccuracy	
+UnitInfo	iDCMBombRange	attribute	combat	1	S4	CvUnit::getDCMBombRange	
+UnitInfo	iDiscoverMultiplier	attribute	unit jobs	1	U3	CvUnit::getDiscoverResearch	
+UnitInfo	iDropRange	attribute	unit jobs	0	A3 U3	CvUnit::canParadrop	AI valuation
+UnitInfo	iEspionagePoints	attribute	requirement	0	U1	CvPlayer::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	iEvasionProbability	attribute	combat	0	A2	CvUnit::evasionProbability	AI valuation espionage free things great generals promotion
+UnitInfo	iExtraCost	attribute	production	1	W3	CvPlayer::calculateUnitCost via CvPlayer::m_iExtraUnitCost	AI valuation economy
+UnitInfo	iFirstStrikes	attribute	combat	0	C2 C3	CvUnit::isBetterDefenderThan | getCombatOdds	AI valuation capture and raids movement
+UnitInfo	iGreatWorkCulture	attribute	unit jobs	1	U3	CvUnit::getGreatWorkCulture	AI valuation
+UnitInfo	iHillsAttack	attribute	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	iHillsDefense	attribute	combat	0	C1 N2	CvUnit::maxCombatStr	AI valuation capture and raids movement
+UnitInfo	iHurryCostModifier	attribute	production	2	W5	CvCity::getHurryCostModifier	AI valuation
+UnitInfo	iHurryMultiplier	attribute	unit jobs	2	U3	CvUnit::getMaxHurryProduction	
+UnitInfo	iInterceptionProbability	attribute	combat	0	A2	CvUnit::currInterceptionProbability	AI valuation capture and raids espionage free things great generals movement promotion
+UnitInfo	iLeaderExperience	attribute	great generals	0	G2	CvUnit::canGiveExperience	
+UnitInfo	iLeaderExperience	attribute	promotion	0	W9	CvUnit::canPromote	
+UnitInfo	iMinAreaSize	attribute	requirement	1	U1	CvPlot::canTrain	AI valuation capture and raids production replacement and time
+UnitInfo	iMoves	attribute	movement	0	D1 F2	CvPlot::movementCost | CvSelectionGroup::baseMoves	AI valuation combat economy espionage free things great generals promotion replacement and time unit jobs work
+UnitInfo	iNukeRange	attribute	requirement	0	B1 U1	CvPlayer::canConstruct | CvPlayer::canTrain	AI valuation capture and raids production replacement and time unit jobs
+UnitInfo	iPower	attribute	AI valuation	1	U4 Z1	CvTeamAI::AI_getRivalAirPower	
+UnitInfo	iTradeMultiplier	attribute	unit jobs	1	U3	CvUnit::getTradeGold	
+UnitInfo	iWithdrawalProb	attribute	capture and raids	0	X1	CvUnit::pillage	AI valuation free things great generals promotion
+UnitInfo	iWithdrawalProb	attribute	combat	0	C2	CvUnit::withdrawalProbability	AI valuation free things great generals promotion
+UnitInfo	iWithdrawalProb	attribute	espionage	0	E2	CvUnit::testSpyIntercepted	AI valuation free things great generals promotion
+UnitInfo	iWorkRate	attribute	work	0	U2	CvUnit::workRate	AI valuation economy
+UnitInfo	iXPValueAttack	attribute	combat	0	C2	CvUnit::resolveCombat	
+UnitInfo	iXPValueDefense	attribute	combat	0	C2	CvUnit::resolveCombat	
+UpkeepInfo	iCityPercent	attribute	economy	1	B4	CvPlayer::getSingleCivicUpkeep	AI valuation
+UpkeepInfo	iPopulationPercent	attribute	economy	1	B4	CvPlayer::getSingleCivicUpkeep	AI valuation
+VictoryInfo	CityCulture	edge	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+VictoryInfo	bConquest	attribute	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+VictoryInfo	bDiploVote	attribute	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+VictoryInfo	bEndScore	attribute	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+VictoryInfo	iLandPercent	attribute	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+VictoryInfo	iMinLandPercent	attribute	AI valuation	0	Z1 Z4	CvPlayerAI::AI_getStrategicContext | CvPlayerAI::AI_techValue	
+VictoryInfo	iNumCultureCities	attribute	AI valuation	1	V3 Z5	CvCityAI::AI_buildingValueThreshold via CvGame::m_iNumCultureVictoryCities | CvCityAI::AI_neededDefenders via CvGame::m_iNumCultureVictoryCities	
+VictoryInfo	iPopulationPercentLead	attribute	AI valuation	1	Y4	CvGame::getAdjustedPopulationPercent	
+VictoryInfo	iVictoryDelayTurns	attribute	requirement	1	B1	CvPlayer::canConstruct via CvTeam::m_aiVictoryCountdown	AI valuation espionage movement unit jobs
+VoteInfo	DiploVotes	edge	AI valuation	1	Z1	CvGame::getSecretaryGeneral	
+VoteInfo	ForceCivics	edge	requirement	2	B4	CvGame::isForceCivic via CvGame::m_paiForceCivicCount	AI valuation espionage movement
+VoteInfo	bCityVoting	unset	AI valuation	5	Z4	CvPlayer::getVotes	
+VoteInfo	bCivVoting	unset	AI valuation	5	Z4	CvPlayer::getVotes	
+VoteInfo	bFreeTrade	attribute	AI valuation	4	Z1 Z4	CvGame::isFreeTrade via CvGame::m_iFreeTradeCount	
+VoteInfo	bNoNukes	attribute	requirement	2	B1 U1	CvGame::isNoNukes via CvGame::m_iNoNukesCount	AI valuation capture and raids production replacement and time unit jobs
+VoteInfo	bSecretaryGeneral	attribute	AI valuation	1	Z1	CvGame::getSecretaryGeneral	
+VoteInfo	bVictory	attribute	AI valuation	3	Z1	CvGame::isTeamVote	
+VoteInfo	iStateReligionVotePercent	attribute	AI valuation	5	Z4	CvPlayer::getVotes	
+VoteInfo	iTradeRoutes	attribute	economy	1	O1	CvCity::getTradeRoutes via CvGame::m_iTradeRoutes	AI valuation capture and raids
+VoteSourceInfo	Civic	unset	AI valuation	5	Z4	CvPlayer::isFullMember	
+WorldInfo	iBuildingClassPrereqModifier	attribute	requirement	1	B1	CvPlayer::getBuildingClassPrereqBuilding	AI valuation unit jobs
+WorldInfo	iColonyMaintenancePercent	attribute	economy	1	P5	CvCity::calculateColonyMaintenanceTimes100	
+WorldInfo	iCorporationMaintenancePercent	attribute	economy	2	P5	CvCity::calculateCorporationMaintenanceTimes100	AI valuation
+WorldInfo	iDistanceMaintenancePercent	attribute	economy	1	P5	CvCity::calculateDistanceMaintenanceTimes100	AI valuation
+WorldInfo	iGridHeight	python	combat	1	D3 S4	CvUnit::canBombardAtRanged via CvMap::m_iGridHeight | CvUnit::canRangeStrikeAt via CvMap::m_iGridHeight	AI valuation capture and raids economy effect espionage movement production recovery replacement and time requirement work
+WorldInfo	iGridHeight	python	unit jobs	1	U3	CvPlayer::canFound via CvMap::m_iGridHeight	AI valuation capture and raids economy effect espionage movement production recovery replacement and time requirement work
+WorldInfo	iGridWidth	python	combat	1	D3 S4	CvUnit::canBombardAtRanged via CvMap::m_iGridWidth | CvUnit::canRangeStrikeAt via CvMap::m_iGridWidth	AI valuation capture and raids economy effect espionage great generals movement production recovery replacement and time requirement work
+WorldInfo	iGridWidth	python	unit jobs	1	U3	CvPlayer::canFound via CvMap::m_iGridWidth	AI valuation capture and raids economy effect espionage great generals movement production recovery replacement and time requirement work
+WorldInfo	iMaxConscriptModifier	attribute	production	1	W6	CvCity::canConscript via CvPlayer::m_iMaxConscript	AI valuation effect
+WorldInfo	iNumCitiesAnarchyPercent	attribute	economy	0	B4	CvPlayer::getCivicAnarchyLength	AI valuation
+WorldInfo	iNumCitiesMaintenancePercent	attribute	economy	1	P5	CvCity::calculateNumCitiesMaintenanceTimes100	
+WorldInfo	iNumFreeBuildingBonuses	attribute	AI valuation	1	V3	CvGame::getNumFreeBonuses	
+WorldInfo	iNumFreeBuildingBonuses	attribute	effect	1	B2	CvGame::getNumFreeBonuses	
+WorldInfo	iResearchPercent	attribute	economy	0	W10	CvTeam::getResearchCost	AI valuation espionage movement unit jobs
+WorldInfo	iTargetNumCities	attribute	economy	1	P3	CvCity::getLargestCityHappiness	AI valuation production unit jobs
+WorldInfo	iTradeProfitPercent	attribute	economy	1	O1	CvCity::getBaseTradeProfit	AI valuation capture and raids unit jobs
+WorldInfo	iWarWearinessModifier	attribute	war weariness	0	W2	CvPlayer::getModifiedWarWearinessPercentAnger	AI valuation
+YieldInfo	iAIWeightPercent	AI only	AI valuation	1	V3 Z1	CvPlayerAI::AI_yieldWeight	
+YieldInfo	iCityChange	unset	economy	0	P1	CvPlot::calculateYield	AI valuation
+YieldInfo	iGoldenAgeYield	attribute	economy	0	P1	CvPlot::calculateYield	
+YieldInfo	iGoldenAgeYieldThreshold	attribute	economy	0	P1	CvPlot::calculateYield	
+YieldInfo	iHillsChange	attribute	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+YieldInfo	iLakeChange	attribute	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+YieldInfo	iMinCity	attribute	economy	0	P1	CvPlot::calculateYield	AI valuation
+YieldInfo	iPeakChange	unset	economy	0	P1	CvPlot::calculateNatureYield	AI valuation work
+YieldInfo	iPopulationChangeDivisor	unset	economy	0	P1	CvPlot::calculateYield	
+YieldInfo	iPopulationChangeOffset	unset	economy	0	P1	CvPlot::calculateYield	
+YieldInfo	iTradeModifier	attribute	AI valuation	1	Z1	CvPlayerAI::AI_civicValue via CvPlayer::m_aiTradeYieldModifier	

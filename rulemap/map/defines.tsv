@@ -1,0 +1,695 @@
+define	value	named_at	cached_member	cached_member_readers	first_readers	named_as_string
+ACO_DEBUG	0			0		CvGameCoreDLL/CvGameTextMgr.cpp:2174
+ACO_ENABLED	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:2004
+ACO_FORCE_ORIGINAL_ODDS	0			0		CvGameCoreDLL/CvGameTextMgr.cpp:2102 CvGameCoreDLL/CvGameTextMgr.cpp:2147
+ACO_IGNORE_BARB_FREE_WINS	0			0		CvGameCoreDLL/CvGameTextMgr.cpp:2225
+ACO_MERGE_SHORT_BARS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:2738
+ACO_SHOW_ATTACKER_HEALTH_BARS	2			0		CvGameCoreDLL/CvGameTextMgr.cpp:2752
+ACO_SHOW_ATTACKER_INFO	0			0		CvGameCoreDLL/CvGameTextMgr.cpp:3334
+ACO_SHOW_AVERAGE_HEALTH	2			0		CvGameCoreDLL/CvGameTextMgr.cpp:3248
+ACO_SHOW_BASIC_INFO	3			0		CvGameCoreDLL/CvGameTextMgr.cpp:3138 CvGameCoreDLL/CvGameTextMgr.cpp:3158
+ACO_SHOW_DEFENDER_HEALTH_BARS	2			0		CvGameCoreDLL/CvGameTextMgr.cpp:2947
+ACO_SHOW_DEFENDER_INFO	3			0		CvGameCoreDLL/CvGameTextMgr.cpp:3389
+ACO_SHOW_DEFENSE_MODIFIERS	3			0		CvGameCoreDLL/CvGameTextMgr.cpp:3395
+ACO_SHOW_EXPERIENCE_RANGE	2			0		CvGameCoreDLL/CvGameTextMgr.cpp:3156
+ACO_SHOW_MODIFIER_LABELS	0			0		CvGameCoreDLL/CvGameTextMgr.cpp:3329 CvGameCoreDLL/CvGameTextMgr.cpp:3384
+ACO_SHOW_SHIFT_INSTRUCTIONS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:3273
+ACO_SHOW_SURVIVAL_ODDS	3			0		CvGameCoreDLL/CvGameTextMgr.cpp:2552
+ACO_SHOW_TOTAL_DEFENSE_MODIFIER	2			0		CvGameCoreDLL/CvGameTextMgr.cpp:3668
+ACO_SHOW_UNHARMED_ODDS	2			0		CvGameCoreDLL/CvGameTextMgr.cpp:3256
+ACO_SHOW_UNROUNDED_EXPERIENCE	0			0		CvGameCoreDLL/CvGameTextMgr.cpp:3264
+ACO_SWAP_VIEWS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:2007
+ADVANCED_START_ALLOW_UNITS_OUTSIDE_CITIES	0	CvGameCoreDLL/CvPlayer.cpp:17318		0		
+ADVANCED_START_CITY_COST	67	CvGameCoreDLL/CvPlayer.cpp:23696		0		
+ADVANCED_START_CITY_COST_INCREASE	0	CvGameCoreDLL/CvPlayer.cpp:17531 CvGameCoreDLL/CvPlayer.cpp:17540		0		
+ADVANCED_START_CITY_PLACEMENT_MAX_RANGE	6	CvGameCoreDLL/CvPlayer.cpp:17489 CvGameCoreDLL/CvPlayer.cpp:17505		0		
+ADVANCED_START_CULTURE_COST	25	CvGameCoreDLL/CvPlayer.cpp:17610		0		
+ADVANCED_START_CULTURE_COST_INCREASE	0			0		
+ADVANCED_START_MAX_UNITS_PER_CITY	2	CvGameCoreDLL/CvGameTextMgr.cpp:19938 CvGameCoreDLL/CvPlayer.cpp:17344		0		
+ADVANCED_START_POPULATION_COST	150	CvGameCoreDLL/CvPlayer.cpp:17559 CvGameCoreDLL/CvPlayer.cpp:17581 CvGameCoreDLL/CvPlayer.cpp:23701		0		
+ADVANCED_START_POPULATION_COST_INCREASE	0	CvGameCoreDLL/CvPlayer.cpp:17584 CvGameCoreDLL/CvPlayer.cpp:17590		0		
+ADVANCED_START_SIGHT_RANGE	4	CvGameCoreDLL/CvPlayer.cpp:1874 CvGameCoreDLL/CvPlayerAI.cpp:24838		0		
+ADVANCED_START_VISIBILITY_COST	2	CvGameCoreDLL/CvPlayer.cpp:18158		0		
+ADVANCED_START_VISIBILITY_COST_INCREASE	3	CvGameCoreDLL/CvPlayer.cpp:18190 CvGameCoreDLL/CvPlayer.cpp:18212		0		
+AIAUTOPLAY_CANCEL_ON_LOAD	1	Python/Revolution/Gameready/AIAutoPlay.py:167		0		
+AIR_BOMB_HEIGHT	200.0	CvGameCoreDLL/CvGlobals.cpp:2954	m_fAIR_BOMB_HEIGHT	2	CvGlobals::getAIR_BOMB_HEIGHT() | CyGlobalContext::getAIR_BOMB_HEIGHT() const	
+AIR_COMBAT_DAMAGE	30	CvGameCoreDLL/CvUnit.cpp:1006 CvGameCoreDLL/CvUnit.cpp:9756		0		
+AIR_DEFEND_DISTANCE	450.0			0		
+AIR_DEFEND_FINISH	300.0			0		
+AIR_EXECUTE_DISTANCE	650.0			0		
+AIR_EXECUTE_FINISH	400.0			0		
+AIR_IDLE_HEIGHT	100.0			0		
+AIR_PATROL_HEIGHT	200.0			0		
+AIR_PATROL_RADIUS	1.5			0		
+AIR_PATROL_SPEED	30.0			0		
+AI_AGENDA_MAX_TECH_VALUE	1200	CvGameCoreDLL/CvPlayerAI.cpp:5195		0		
+AI_AGENDA_SWITCH_MIN_MARGIN	150	CvGameCoreDLL/CvPlayerAI.cpp:4874		0		
+AI_AGENDA_SWITCH_PERCENT	12	CvGameCoreDLL/CvPlayerAI.cpp:4875		0		
+AI_AGENDA_UPDATE_INTERVAL	4	CvGameCoreDLL/CvPlayerAI.cpp:4644		0		
+AI_ATTACK_ODDS_FLOOR	5	CvGameCoreDLL/CvSelectionGroup.cpp:4468		0		
+AI_CAN_DISBAND_UNITS	1	CvGameCoreDLL/CvUnit.cpp:765 CvGameCoreDLL/CvUnit.cpp:794		0		
+AI_CIVIC_CHANGE_DELAY	12	CvGameCoreDLL/CvPlayerAI.cpp:17746 CvGameCoreDLL/CvPlayerAI.cpp:17748 CvGameCoreDLL/CvPlayerAI.cpp:17757		0		
+AI_CIVIC_SWITCH_THRESHOLD_PERCENT	5	CvGameCoreDLL/CvPlayerAI.cpp:17749		0		
+AI_CUNNING_FLAGS	1023	CvGameCoreDLL/CvGameCoreUtils.cpp:7		0		
+AI_DIPLOMACY_FLAGS	31	CvGameCoreDLL/CvGameCoreUtils.cpp:12		0		
+AI_ECONOMY_FLAGS	15	CvGameCoreDLL/CvGameCoreUtils.cpp:17		0		
+AI_FOUND_VALUE_UPDATE_INTERVAL	8	CvGameCoreDLL/CvPlayerAI.cpp:590		0		
+AI_GOLD_AVOID_SCIENCE_MULTIPLIER	2	CvGameCoreDLL/CvPlayerAI.cpp:4326		0		
+AI_GOLD_UPGRADE_RESERVE_TURNS_PEACE	1			0		CvGameCoreDLL/CvPlayerAI.cpp:4341
+AI_GOLD_UPGRADE_RESERVE_TURNS_WAR	3			0		CvGameCoreDLL/CvPlayerAI.cpp:4341
+AI_HANDICAP	HANDICAP_NOBLE			0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:452 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:454
+AI_SACRIFICE_EV	1	CvGameCoreDLL/CvSelectionGroup.cpp:4644		0		
+AI_SHOULDNT_MANAGE_PLOT_ASSIGNMENT	0	CvGameCoreDLL/CvCityAI.cpp:254		0		
+AI_STACK_FORECAST	500	CvGameCoreDLL/CvSelectionGroup.cpp:4485 CvGameCoreDLL/CvUnitAI.cpp:24032		0		
+AI_TECH_BASE_RANDOMNESS_PERCENT	0	CvGameCoreDLL/CvPlayerAI.cpp:5385		0		
+AI_TECH_COMPLETION_LATENCY_TURNS	5	CvGameCoreDLL/CvPlayerAI.cpp:5301 CvGameCoreDLL/CvPlayerAI.cpp:6274		0		
+AI_TECH_FLAVOR_VALUE_PERCENT	35	CvGameCoreDLL/CvPlayerAI.cpp:6253		0		
+AI_TECH_PREREQUISITE_COST_PERCENT	50	CvGameCoreDLL/CvPlayerAI.cpp:5298		0		
+AI_TECH_PROGRESS_VALUE_PERCENT	0	CvGameCoreDLL/CvPlayerAI.cpp:5397		0		
+AI_TECH_UNIQUE_UNIT_BASE_VALUE	300	CvGameCoreDLL/CvPlayerAI.cpp:6761		0		
+AI_TECH_UNIQUE_UNIT_QUALITY_VALUE	20	CvGameCoreDLL/CvPlayerAI.cpp:6762		0		
+AI_THREAT_VISIBLE_ARMY	40	CvGameCoreDLL/CvPlayerAI.cpp:22723		0		
+AI_TRADE_VALUE_HORIZON_TURNS	20	CvGameCoreDLL/CvPlayerAI.cpp:6549		0		
+ALLOW_UNIT_SCALE_ADJUST_ON_ZOOM	1			0		
+AMPHIB_ATTACK_MODIFIER	-50	CvGameCoreDLL/CvGlobals.cpp:2922	m_iAMPHIB_ATTACK_MODIFIER	4	CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer&, CvPlot*) | CvGlobals::getAMPHIB_ATTACK_MODIFIER() | CvUnit::maxCombatStr(CvPlot const*, CvUnit const*, CombatDetails*) const	
+ANIMAL_MAX_XP_VALUE	10	CvGameCoreDLL/CvGameTextMgr.cpp:2294 CvGameCoreDLL/CvGameTextMgr.cpp:2299 CvGameCoreDLL/CvGameTextMgr.cpp:2304 CvGameCoreDLL/CvGameTextMgr.cpp:2309 CvGameCoreDLL/CvUnit.cpp:9973		0		
+AT_WAR_CULTURE_ANGER_MODIFIER	50	CvGameCoreDLL/CvCity.cpp:4876		0		
+AUGUSTUS_AI_PROFILER	0			0		Python/AugustusAIProfiler.py:20
+BARBARIAN_CIVILIZATION	CIVILIZATION_BARBARIAN	CvGameCoreDLL/CvGame.cpp:10024 CvGameCoreDLL/CvPlayer.cpp:1584 CvGameCoreDLL/CvPlayer.cpp:24778		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:460 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:462
+BARBARIAN_FREE_TECH_PERCENT	3	CvGameCoreDLL/CvTeam.cpp:1105 CvGameCoreDLL/CvTeam.cpp:1108		0		
+BARBARIAN_HANDICAP	HANDICAP_CHIEFTAIN			0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:456 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:458
+BARBARIAN_LEADER	LEADER_BARBARIAN	CvGameCoreDLL/CvPlayer.cpp:236 CvGameCoreDLL/CvPlayer.cpp:515 CvGameCoreDLL/CvPlayer.cpp:1430 Python/Revolution/RevUtils.py:1138 Python/Contrib/Sevopedia/SevoPediaMain.py:584 Python/Screens/CvPediaMain.py:536 ...		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:464 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:466
+BARBARIAN_MAX_XP_VALUE	20	CvGameCoreDLL/CvGameTextMgr.cpp:2318 CvGameCoreDLL/CvGameTextMgr.cpp:2323 CvGameCoreDLL/CvGameTextMgr.cpp:2328 CvGameCoreDLL/CvGameTextMgr.cpp:2333 CvGameCoreDLL/CvUnit.cpp:9978 CvGameCoreDLL/CvUnit.cpp:14665 ...		0		
+BARREN_TERRAIN	TERRAIN_DESERT	CvGameCoreDLL/CvGame.cpp:7295		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:371 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:373
+BASE_CAPTURE_GOLD	20	Python/RoMGameUtils.py:366 base Python (2)/CvGameUtils.py:331		0		
+BASE_CITY_GROWTH_THRESHOLD	30	CvGameCoreDLL/CvPlayer.cpp:23711		0		
+BASE_CIVIC_ANARCHY_LENGTH	1	CvGameCoreDLL/CvPlayer.cpp:9446		0		
+BASE_FEATURE_PRODUCTION_PERCENT	67	CvGameCoreDLL/CvPlot.cpp:2733		0		
+BASE_GOLDEN_AGE_UNITS	1	CvGameCoreDLL/CvPlayer.cpp:9516		0		
+BASE_OCCUPATION_TURNS	3	CvGameCoreDLL/CvCity.cpp:9026 CvGameCoreDLL/CvPlayer.cpp:2818		0		
+BASE_RELIGION_ANARCHY_LENGTH	1	CvGameCoreDLL/CvPlayer.cpp:9492		0		
+BASE_RESEARCH_RATE	1	CvGameCoreDLL/CvPlayer.cpp:8484		0		
+BASE_REVOLT_FREE_UNITS	1	CvGameCoreDLL/CvPlot.cpp:5080		0		
+BASE_REVOLT_OCCUPATION_TURNS	2	CvGameCoreDLL/CvPlot.cpp:9049		0		
+BASE_SPY_DESTROY_COST	50	CvGameCoreDLL/CvUnit.cpp:5923		0		
+BASE_SPY_SABOTAGE_COST	200	CvGameCoreDLL/CvUnit.cpp:5736		0		
+BASE_SPY_STEAL_PLANS_COST	1000	CvGameCoreDLL/CvUnit.cpp:6086		0		
+BASE_UNIT_UPGRADE_COST	20	CvGameCoreDLL/CvUnit.cpp:8068 Python/RoMGameUtils.py:487		0		
+BASE_WAR_WEARINESS_MULTIPLIER	2	CvGameCoreDLL/CvPlayer.cpp:11067		0		
+BATTLE_EFFECTS_MINIMUM_TURN_INCREMENTS	1	CvGameCoreDLL/CvUnit.cpp:17433		0		
+BATTLE_EFFECT_LESS_COMMERCE	-1	CvGameCoreDLL/CvPlot.cpp:6607		0		
+BATTLE_EFFECT_LESS_FOOD	-1	CvGameCoreDLL/CvPlot.cpp:6599		0		
+BATTLE_EFFECT_LESS_PRODUCTION	0	CvGameCoreDLL/CvPlot.cpp:6603		0		
+BBAI_AIR_COMBAT	1	CvGameCoreDLL/CvGlobals.cpp:2997		0		
+BBAI_ALLIANCE_OPTION	0	CvGameCoreDLL/CvTeam.cpp:1855 CvGameCoreDLL/CvTeam.cpp:1876		0		
+BBAI_ATTACK_CITY_STACK_RATIO	123	CvGameCoreDLL/CvGlobals.cpp:3004	m_iBBAI_ATTACK_CITY_STACK_RATIO	4	CvGlobals::cacheGlobals() | CvGlobals::getBBAI_ATTACK_CITY_STACK_RATIO() | CvUnitAI::AI_attackCityMove()	
+BBAI_BOMBARD_ATTACK_CITY_MAX_STACK_FRACTION	50	CvGameCoreDLL/CvPlayerAI.cpp:12040		0		
+BBAI_BOMBARD_ATTACK_STACK_FRACTION	15	CvGameCoreDLL/CvPlayerAI.cpp:12075		0		
+BBAI_DEFENSIVE_PACT_BEHAVIOR	0	CvGameCoreDLL/CvGlobals.cpp:2999	m_iBBAI_DEFENSIVE_PACT_BEHAVIOR	1	CvGlobals::getBBAI_DEFENSIVE_PACT_BEHAVIOR()	
+BBAI_HUMAN_AS_VASSAL_OPTION	1	CvGameCoreDLL/CvGlobals.cpp:3000		0		
+BBAI_HUMAN_VASSAL_WAR_BUILD	0	CvGameCoreDLL/CvGlobals.cpp:2998		0		
+BBAI_SKIP_BOMBARD_BASE_STACK_RATIO	250	CvGameCoreDLL/CvGlobals.cpp:3006 CvGameCoreDLL/CvUnitAI.cpp:15876	m_iBBAI_SKIP_BOMBARD_BASE_STACK_RATIO	3	CvGlobals::cacheGlobals() | CvGlobals::getBBAI_SKIP_BOMBARD_BASE_STACK_RATIO() | CvUnitAI::AI_pickTargetCity(int, int, bool)	
+BBAI_SKIP_BOMBARD_BEST_ATTACK_ODDS	10	CvGameCoreDLL/CvGlobals.cpp:3005 CvGameCoreDLL/CvUnitAI.cpp:15874	m_iBBAI_SKIP_BOMBARD_BEST_ATTACK_ODDS	2	CvGlobals::cacheGlobals() | CvGlobals::getBBAI_SKIP_BOMBARD_BEST_ATTACK_ODDS()	
+BBAI_SKIP_BOMBARD_MIN_STACK_RATIO	137	CvGameCoreDLL/CvGlobals.cpp:3007 CvGameCoreDLL/CvUnitAI.cpp:3027 CvGameCoreDLL/CvUnitAI.cpp:15886	m_iBBAI_SKIP_BOMBARD_MIN_STACK_RATIO	2	CvGlobals::cacheGlobals() | CvGlobals::getBBAI_SKIP_BOMBARD_MIN_STACK_RATIO()	
+BBAI_TURTLE_ENEMY_POWER_RATIO	250	CvGameCoreDLL/CvPlayerAI.cpp:22654		0		
+BBAI_VICTORY_STRATEGY_CONQUEST	1	CvGameCoreDLL/CvPlayerAI.cpp:21797		0		
+BBAI_VICTORY_STRATEGY_CULTURE	1	CvGameCoreDLL/CvPlayerAI.cpp:21485		0		
+BBAI_VICTORY_STRATEGY_DIPLOMACY	1	CvGameCoreDLL/CvPlayerAI.cpp:22008		0		
+BBAI_VICTORY_STRATEGY_DOMINATION	1	CvGameCoreDLL/CvPlayerAI.cpp:21934		0		
+BBAI_VICTORY_STRATEGY_SPACE	1	CvGameCoreDLL/CvPlayerAI.cpp:21642		0		
+BILLBOARD_ACTIVE_TEAM_ONLY	1	CvGameCoreDLL/CvGame.cpp:5860 CvGameCoreDLL/CvPlot.cpp:7251		0		
+BONUS_SCALE	0.9			0		
+BUG_ASK_DECLARE_WAR_UNITS	1			0		CvGameCoreDLL/CvGameInterface.cpp:1063
+BUG_BONUS_TRADE_DENIAL_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:13458
+BUG_BUILDING_ADDITIONAL_COMMERCE_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:16781
+BUG_BUILDING_ADDITIONAL_DEFENSE_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:20254 CvGameCoreDLL/CvGameTextMgr.cpp:20267
+BUG_BUILDING_ADDITIONAL_FOOD_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:16033
+BUG_BUILDING_ADDITIONAL_GREAT_PEOPLE_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:17285
+BUG_BUILDING_ADDITIONAL_HAPPINESS_HOVER	1			0		CvGameCoreDLL/CvDLLWidgetData.cpp:5073
+BUG_BUILDING_ADDITIONAL_HEALTH_HOVER	1			0		CvGameCoreDLL/CvDLLWidgetData.cpp:5000
+BUG_BUILDING_ADDITIONAL_PRODUCTION_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:16160
+BUG_BUILDING_HOVER_ACTUAL_EFFECTS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:10536
+BUG_BUILDING_SAVED_MAINTENANCE_HOVER	1			0		CvGameCoreDLL/CvDLLWidgetData.cpp:4980
+BUG_CDA_ZOOM_CITY_DETAILS	1			0		CvGameCoreDLL/CvDLLButtonPopup.cpp:1094 CvGameCoreDLL/CvDLLWidgetData.cpp:175
+BUG_CITYBAR_AIRPORT_ICONS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:17548
+BUG_CITYBAR_BASE_PRODUCTION	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5794 CvGameCoreDLL/CvGameTextMgr.cpp:5808 CvGameCoreDLL/CvGameTextMgr.cpp:5839
+BUG_CITYBAR_BASE_VALUES	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5660 CvGameCoreDLL/CvGameTextMgr.cpp:6247
+BUG_CITYBAR_BUILDING_ACTUAL_EFFECTS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5825
+BUG_CITYBAR_BUILDING_ICONS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:6066
+BUG_CITYBAR_COMMERCE	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5984
+BUG_CITYBAR_CULTURE_TURNS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:6100
+BUG_CITYBAR_DRAFT_ANGER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5727
+BUG_CITYBAR_FOOD_ASSIST	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5740
+BUG_CITYBAR_GREAT_PERSON_TURNS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:6129
+BUG_CITYBAR_HAPPINESS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5685
+BUG_CITYBAR_HEALTH	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5668
+BUG_CITYBAR_HIDE_INSTRUCTIONS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:6245
+BUG_CITYBAR_HURRY_ANGER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5714
+BUG_CITYBAR_HURRY_ASSIST	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5866
+BUG_CITYBAR_HURRY_ASSIST_INCLUDE_CURRENT	0			0		CvGameCoreDLL/CvGameTextMgr.cpp:5897
+BUG_CITYBAR_REVOLT_CHANCE	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:6204
+BUG_CITYBAR_SPECIALISTS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:6150
+BUG_CITYBAR_STARVATION_TURNS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:17677
+BUG_CITYBAR_TRADE_DETAIL	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5919
+BUG_CITY_SCREEN_BASE_COMMERCE_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:16863
+BUG_CITY_SCREEN_REMOVE_SPECIALIST_HOVER	1			0		CvGameCoreDLL/CvDLLWidgetData.cpp:3414
+BUG_CONSCRIPT_LIMIT_HOVER	1			0		CvGameCoreDLL/CvDLLWidgetData.cpp:2088
+BUG_CONSCRIPT_UNIT_HOVER	1			0		CvGameCoreDLL/CvDLLWidgetData.cpp:2030
+BUG_GREAT_PEOPLE_RATE_BREAKDOWN_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:17293
+BUG_HURRY_OVERFLOW_HOVER	1			0		CvGameCoreDLL/CvDLLWidgetData.cpp:1942
+BUG_HURRY_OVERFLOW_HOVER_INCLUDE_CURRENT	0			0		CvGameCoreDLL/CvDLLWidgetData.cpp:1946
+BUG_IGNORE_HARMLESS_BARBARIANS	1			0		CvGameCoreDLL/CvPlayer.cpp:18270
+BUG_LEADERHEAD_HOVER_DEFENSIVE_PACTS	1			0		
+BUG_LEADERHEAD_HOVER_HIDDEN_ATTITUDE	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:15349
+BUG_LEADERHEAD_HOVER_WORST_ENEMY	1			0		
+BUG_PLOT_HOVER_LAT_LONG	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5473
+BUG_PLOT_HOVER_PARTIAL_BUILDS	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:5520
+BUG_PRECHOP_FORESTS	1			0		CvGameCoreDLL/CvSelectionGroup.cpp:4935
+BUG_PRECHOP_IMPROVEMENTS	1			0		CvGameCoreDLL/CvSelectionGroup.cpp:4942
+BUG_PRODUCTION_DECAY_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:10218 CvGameCoreDLL/CvGameTextMgr.cpp:11556
+BUG_PRODUCTION_DECAY_HOVER_BUILDING_THRESHOLD	20			0		CvGameCoreDLL/CvGameTextMgr.cpp:11558
+BUG_PRODUCTION_DECAY_HOVER_UNIT_THRESHOLD	5			0		CvGameCoreDLL/CvGameTextMgr.cpp:10220
+BUG_PRODUCTION_POPUP_TRAIN_CIVILIAN_UNITS_FOREVER	0			0		CvGameCoreDLL/CvDLLWidgetData.cpp:1221
+BUG_PRODUCTION_POPUP_TRAIN_MILITARY_UNITS_FOREVER	0			0		CvGameCoreDLL/CvDLLWidgetData.cpp:1217
+BUG_SENTRY_HEALING	1			0		CvGameCoreDLL/CvSelectionGroup.cpp:364 CvGameCoreDLL/CvSelectionGroup.cpp:374
+BUG_SENTRY_HEALING_ONLY_NEUTRAL	1			0		CvGameCoreDLL/CvSelectionGroup.cpp:366 CvGameCoreDLL/CvSelectionGroup.cpp:376
+BUG_SPECIALIST_HOVER_ACTUAL_EFFECTS	1			0		
+BUG_SPED_UP_TECHS_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:14666
+BUG_TECH_TRADE_DENIAL_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:8820
+BUG_UNIT_EXPERIENCE_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:8909
+BUG_UNIT_EXPERIENCE_MODIFIERS_HOVER	1			0		CvGameCoreDLL/CvGameTextMgr.cpp:9667
+BUG_UPDATE_UNIT_NAME_ON_UPGRADE	1			0		CvGameCoreDLL/CvUnit.cpp:552
+BUILDING_PRODUCTION_DECAY_PERCENT	99	CvGameCoreDLL/CvCity.cpp:11319 CvGameCoreDLL/CvCity.cpp:13884		0		
+BUILDING_PRODUCTION_DECAY_TIME	50	CvGameCoreDLL/CvCity.cpp:11307 CvGameCoreDLL/CvCity.cpp:11329 CvGameCoreDLL/CvCity.cpp:13881		0		
+BUILDING_PRODUCTION_PERCENT	100	CvGameCoreDLL/CvPlayer.cpp:7535 Python/AbandonCityEventManager.py:180 Python/Contrib/Sevopedia/SevoPediaBuilding.py:117 base Python (2)/Screens/CvPediaBuilding.py:147		0		
+CAMERA_BATTLE_ZOOM_IN_DISTANCE	900.0			0		
+CAMERA_CITY_NO_PITCH	1			0		
+CAMERA_CITY_TURN	0.0			0		
+CAMERA_CITY_ZOOM_IN_DISTANCE	3500.0			0		
+CAMERA_FAR_CLIP_Z_HEIGHT	0.0	CvGameCoreDLL/CvGlobals.cpp:2951	m_fCAMERA_FAR_CLIP_Z_HEIGHT	2	CvGlobals::getCAMERA_FAR_CLIP_Z_HEIGHT() | CyGlobalContext::getCAMERA_FAR_CLIP_Z_HEIGHT() const	
+CAMERA_FORCE_TO_SMALLEST_MAX_DISTANCE	0			0		
+CAMERA_LOWER_PITCH	-28.0	CvGameCoreDLL/CvGlobals.cpp:2960	m_fCAMERA_LOWER_PITCH	2	CvGlobals::getCAMERA_LOWER_PITCH() | CyGlobalContext::getCAMERA_LOWER_PITCH() const	
+CAMERA_MAX_SCROLL_SPEED	1800.0			0		
+CAMERA_MAX_TRAVEL_DISTANCE	3000.0	CvGameCoreDLL/CvGlobals.cpp:2952	m_fCAMERA_MAX_TRAVEL_DISTANCE	2	CvGlobals::getCAMERA_MAX_TRAVEL_DISTANCE() | CyGlobalContext::getCAMERA_MAX_TRAVEL_DISTANCE() const	
+CAMERA_MAX_TURN_OFFSET	0.1	CvGameCoreDLL/CvGlobals.cpp:2957	m_fCAMERA_MAX_TURN_OFFSET	2	CvGlobals::getCAMERA_MAX_TURN_OFFSET() | CyGlobalContext::getCAMERA_MAX_TURN_OFFSET() const	
+CAMERA_MAX_YAW	45.0	CvGameCoreDLL/CvGlobals.cpp:2950	m_fCAMERA_MAX_YAW	2	CvGlobals::getCAMERA_MAX_YAW() | CyGlobalContext::getCAMERA_MAX_YAW() const	
+CAMERA_MIN_DISTANCE	700.0	CvGameCoreDLL/CvGlobals.cpp:2958 base Python (2)/CvCameraControls.py:19	m_fCAMERA_MIN_DISTANCE	3	CvGame::graphicsWindowFromCamera(CvPlot const*, int*) | CvGlobals::getCAMERA_MIN_DISTANCE() | CyGlobalContext::getCAMERA_MIN_DISTANCE() const	base Python (2)/CvCameraControls.py:316
+CAMERA_MIN_SCROLL_SPEED	300.0			0		
+CAMERA_MIN_YAW	-45.0	CvGameCoreDLL/CvGlobals.cpp:2949	m_fCAMERA_MIN_YAW	2	CvGlobals::getCAMERA_MIN_YAW() | CyGlobalContext::getCAMERA_MIN_YAW() const	
+CAMERA_NEAR_FAR_PLANE_RATIO	100.0			0		
+CAMERA_SHRINE_ZOOM_IN_DISTANCE	900.0			0		
+CAMERA_SMALLEST_MAX_DISTANCE	7000.0			0		
+CAMERA_SPECIAL_PITCH	-90.0	CvGameCoreDLL/CvGlobals.cpp:2956	m_fCAMERA_SPECIAL_PITCH	2	CvGlobals::getCAMERA_SPECIAL_PITCH() | CyGlobalContext::getCAMERA_SPECIAL_PITCH() const	
+CAMERA_START_DISTANCE	2200.0	CvGameCoreDLL/CvGlobals.cpp:2953	m_fCAMERA_START_DISTANCE	2	CvGlobals::getCAMERA_START_DISTANCE() | CyGlobalContext::getCAMERA_START_DISTANCE() const	
+CAMERA_UPPER_PITCH	-90.0	CvGameCoreDLL/CvGlobals.cpp:2959	m_fCAMERA_UPPER_PITCH	2	CvGlobals::getCAMERA_UPPER_PITCH() | CyGlobalContext::getCAMERA_UPPER_PITCH() const	
+CAPITAL_BUILDINGCLASS	BUILDINGCLASS_PALACE	CvGameCoreDLL/CvPlayer.cpp:6019		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:408 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:410
+CAPITAL_TRADE_MODIFIER	25	CvGameCoreDLL/CvCity.cpp:9497 CvGameCoreDLL/CvGameTextMgr.cpp:18730		0		
+CAPTURE_GOLD_MAX_TURNS	50	Python/RoMGameUtils.py:371 Python/RoMGameUtils.py:372 Python/RoMGameUtils.py:373 base Python (2)/CvGameUtils.py:336 base Python (2)/CvGameUtils.py:337 base Python (2)/CvGameUtils.py:338		0		
+CAPTURE_GOLD_PER_POPULATION	10	Python/RoMGameUtils.py:367 base Python (2)/CvGameUtils.py:332		0		
+CAPTURE_GOLD_RAND1	50	Python/RoMGameUtils.py:368 base Python (2)/CvGameUtils.py:333		0		
+CAPTURE_GOLD_RAND2	50	Python/RoMGameUtils.py:369 base Python (2)/CvGameUtils.py:334		0		
+CHOOSE_RELIGION	0			0		Python/Contrib/RevDCM.py:107 Python/Contrib/RevDCM.py:141
+CIRCUMNAVIGATE_FREE_MOVES	1	CvGameCoreDLL/CvGame.cpp:5270 CvGameCoreDLL/CvTeam.cpp:6761 CvGameCoreDLL/CvTeam.cpp:6763 CvGameCoreDLL/CvTeam.cpp:6771		0		
+CITY_AIR_UNIT_CAPACITY	8	CvGameCoreDLL/CvCity.cpp:296 CvGameCoreDLL/CvCity.cpp:8313 CvGameCoreDLL/CvPlot.cpp:10528 CvGameCoreDLL/CvUnit.cpp:3797		0		
+CITY_BARBARIAN_DEFENSE_MODIFIER	25	CvGameCoreDLL/CvUnit.cpp:9281		0		
+CITY_BUILDING_HEAL_RATE_CAP	30	CvGameCoreDLL/CvCityAI.cpp:5078 CvGameCoreDLL/CvUnit.cpp:4034		0		
+CITY_DEFENSE_DAMAGE_HEAL_RATE	5	CvGameCoreDLL/CvCity.cpp:1238 CvGameCoreDLL/CvUnitAI.cpp:23917		0		
+CITY_FREE_CULTURE_GROWTH_FACTOR	22	CvGameCoreDLL/CvCity.cpp:13620		0		
+CITY_GROWTH_MULTIPLIER	10	CvGameCoreDLL/CvPlayer.cpp:23711		0		
+CITY_HEAL_RATE	20	CvGameCoreDLL/CvUnit.cpp:4026		0		
+CITY_MAX_NUM_BUILDINGS	1	CvGameCoreDLL/CvGlobals.cpp:2931	m_iCITY_MAX_NUM_BUILDINGS	8	CvCity::canApplyEvent(EventTypes, EventTriggeredData const&) const | CvCity::canConstruct(BuildingTypes, bool, bool, bool) const | CvCity::getNumBuilding(BuildingTypes) const	
+CITY_SCREEN_CLICK_WILL_EXIT	1	CvGameCoreDLL/CvGameInterface.cpp:2994		0		
+CITY_SCREEN_FOG_ENABLED	1	CvGameCoreDLL/CvPlot.cpp:760		0		
+CIV4_VERSION	319	CvGameCoreDLL/CvDLLWidgetData.cpp:4811 Python/EntryPoints/CvRandomEventInterface.py:7180 Python/BUG/GameUtil.py:76		0		
+CIVILOPEDIA_SHOW_ACTIVE_CIVS_ONLY	0	Python/Contrib/Sevopedia/SevoPediaMain.py:586 Python/Screens/CvPediaMain.py:289 Python/Screens/CvPediaMain.py:326 Python/Screens/CvPediaMain.py:500 Python/Screens/CvPediaMain.py:538 base Python (2)/Screens/CvPediaBuilding.py:304 ...		0		
+COLD_FEATURE	FEATURE_ICE	CvGameCoreDLL/CvGame.cpp:7298		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:375 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:377
+COLD_TERRAIN	TERRAIN_TUNDRA	CvGameCoreDLL/CvGame.cpp:7292		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:359 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:361
+COLLATERAL_COMBAT_DAMAGE	100	CvGameCoreDLL/CvPlayerAI.cpp:12058 CvGameCoreDLL/CvSelectionGroupAI.cpp:1142 CvGameCoreDLL/CvUnit.cpp:13320		0		
+COLONY_NUM_FREE_DEFENDERS	2	CvGameCoreDLL/CvCity.cpp:16002 CvGameCoreDLL/CvPlayer.cpp:22583		0		
+COMBAT_DAMAGE	20	CvGameCoreDLL/CvGameAI.cpp:89 CvGameCoreDLL/CvGameCoreUtils.cpp:800 CvGameCoreDLL/CvGameCoreUtils.cpp:801 CvGameCoreDLL/CvGameCoreUtils.cpp:1035 CvGameCoreDLL/CvGameCoreUtils.cpp:1036 CvGameCoreDLL/CvGameTextMgr.cpp:2217 ...	m_iCOMBAT_DAMAGE	8	CvGlobals::getCOMBAT_DAMAGE() | CvUnit::LFBgetDefenderCombatOdds(CvUnit const*) const | CvUnit::LFBgetDefenderOdds(CvUnit const*) const	
+COMBAT_DIE_SIDES	1000	CvGameCoreDLL/CvGameCoreUtils.cpp:771 CvGameCoreDLL/CvGameCoreUtils.cpp:783 CvGameCoreDLL/CvGameCoreUtils.cpp:868 CvGameCoreDLL/CvGameCoreUtils.cpp:868 CvGameCoreDLL/CvGameCoreUtils.cpp:898 CvGameCoreDLL/CvGameCoreUtils.cpp:898 ...	m_iCOMBAT_DIE_SIDES	10	CvGlobals::getCOMBAT_DIE_SIDES() | CvUnit::LFBgetDefenderCombatOdds(CvUnit const*) const | CvUnit::flankingStrikeCombat(CvPlot const*, int, int, int, int, CvUnit*)	
+COMBAT_EXPERIENCE_IN_BORDERS_PERCENT	100	CvGameCoreDLL/CvPlayer.cpp:10191		0		
+COMMERCE_PERCENT_CHANGE_INCREMENTS	5	CvGameCoreDLL/CvPlayer.cpp:18306 CvGameCoreDLL/CvPlayerAI.cpp:17332 CvGameCoreDLL/CvPlayerAI.cpp:17371 CvGameCoreDLL/CvPlayerAI.cpp:17383 CvGameCoreDLL/CvPlayerAI.cpp:17395 CvGameCoreDLL/CvPlayerAI.cpp:17401 ...		0		
+CONSCRIPT_ANGER_DIVISOR	10	CvGameCoreDLL/CvCity.cpp:4160		0		
+CONSCRIPT_MIN_CITY_POPULATION	5	CvGameCoreDLL/CvCity.cpp:4148		0		
+CONSCRIPT_MIN_CULTURE_PERCENT	10	CvGameCoreDLL/CvCity.cpp:4196 CvGameCoreDLL/CvDLLWidgetData.cpp:2060		0		
+CONSCRIPT_POPULATION_PER_COST	60	CvGameCoreDLL/CvCity.cpp:4135 CvGameCoreDLL/CvCity.cpp:4140		0		
+CONSCRIPT_POP_ANGER	3	CvGameCoreDLL/CvCity.cpp:4956 CvGameCoreDLL/CvCityAI.cpp:8897 CvGameCoreDLL/CvDLLWidgetData.cpp:2049 CvGameCoreDLL/CvGameTextMgr.cpp:5732		0		
+CORPORATION_FOREIGN_SPREAD_COST_PERCENT	200	CvGameCoreDLL/CvCityAI.cpp:10102 CvGameCoreDLL/CvUnit.cpp:6601		0		
+CULTURE_PERCENT_ANGER	400	CvGameCoreDLL/CvCity.cpp:4886		0		
+DCM_ACTIVE_DEFENSE	0	CvGameCoreDLL/CvGlobals.cpp:2903	m_iDCM_ACTIVE_DEFENSE	4	CvGlobals::getDCM_ACTIVE_DEFENSE() | CvPlayer::doTurn() | CvUnit::doActiveDefense()	Python/Contrib/RevDCM.py:69 Python/Contrib/RevDCM.py:122
+DCM_AIR_BOMBING	0	CvGameCoreDLL/CvGlobals.cpp:2896	m_iDCM_AIR_BOMBING	11	CvGlobals::getDCM_AIR_BOMBING() | CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes, CvPlot*) | CvUnit::airBomb(int, int)	Python/Contrib/RevDCM.py:67 Python/Contrib/RevDCM.py:121
+DCM_ARCHER_BOMBARD	0	CvGameCoreDLL/CvGlobals.cpp:2904	m_iDCM_ARCHER_BOMBARD	8	CvGlobals::getDCM_ARCHER_BOMBARD() | CvSelectionGroup::canDoInterfaceMode(InterfaceModeTypes) | CvSelectionGroup::canDoInterfaceModeAt(InterfaceModeTypes, CvPlot*)	Python/Contrib/RevDCM.py:73 Python/Contrib/RevDCM.py:124
+DCM_ATTACK_SUPPORT	0	CvGameCoreDLL/CvGlobals.cpp:2899	m_iDCM_ATTACK_SUPPORT	4	CvGlobals::getDCM_ATTACK_SUPPORT() | CvSelectionGroup::groupAttack(int, int, int, bool&) | CvSelectionGroup::groupStackAttack(int, int, int, bool&)	Python/Contrib/RevDCM.py:63 Python/Contrib/RevDCM.py:119
+DCM_BATTLE_EFFECTS	1	CvGameCoreDLL/CvGlobals.cpp:2895	m_iDCM_BATTLE_EFFECTS	6	CvGlobals::getDCM_BATTLE_EFFECTS() | CvPlot::doFeature() | CvPlot::getBattleCountdown() const	Python/Contrib/RevDCM.py:75 Python/Contrib/RevDCM.py:125
+DCM_CIV_CHANGER	0	CvGameCoreDLL/CvGlobals.cpp:2900	m_iDCM_CIV_CHANGER	2	CvGlobals::getDCM_CIV_CHANGER() | CyGlobalContext::getDCM_CIV_CHANGER() const	
+DCM_CIV_CHANGER_CHANGES	0	CvGameCoreDLL/CvGlobals.cpp:2909	m_iDCM_CIV_CHANGER_CHANGES	2	CvGlobals::getDCM_CIV_CHANGER_CHANGES() | CyGlobalContext::getDCM_CIV_CHANGER_CHANGES() const	
+DCM_CIV_CHANGER_MODE	0	CvGameCoreDLL/CvGlobals.cpp:2908	m_iDCM_CIV_CHANGER_MODE	2	CvGlobals::getDCM_CIV_CHANGER_MODE() | CyGlobalContext::getDCM_CIV_CHANGER_MODE() const	
+DCM_CIV_CUSTOMISER	0	CvGameCoreDLL/CvGlobals.cpp:2897	m_iDCM_CIV_CUSTOMISER	1	CvGlobals::getDCM_CIV_CUSTOMISER()	
+DCM_FIGHTER_ENGAGE	0	CvGameCoreDLL/CvGlobals.cpp:2905	m_iDCM_FIGHTER_ENGAGE	9	CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer&, UnitTypes, bool, CvCity*, bool) | CvGameTextMgr::setUnitHelp(CvWStringBuffer&, CvUnit const*, bool, bool) | CvGlobals::getDCM_FIGHTER_ENGAGE()	Python/Contrib/RevDCM.py:71 Python/Contrib/RevDCM.py:123
+DCM_NAVAL_BOMBARD	1	CvGameCoreDLL/CvGameInterface.cpp:229 CvGameCoreDLL/CvGameInterface.cpp:270 CvGameCoreDLL/CvGameTextMgr.cpp:1294 CvGameCoreDLL/CvGameTextMgr.cpp:9610 CvGameCoreDLL/CvSelectionGroup.cpp:1109 CvGameCoreDLL/CvSelectionGroup.cpp:1732 ...		0		Python/Contrib/RevDCM.py:77 Python/Contrib/RevDCM.py:126
+DCM_OPP_FIRE	0	CvGameCoreDLL/CvGlobals.cpp:2902	m_iDCM_OPP_FIRE	4	CvGlobals::getDCM_OPP_FIRE() | CvPlayer::doTurn() | CvUnit::doOpportunityFire()	Python/Contrib/RevDCM.py:65 Python/Contrib/RevDCM.py:120
+DCM_RANGE_BOMBARD	0	CvGameCoreDLL/CvGlobals.cpp:2898	m_iDCM_RANGE_BOMBARD	13	CvGame::updateColoredPlots() | CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer&, UnitTypes, bool, CvCity*, bool) | CvGameTextMgr::setUnitHelp(CvWStringBuffer&, CvUnit const*, bool, bool)	Python/Contrib/RevDCM.py:59 Python/Contrib/RevDCM.py:117
+DCM_RB_CITYBOMBARD_CHANCE	5	CvGameCoreDLL/CvUnit.cpp:15653		0		
+DCM_RB_CITY_INACCURACY	350	CvGameCoreDLL/CvUnit.cpp:15647		0		
+DCM_STACK_ATTACK	0	CvGameCoreDLL/CvGlobals.cpp:2901	m_iDCM_STACK_ATTACK	5	CvGlobals::getDCM_STACK_ATTACK() | CvSelectionGroup::groupAttack(int, int, int, bool&) | CvSelectionGroup::updateTimers()	Python/Contrib/RevDCM.py:61 Python/Contrib/RevDCM.py:118
+DEEP_WATER_TERRAIN	TERRAIN_OCEAN	CvGameCoreDLL/CvMapGenerator.cpp:1105 CvGameCoreDLL/CvPlot.cpp:5337 CvGameCoreDLL/CvPlot.cpp:5366		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:347 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:349
+DEFAULT_ANIM_PAGE_MAX	2			0		
+DEFAULT_SPECIALIST	SPECIALIST_CITIZEN	CvGameCoreDLL/CvCity.cpp:11616 CvGameCoreDLL/CvCity.cpp:11616 CvGameCoreDLL/CvCity.cpp:11618 CvGameCoreDLL/CvCity.cpp:11673 CvGameCoreDLL/CvCity.cpp:12045 CvGameCoreDLL/CvCity.cpp:12047 ...		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:412 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:414
+DEFY_RESOLUTION_ANGER_DIVISOR	20	CvGameCoreDLL/CvCity.cpp:7914		0		
+DEFY_RESOLUTION_POP_ANGER	5	CvGameCoreDLL/CvCity.cpp:4966		0		
+DIFFERENT_TEAM_FEATURE_PRODUCTION_PERCENT	67	CvGameCoreDLL/CvPlot.cpp:2738		0		
+DIPLOMACY_VALUE_REMAINDER	10	CvGameCoreDLL/CvPlayerAI.cpp:10000 CvGameCoreDLL/CvPlayerAI.cpp:10995 CvGameCoreDLL/CvPlayerAI.cpp:10999 CvGameCoreDLL/CvPlayerAI.cpp:11152 CvGameCoreDLL/CvPlayerAI.cpp:11156 CvGameCoreDLL/CvPlayerAI.cpp:11250 ...		0		
+DIPLO_VOTE_SECRETARY_GENERAL_INTERVAL	4	CvGameCoreDLL/CvGame.cpp:10920		0		
+DIRTY_POWER_HEALTH_CHANGE	-4	CvGameCoreDLL/CvCity.cpp:7049 CvGameCoreDLL/CvCity.cpp:7470 CvGameCoreDLL/CvCity.cpp:7478 CvGameCoreDLL/CvCityAI.cpp:4305 CvGameCoreDLL/CvGameTextMgr.cpp:10694 CvGameCoreDLL/CvGameTextMgr.cpp:10696 ...		0		
+DISABLE_CLOSE_ZOOM_MODE	0			0		
+DRY_TERRAIN	TERRAIN_PLAINS	CvGameCoreDLL/CvGame.cpp:7294		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:367 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:369
+DYING_PAUSE	8			0		
+EFFECT_DEFAULT_SIZE	50.0			0		
+ENEMY_HEAL_RATE	5	CvGameCoreDLL/CvUnit.cpp:4043		0		
+ESPIONAGE_CITY_HOLY_CITY_MOD	-25	CvGameCoreDLL/CvGameTextMgr.cpp:19090 CvGameCoreDLL/CvPlayer.cpp:16039		0		
+ESPIONAGE_CITY_POP_EACH_MOD	0	CvGameCoreDLL/CvGameTextMgr.cpp:19054 CvGameCoreDLL/CvPlayer.cpp:16014		0		
+ESPIONAGE_CITY_RELIGION_STATE_MOD	-15	CvGameCoreDLL/CvGameTextMgr.cpp:19085 CvGameCoreDLL/CvPlayer.cpp:16034		0		
+ESPIONAGE_CITY_TRADE_ROUTE_MOD	-20	CvGameCoreDLL/CvGameTextMgr.cpp:19066 CvGameCoreDLL/CvPlayer.cpp:16020		0		
+ESPIONAGE_CULTURE_MULTIPLIER_MOD	50	CvGameCoreDLL/CvGameTextMgr.cpp:19104 CvGameCoreDLL/CvPlayer.cpp:16049		0		
+ESPIONAGE_DISTANCE_MULTIPLIER_MOD	100	CvGameCoreDLL/CvGameTextMgr.cpp:19145 CvGameCoreDLL/CvPlayer.cpp:16078		0		
+ESPIONAGE_EACH_TURN_UNIT_COST_DECREASE	10	CvGameCoreDLL/CvGameTextMgr.cpp:460 CvGameCoreDLL/CvGameTextMgr.cpp:19158 CvGameCoreDLL/CvPlayer.cpp:16086 CvGameCoreDLL/CvPlayer.cpp:16087 Python/Screens/PLE.py:1973		0		
+ESPIONAGE_INTERCEPT_COUNTERESPIONAGE_MISSION	20	CvGameCoreDLL/CvUnit.cpp:7647		0		
+ESPIONAGE_INTERCEPT_COUNTERSPY	15	CvGameCoreDLL/CvUnit.cpp:7634		0		
+ESPIONAGE_INTERCEPT_RECENT_MISSION	15	CvGameCoreDLL/CvUnit.cpp:7654		0		
+ESPIONAGE_INTERCEPT_SPENDING_MAX	25	CvGameCoreDLL/CvUnit.cpp:7623		0		
+ESPIONAGE_SPENDING_MULTIPLIER	100	CvGameCoreDLL/CvGameCoreUtils.cpp:1238 CvGameCoreDLL/CvPlayer.cpp:16095		0		
+ESPIONAGE_SPY_INTERCEPT_MOD	-75	CvGameCoreDLL/CvUnit.cpp:842		0		
+ESPIONAGE_SPY_MISSION_ESCAPE_MOD	-50	CvGameCoreDLL/CvUnit.cpp:7479		0		
+ESPIONAGE_SPY_NO_INTRUDE_INTERCEPT_MOD	-90	CvGameCoreDLL/CvUnit.cpp:838		0		
+ESPIONAGE_SPY_REVEAL_IDENTITY_PERCENT	25	CvGameCoreDLL/CvUnit.cpp:7549 CvGameCoreDLL/CvUnit.cpp:7550		0		
+EVENT_MESSAGE_STAGGER_TIME	3			0		
+EVENT_MESSAGE_TIME	10	CvGameCoreDLL/CvGlobals.cpp:2927 CvGameCoreDLL/CvUnit.cpp:5188 CvGameCoreDLL/CvUnit.cpp:5190 CvGameCoreDLL/CvUnit.cpp:14668 CvGameCoreDLL/CvUnit.cpp:14671 CvGameCoreDLL/CvUnit.cpp:14681 ...	m_iEVENT_MESSAGE_TIME	160	CvCity::applyEvent(EventTypes, EventTriggeredData const&, bool) | CvCity::doCheckProduction() | CvCity::doMeltdown()	
+EVENT_MESSAGE_TIME_LONG	20	CvGameCoreDLL/CvCity.cpp:12367 CvGameCoreDLL/CvGame.cpp:6802 CvGameCoreDLL/CvGame.cpp:6807 CvGameCoreDLL/CvGame.cpp:6905 CvGameCoreDLL/CvGame.cpp:6910 Python/Contrib/Civ4lerts.py:152 ...		0		
+EVENT_PROBABILITY_ROLL_SIDES	100	CvGameCoreDLL/CvPlayer.cpp:21610		0		
+EXPERIENCE_FROM_WITHDRAWL	3	CvGameCoreDLL/CvGameTextMgr.cpp:2267 CvGameCoreDLL/CvGameTextMgr.cpp:2271 CvGameCoreDLL/CvGameTextMgr.cpp:2285 CvGameCoreDLL/CvGameTextMgr.cpp:2656 CvGameCoreDLL/CvGameTextMgr.cpp:2694 CvGameCoreDLL/CvUnit.cpp:1084 ...		0		
+EXTRA_YIELD	1	CvGameCoreDLL/CvPlot.cpp:6577 CvGameCoreDLL/CvPlot.cpp:9913		0		
+FEATURE_GROWTH_MODIFIER	25	CvGameCoreDLL/CvGlobals.cpp:2929	m_iFEATURE_GROWTH_MODIFIER	3	CvGlobals::getFEATURE_GROWTH_MODIFIER() | CvPlot::doFeature() | CyGlobalContext::getFEATURE_GROWTH_MODIFIER() const	
+FEATURE_PRODUCTION_PERCENT_MULTIPLIER	0	CvGameCoreDLL/CvPlot.cpp:2733		0		
+FIELD_OF_VIEW	42.0	CvGameCoreDLL/CvGlobals.cpp:2961	m_fFIELD_OF_VIEW	3	CvGame::graphicsWindowFromCamera(CvPlot const*, int*) | CvGlobals::getFIELD_OF_VIEW() | CyGlobalContext::getFIELD_OF_VIEW() const	Python/Screens/CvMainInterface-PLE.py:5361 Python/Screens/CvMainInterface.py:6423
+FIRST_EVENT_DELAY_TURNS	20	CvGameCoreDLL/CvPlayer.cpp:21603		0		
+FLAG_OFFSET2_X	-0.8			0		
+FLAG_OFFSET2_Y	-0.03			0		
+FLAG_OFFSET_X	-0.667			0		
+FLAG_OFFSET_Y	0.0			0		
+FOOD_CONSUMPTION_PER_POPULATION	3	CvGameCoreDLL/CvGlobals.cpp:2917	m_iFOOD_CONSUMPTION_PER_POPULATION	21	CvCity::foodConsumption(bool, int) const | CvCityAI::AI_bestPlotBuild(CvPlot*, int*, BuildTypes*, int, int, int, bool, int, int, int) | CvCityAI::AI_buildingValueThreshold(BuildingTypes, int, int)	
+FORCED_WAR_WAR_WEARINESS_MODIFIER	-50	CvGameCoreDLL/CvPlayer.cpp:11071		0		
+FORCE_UNOWNED_CITY_TIMER	2	CvGameCoreDLL/CvPlayer.cpp:2450		0		
+FOREIGN_TRADE_FULL_CREDIT_PEACE_TURNS	50	CvGameCoreDLL/CvCity.cpp:9533 CvGameCoreDLL/CvCity.cpp:9540		0		
+FOREIGN_TRADE_MODIFIER	100	CvGameCoreDLL/CvCity.cpp:9537 CvGameCoreDLL/CvCity.cpp:9540		0		
+FORTIFY_MODIFIER_PER_TURN	5	CvGameCoreDLL/CvGlobals.cpp:2939	m_iFORTIFY_MODIFIER_PER_TURN	3	CvGlobals::getFORTIFY_MODIFIER_PER_TURN() | CvUnit::fortifyModifier() const | CyGlobalContext::getFORTIFY_MODIFIER_PER_TURN() const	
+FOUND_CORPORATION_CITY_RAND	10	CvGameCoreDLL/CvPlayer.cpp:9393		0		
+FOUND_RELIGION_CITY_RAND	10	CvGameCoreDLL/CvPlayer.cpp:9269		0		
+FOW_MINIMAP_WAS_VISIBLE_COLOR	0.43			0		
+FOW_WAS_VISIBLE_COLOR	0.43			0		
+FREE_CITY_ADJACENT_CULTURE	1	CvGameCoreDLL/CvCity.cpp:206 CvGameCoreDLL/CvCity.cpp:208		0		
+FREE_CITY_CULTURE	2	CvGameCoreDLL/CvCity.cpp:193 CvGameCoreDLL/CvCity.cpp:195		0		
+FREE_VASSAL_LAND_PERCENT	50	CvGameCoreDLL/CvGameTextMgr.cpp:17194 CvGameCoreDLL/CvGameTextMgr.cpp:17196 CvGameCoreDLL/CvTeam.cpp:2742 CvGameCoreDLL/CvTeam.cpp:2743		0		
+FREE_VASSAL_POPULATION_PERCENT	50	CvGameCoreDLL/CvGameTextMgr.cpp:17201 CvGameCoreDLL/CvGameTextMgr.cpp:17203 CvGameCoreDLL/CvTeam.cpp:2748 CvGameCoreDLL/CvTeam.cpp:2749		0		
+FRESH_WATER_HEALTH_CHANGE	1	CvGameCoreDLL/CvCity.cpp:6841 CvGameCoreDLL/CvCity.cpp:6843 CvGameCoreDLL/CvCity.cpp:6847 CvGameCoreDLL/CvPlayerAI.cpp:3110		0		
+FRIENDLY_HEAL_RATE	15	CvGameCoreDLL/CvUnit.cpp:4052		0		
+FROZEN_TERRAIN	TERRAIN_SNOW	CvGameCoreDLL/CvGame.cpp:7291		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:355 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:357
+GAMEFONT_TGA_CORPORATIONS	138	CvGameCoreDLL/CvGlobals.cpp:3068	m_iTGA_CORPORATIONS	3	CvGlobals::getTGA_CORPORATIONS() | CvXMLLoadUtility::AddTGABogus<class CvCorporationInfo>(std::vector<CvCorporationInfo*, std::allocator<CvCorporationInfo*>>&, char const*) | CvXMLLoadUtility::AddTGABogus<class CvReligionInfo>(std::vector<CvReligionInfo*, std::allocator<CvReligionInfo*>>&, char const*)	
+GAMEFONT_TGA_RELIGIONS	138	CvGameCoreDLL/CvGlobals.cpp:3067	m_iTGA_RELIGIONS	7	CvCorporationInfo::setChar(int) | CvCorporationInfo::setHeadquarterChar(int) | CvGameTextMgr::assignFontIds(int, int)	
+GAME_CITY_SIZE_EXP_MODIFIER	1.05	CvGameCoreDLL/CvCity.cpp:14699		0		
+GAME_CITY_SIZE_LINMAP_AT_0	8.0	CvGameCoreDLL/CvCity.cpp:14704		0		
+GAME_CITY_SIZE_LINMAP_AT_50	240.0	CvGameCoreDLL/CvCity.cpp:14705		0		
+GAME_CITY_SIZE_MAX_PERCENT_UNIQUE	0.7	CvGameCoreDLL/CvCity.cpp:14709		0		
+GAME_CITY_SIZE_METHOD	METHOD_EXPONENTIAL	CvGameCoreDLL/CvCity.cpp:14697		0		
+GLOBAL_WARMING_BONUS_WEIGHT	5	CvGameCoreDLL/CvGame.cpp:7273		0		
+GLOBAL_WARMING_FOREST	60	CvGameCoreDLL/CvGame.cpp:7270		0		
+GLOBAL_WARMING_NUKE_WEIGHT	50	CvGameCoreDLL/CvGame.cpp:7406		0		
+GLOBAL_WARMING_POWER_WEIGHT	5	CvGameCoreDLL/CvGame.cpp:7274		0		
+GLOBAL_WARMING_PROB	20	CvGameCoreDLL/CvGame.cpp:7306		0		
+GLOBAL_WARMING_TERRAIN	TERRAIN_DESERT	CvGameCoreDLL/CvGame.cpp:7290		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:404 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:406
+GLOBAL_WARMING_UNHEALTH_WEIGHT	10	CvGameCoreDLL/CvGame.cpp:7272		0		
+GOLDEN_AGE_GREAT_PEOPLE_MODIFIER	100	CvGameCoreDLL/CvCity.cpp:6215 CvGameCoreDLL/CvGameTextMgr.cpp:17423		0		
+GOLDEN_AGE_LENGTH	8	CvGameCoreDLL/CvGame.cpp:4368		0		
+GOLDEN_AGE_UNITS_MULTIPLIER	1	CvGameCoreDLL/CvPlayer.cpp:9516		0		
+GRAPHICS_PAGING	1	CvGameCoreDLL/CvGame.cpp:2550		0		
+GRAPHICS_PAGING_ACTIVE_CITIES	0	CvGameCoreDLL/CvCity.cpp:772 CvGameCoreDLL/CvGame.cpp:3176		0		
+GRAPHICS_PAGING_ACTIVE_UNITS	0	CvGameCoreDLL/CvGame.cpp:3175 CvGameCoreDLL/CvGameInterface.cpp:858 CvGameCoreDLL/CvUnit.cpp:475		0		
+GRAPHICS_PAGING_CAMERA	1	CvGameCoreDLL/CvGame.cpp:2596		0		
+GRAPHICS_PAGING_CITIES	1	CvGameCoreDLL/CvCity.cpp:745 CvGameCoreDLL/CvGame.cpp:2681		0		
+GRAPHICS_PAGING_CRITICAL_SELECTED_IN	4	CvGameCoreDLL/CvGame.cpp:2855		0		
+GRAPHICS_PAGING_INTERVAL_MS	500	CvGameCoreDLL/CvGame.cpp:2660		0		
+GRAPHICS_PAGING_LOG	0	CvGameCoreDLL/CvGame.cpp:2419 CvGameCoreDLL/CvGame.cpp:2514 CvGameCoreDLL/CvGame.cpp:2693 CvGameCoreDLL/CvGame.cpp:2847		0		
+GRAPHICS_PAGING_MARGIN	8	CvGameCoreDLL/CvGame.cpp:2688		0		
+GRAPHICS_PAGING_MAX_IN	64	CvGameCoreDLL/CvGame.cpp:2845		0		
+GRAPHICS_PAGING_MAX_OUT	64	CvGameCoreDLL/CvGame.cpp:2846		0		
+GRAPHICS_PAGING_MEMORY_CONSERVE_MAX_IN	8	CvGameCoreDLL/CvGame.cpp:2850 CvGameCoreDLL/CvGame.cpp:3050		0		
+GRAPHICS_PAGING_MEMORY_CONSERVE_MB	512	CvGameCoreDLL/CvGame.cpp:2464		0		
+GRAPHICS_PAGING_MEMORY_CONTROL	1	CvGameCoreDLL/CvGame.cpp:2433		0		
+GRAPHICS_PAGING_MEMORY_CRITICAL_MB	256	CvGameCoreDLL/CvGame.cpp:2465		0		
+GRAPHICS_PAGING_MEMORY_RECOVER_MB	768	CvGameCoreDLL/CvGame.cpp:2466		0		
+GRAPHICS_PAGING_MEMORY_RECOVER_SAMPLES	20	CvGameCoreDLL/CvGame.cpp:2467		0		
+GRAPHICS_PAGING_PLOTS	1	CvGameCoreDLL/CvGame.cpp:2682		0		
+GRAPHICS_PAGING_PLOT_BUILDERS	0	CvGameCoreDLL/CvGame.cpp:2683		0		
+GRAPHICS_PAGING_PRESSURE_RANGE_NORTH	12	CvGameCoreDLL/CvGame.cpp:2614		0		
+GRAPHICS_PAGING_PRESSURE_RANGE_SOUTH	8	CvGameCoreDLL/CvGame.cpp:2615		0		
+GRAPHICS_PAGING_PRESSURE_RANGE_X	12	CvGameCoreDLL/CvGame.cpp:2613		0		
+GRAPHICS_PAGING_RANGE_NORTH	40	CvGameCoreDLL/CvGame.cpp:2608		0		
+GRAPHICS_PAGING_RANGE_SOUTH	16	CvGameCoreDLL/CvGame.cpp:2609		0		
+GRAPHICS_PAGING_RANGE_X	40	CvGameCoreDLL/CvGame.cpp:2607		0		
+GRAPHICS_PAGING_REVEAL_MAX	25	CvGameCoreDLL/CvGame.cpp:2371		0		
+GRAPHICS_PAGING_SHRINK_MS	5000	CvGameCoreDLL/CvGame.cpp:2650		0		
+GRAPHICS_PAGING_STEP	2	CvGameCoreDLL/CvGame.cpp:2689		0		
+GRAPHICS_PAGING_SYMBOLS	0	CvGameCoreDLL/CvGame.cpp:2679		0		
+GRAPHICS_PAGING_UNITS	1	CvGameCoreDLL/CvGame.cpp:2680 CvGameCoreDLL/CvUnit.cpp:443		0		
+GREAT_GENERALS_THRESHOLD	30	CvGameCoreDLL/CvPlayer.cpp:9653		0		
+GREAT_GENERALS_THRESHOLD_INCREASE	50	CvGameCoreDLL/CvPlayer.cpp:19558		0		
+GREAT_GENERALS_THRESHOLD_INCREASE_TEAM	50	CvGameCoreDLL/CvPlayer.cpp:19564		0		
+GREAT_PEOPLE_THRESHOLD	100	CvGameCoreDLL/CvPlayer.cpp:9657		0		
+GREAT_PEOPLE_THRESHOLD_INCREASE	50	CvGameCoreDLL/CvPlayer.cpp:19543		0		
+GREAT_PEOPLE_THRESHOLD_INCREASE_TEAM	50	CvGameCoreDLL/CvPlayer.cpp:19549		0		
+GREAT_WORKS_CULTURE_TURNS	20	CvGameCoreDLL/CvPlayer.cpp:16420 CvGameCoreDLL/CvUnit.cpp:7127		0		
+GW_MOD_ENABLED	1	CvGameCoreDLL/CvGame.cpp:7353		0		
+HEALTH_BAR_WIDTH	100.0	CvGameCoreDLL/CvUnit.cpp:14513		0		
+HILLS_EXTRA_DEFENSE	25	CvGameCoreDLL/CvGlobals.cpp:2920	m_iHILLS_EXTRA_DEFENSE	3	CvGlobals::getHILLS_EXTRA_DEFENSE() | CvPlot::defenseModifier(TeamTypes, bool, bool) const | CyGlobalContext::getHILLS_EXTRA_DEFENSE() const	
+HILLS_EXTRA_MOVEMENT	1	CvGameCoreDLL/CvGlobals.cpp:2923	m_iHILLS_EXTRA_MOVEMENT	6	CvGlobals::getHILLS_EXTRA_MOVEMENT() | CvPlot::movementCost(CvUnit const*, CvPlot const*) const | CvUnitAI::AI_betterPlotBuild(CvPlot*, BuildTypes)	
+HILLS_SEE_FROM_CHANGE	1	CvGameCoreDLL/CvGlobals.cpp:2946	m_iHILLS_SEE_FROM_CHANGE	3	CvGlobals::getHILLS_SEE_FROM_CHANGE() | CvPlot::seeFromLevel(TeamTypes) const | CyGlobalContext::getHILLS_SEE_FROM_CHANGE() const	
+HILLS_SEE_THROUGH_CHANGE	1	CvGameCoreDLL/CvGlobals.cpp:2943	m_iHILLS_SEE_THROUGH_CHANGE	3	CvGlobals::getHILLS_SEE_THROUGH_CHANGE() | CvPlot::seeThroughLevel() const | CyGlobalContext::getHILLS_SEE_THROUGH_CHANGE() const	
+HOLYCITY_REMOVAL_GOLD	500	CvGameCoreDLL/CvUnit.cpp:17310		0		
+HOLY_CITY_INFLUENCE	1	CvGameCoreDLL/CvGame.cpp:6770 CvGameCoreDLL/CvGame.cpp:6782		0		
+HURRY_ANGER_DIVISOR	10	CvGameCoreDLL/CvCity.cpp:4996 CvGameCoreDLL/CvCity.cpp:5029 CvGameCoreDLL/CvCity.cpp:5599 CvGameCoreDLL/CvPlayerAI.cpp:20641 CvGameCoreDLL/CvPlayerAI.cpp:20656		0		
+HURRY_POP_ANGER	1	CvGameCoreDLL/CvCity.cpp:4945 CvGameCoreDLL/CvCity.cpp:5002 CvGameCoreDLL/CvCity.cpp:5035 CvGameCoreDLL/CvCityAI.cpp:9622 CvGameCoreDLL/CvCityAI.cpp:9635 CvGameCoreDLL/CvCityAI.cpp:12467 ...		0		Python/Screens/CvCustomizableDomesticAdvisor.py:268 Python/Screens/CvCustomizableDomesticAdvisor.py:308 Python/Screens/CvCustomizableDomesticAdvisor.py:328
+IDW_BASE_COMBAT_INFLUENCE	4.0	CvGameCoreDLL/CvUnit.cpp:16974 CvGameCoreDLL/CvUnit.cpp:16975		0		
+IDW_BASE_PILLAGE_INFLUENCE	2.0	CvGameCoreDLL/CvUnit.cpp:17105 CvGameCoreDLL/CvUnit.cpp:17106		0		
+IDW_CITY_TILE_MULTIPLIER	0.2	CvGameCoreDLL/CvUnit.cpp:17000 CvGameCoreDLL/CvUnit.cpp:17002		0		
+IDW_EMERGENCY_DRAFT_ANGER_MULTIPLIER	0.5	CvGameCoreDLL/CvCity.cpp:16302 CvGameCoreDLL/CvCity.cpp:16303		0		
+IDW_EMERGENCY_DRAFT_ENABLED	0	CvGameCoreDLL/CvUnit.cpp:16906 CvGameCoreDLL/CvUnit.cpp:16998		0		Python/Contrib/RevDCM.py:83 Python/Contrib/RevDCM.py:129
+IDW_EMERGENCY_DRAFT_MIN_POPULATION	2	CvGameCoreDLL/CvCity.cpp:16286 CvGameCoreDLL/CvCity.cpp:16287		0		
+IDW_EMERGENCY_DRAFT_STRENGTH	0.25	CvGameCoreDLL/CvCity.cpp:16334 CvGameCoreDLL/CvCity.cpp:16335		0		
+IDW_ENABLED	1	CvGameCoreDLL/CvUnit.cpp:1674 CvGameCoreDLL/CvUnit.cpp:1695 CvGameCoreDLL/CvUnit.cpp:1735 CvGameCoreDLL/CvUnit.cpp:1763 CvGameCoreDLL/CvUnit.cpp:1848 CvGameCoreDLL/CvUnit.cpp:5499 ...		0		Python/Contrib/RevDCM.py:81 Python/Contrib/RevDCM.py:128
+IDW_EXPERIENCE_FACTOR	0.03	CvGameCoreDLL/CvUnit.cpp:16985 CvGameCoreDLL/CvUnit.cpp:16986		0		
+IDW_FORT_CAPTURE_MULTIPLIER	2.0	CvGameCoreDLL/CvUnit.cpp:16943 CvGameCoreDLL/CvUnit.cpp:16944		0		
+IDW_INFLUENCE_RADIUS	2	CvGameCoreDLL/CvUnit.cpp:17012 CvGameCoreDLL/CvUnit.cpp:17013		0		
+IDW_LOSER_PLOT_MULTIPLIER	1.0	CvGameCoreDLL/CvUnit.cpp:16877 CvGameCoreDLL/CvUnit.cpp:16878		0		
+IDW_NO_BARBARIAN_INFLUENCE	0	CvGameCoreDLL/CvUnit.cpp:16844 CvGameCoreDLL/CvUnit.cpp:17086		0		Python/Contrib/RevDCM.py:85 Python/Contrib/RevDCM.py:130
+IDW_NO_CITY_DEFENDER_MULTIPLIER	2.5	CvGameCoreDLL/CvUnit.cpp:16899 CvGameCoreDLL/CvUnit.cpp:16900		0		
+IDW_NO_NAVAL_INFLUENCE	0	CvGameCoreDLL/CvUnit.cpp:16851 CvGameCoreDLL/CvUnit.cpp:17090		0		Python/Contrib/RevDCM.py:87 Python/Contrib/RevDCM.py:131
+IDW_PILLAGE_INFLUENCE_ENABLED	1	CvGameCoreDLL/CvUnit.cpp:5499		0		Python/Contrib/RevDCM.py:89 Python/Contrib/RevDCM.py:132
+IDW_PLOT_DISTANCE_FACTOR	0.2	CvGameCoreDLL/CvUnit.cpp:17018 CvGameCoreDLL/CvUnit.cpp:17019		0		
+IDW_WARLORD_MULTIPLIER	1.3	CvGameCoreDLL/CvUnit.cpp:16993 CvGameCoreDLL/CvUnit.cpp:16994		0		
+IDW_WINNER_PLOT_MULTIPLIER	1.0	CvGameCoreDLL/CvUnit.cpp:16873 CvGameCoreDLL/CvUnit.cpp:16874		0		
+IGNORE_PLOT_GROUP_FOR_TRADE_ROUTES	0	CvGameCoreDLL/CvCity.cpp:12690		0		
+IMPROVEMENT_SCALE	0.9			0		
+INITIAL_AI_CITY_PRODUCTION	10	CvGameCoreDLL/CvCity.cpp:330		0		
+INITIAL_BASE_FREE_MILITARY_UNITS	2	CvGameCoreDLL/CvPlayer.cpp:267 CvGameCoreDLL/CvPlayer.cpp:546		0		
+INITIAL_BASE_FREE_UNITS	4	CvGameCoreDLL/CvPlayer.cpp:266 CvGameCoreDLL/CvPlayer.cpp:545		0		
+INITIAL_CITY_MAINTENANCE	0			0		
+INITIAL_CITY_POPULATION	1	CvGameCoreDLL/CvCity.cpp:294 CvGameCoreDLL/CvPlayer.cpp:17575 CvGameCoreDLL/CvPlayer.cpp:23698		0		
+INITIAL_CITY_ROUTE_TYPE	ROUTE_TRACK	CvGameCoreDLL/CvPlot.cpp:6004		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:416 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:418
+INITIAL_FREE_MILITARY_UNITS_POPULATION_PERCENT	12	CvGameCoreDLL/CvPlayer.cpp:269 CvGameCoreDLL/CvPlayer.cpp:548		0		
+INITIAL_FREE_OUTSIDE_UNITS	4	CvGameCoreDLL/CvGameTextMgr.cpp:15767 CvGameCoreDLL/CvPlayer.cpp:8211		0		
+INITIAL_FREE_UNITS_POPULATION_PERCENT	24	CvGameCoreDLL/CvPlayer.cpp:268 CvGameCoreDLL/CvPlayer.cpp:547		0		
+INITIAL_GOLD_PER_UNIT	1	CvGameCoreDLL/CvPlayer.cpp:270 CvGameCoreDLL/CvPlayer.cpp:549		0		
+INITIAL_NON_STATE_RELIGION_HAPPINESS	0	CvGameCoreDLL/CvPlayer.cpp:273 CvGameCoreDLL/CvPlayer.cpp:552		0		
+INITIAL_OUTSIDE_UNIT_GOLD_PERCENT	50	CvGameCoreDLL/CvPlayer.cpp:8213		0		
+INITIAL_STATE_RELIGION_HAPPINESS	1	CvGameCoreDLL/CvPlayer.cpp:272 CvGameCoreDLL/CvPlayer.cpp:551		0		
+INITIAL_TRADE_ROUTES	0	CvGameCoreDLL/CvPlayer.cpp:271 CvGameCoreDLL/CvPlayer.cpp:550		0		
+INQUISITION_BUILDING_GOLD_DIVISOR	4	CvGameCoreDLL/CvUnit.cpp:17292		0		
+INTERCEPTION_MAX_ROUNDS	5	CvGameCoreDLL/CvUnit.cpp:994 CvGameCoreDLL/CvUnit.cpp:1018 CvGameCoreDLL/CvUnit.cpp:1029		0		
+LAKE_MAX_AREA_SIZE	9	CvGameCoreDLL/CvGlobals.cpp:2935	m_iLAKE_MAX_AREA_SIZE	3	CvArea::isLake() const | CvGlobals::getLAKE_MAX_AREA_SIZE() | CyGlobalContext::getLAKE_MAX_AREA_SIZE() const	
+LAKE_PLOT_RAND	160	CvGameCoreDLL/CvMapGenerator.cpp:289		0		
+LAND_IMPROVEMENT	IMPROVEMENT_LAND_WORKED	CvGameCoreDLL/CvPlot.cpp:9799		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:388 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:390
+LAND_TERRAIN	TERRAIN_GRASS	CvGameCoreDLL/CvPlot.cpp:5342		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:343 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:345
+LAND_UNITS_CAN_ATTACK_WATER_CITIES	0	CvGameCoreDLL/CvUnit.cpp:2808 CvGameCoreDLL/CvUnit.cpp:9561		0		
+LEADERHEAD_RANDOM	Art/LeaderHeads/RandomLeader.dds	Python/Screens/CvExoticForeignAdvisor.py:634		0		
+LFB_ADJUSTDENOMINATOR	3	CvGameCoreDLL/CvGlobals.cpp:3028	m_iLFBAdjustDenominator	2	CvGlobals::getLFBAdjustDenominator() | CvUnit::LFBgetValueAdjustedOdds(int) const	
+LFB_ADJUSTNUMERATOR	1	CvGameCoreDLL/CvGlobals.cpp:3027	m_iLFBAdjustNumerator	2	CvGlobals::getLFBAdjustNumerator() | CvUnit::LFBgetValueAdjustedOdds(int) const	
+LFB_BASEDONEXPERIENCE	1	CvGameCoreDLL/CvGlobals.cpp:3022	m_iLFBBasedOnExperience	3	CvGlobals::cacheGlobals() | CvGlobals::getLFBBasedOnExperience() | CvUnit::LFBgetRelativeValueRating() const	
+LFB_BASEDONGENERAL	5	CvGameCoreDLL/CvGlobals.cpp:3021	m_iLFBBasedOnGeneral	3	CvGlobals::cacheGlobals() | CvGlobals::getLFBBasedOnGeneral() | CvUnit::LFBgetRelativeValueRating() const	
+LFB_BASEDONHEALER	2	CvGameCoreDLL/CvGlobals.cpp:3024	m_iLFBBasedOnHealer	3	CvGlobals::cacheGlobals() | CvGlobals::getLFBBasedOnHealer() | CvUnit::LFBgetRelativeValueRating() const	
+LFB_BASEDONLIMITED	5	CvGameCoreDLL/CvGlobals.cpp:3023	m_iLFBBasedOnLimited	3	CvGlobals::cacheGlobals() | CvGlobals::getLFBBasedOnLimited() | CvUnit::LFBgetRelativeValueRating() const	
+LFB_ENABLE	1	CvGameCoreDLL/CvGlobals.cpp:3020		0		
+LFB_USECOMBATODDS	1	CvGameCoreDLL/CvGlobals.cpp:3029		0		
+LFB_USESLIDINGSCALE	1	CvGameCoreDLL/CvGlobals.cpp:3026		0		
+MAXED_BUILDING_GOLD_PERCENT	100	CvGameCoreDLL/CvCity.cpp:4037 CvGameCoreDLL/CvCity.cpp:13147 CvGameCoreDLL/CvCity.cpp:13687 Python/Screens/CvMainInterface-PLE.py:3477 Python/Screens/CvMainInterface.py:3853		0		
+MAXED_PROJECT_GOLD_PERCENT	100	CvGameCoreDLL/CvCity.cpp:4046 CvGameCoreDLL/CvCity.cpp:13253 CvGameCoreDLL/CvCity.cpp:13708 Python/Screens/CvMainInterface-PLE.py:3479 Python/Screens/CvMainInterface.py:3855		0		
+MAXED_UNIT_GOLD_PERCENT	100	CvGameCoreDLL/CvCity.cpp:4028 CvGameCoreDLL/CvCity.cpp:13040 CvGameCoreDLL/CvCity.cpp:13666 Python/Contrib/Civ4lerts.py:705 Python/Screens/CvCustomizableDomesticAdvisor.py:1487 Python/Screens/CvMainInterface-PLE.py:3475 ...		0		
+MAX_ANARCHY_TURNS	100	CvGameCoreDLL/CvPlayer.cpp:10056		0		
+MAX_BATTLE_TURNS	6	CvGameCoreDLL/CvUnit.cpp:17431		0		
+MAX_BUILDINGS_PER_CITY	-1	CvGameCoreDLL/CvCity.cpp:2209 CvGameCoreDLL/CvCity.cpp:2214 CvGameCoreDLL/CvGameTextMgr.cpp:11519		0		
+MAX_CITY_DEFENSE_DAMAGE	100	CvGameCoreDLL/CvGlobals.cpp:2940	m_iMAX_CITY_DEFENSE_DAMAGE	19	CvCity::changeDefenseDamage(int) | CvCity::changeDefenseModifier(int) | CvCity::doTurn()	
+MAX_CIVIC_OPTIONS	14			0		
+MAX_DISTANCE_CITY_MAINTENANCE	25	CvGameCoreDLL/CvCity.cpp:6530		0		
+MAX_EVASION_PROBABILITY	90	CvGameCoreDLL/CvUnit.cpp:12790		0		
+MAX_EXPERIENCE_AFTER_UPGRADE	25	CvGameCoreDLL/CvUnit.cpp:8491 CvGameCoreDLL/CvUnit.cpp:8493		0		
+MAX_EXPERIENCE_PER_COMBAT	10	CvGameCoreDLL/CvGameTextMgr.cpp:2276 CvGameCoreDLL/CvGameTextMgr.cpp:2281 CvGameCoreDLL/CvGameTextMgr.cpp:3172 CvGameCoreDLL/CvGameTextMgr.cpp:3173 CvGameCoreDLL/CvGameTextMgr.cpp:3178 CvGameCoreDLL/CvGameTextMgr.cpp:3207 ...		0		
+MAX_FORTIFY_TURNS	5	CvGameCoreDLL/CvUnit.cpp:11511 CvGameCoreDLL/CvUnitAI.cpp:5702 Python/Revolution/Gameready/Revolution.py:938 Python/Revolution/Gameready/Revolution.py:6955		0		
+MAX_HIT_POINTS	100	CvGameCoreDLL/CvGlobals.cpp:2918 CvGameCoreDLL/CvPlayerAI.cpp:12050	m_iMAX_HIT_POINTS	18	CvGameTextMgr::setBasicUnitHelpWithCity(CvWStringBuffer&, UnitTypes, bool, CvCity*, bool) | CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer&, CvPlot*) | CvGameTextMgr::setUnitHelp(CvWStringBuffer&, CvUnit const*, bool, bool)	
+MAX_INTERCEPTION_DAMAGE	50	CvGameCoreDLL/CvUnit.cpp:983 CvGameCoreDLL/CvUnit.cpp:984 CvGameCoreDLL/CvUnit.cpp:1022 CvGameCoreDLL/CvUnit.cpp:1023		0		
+MAX_INTERCEPTION_PROBABILITY	100	CvGameCoreDLL/CvUnit.cpp:12785		0		
+MAX_NATIONAL_WONDERS_PER_CITY	7	CvGameCoreDLL/CvCity.cpp:2186 CvGameCoreDLL/CvGameTextMgr.cpp:11509 Python/Screens/CvMainInterface.py:411		0		
+MAX_NATIONAL_WONDERS_PER_CITY_FOR_OCC	7	CvGameCoreDLL/CvCity.cpp:2186 CvGameCoreDLL/CvGameTextMgr.cpp:11509		0		
+MAX_NUM_LANGUAGES	100	CvGameCoreDLL/CvInfos.cpp:25838		0		
+MAX_PLOT_LIST_ROWS	10	CvGameCoreDLL/CvGlobals.cpp:2924	m_iMAX_PLOT_LIST_ROWS	2	CvGlobals::getMAX_PLOT_LIST_ROWS() | CyGlobalContext::getMAX_PLOT_LIST_ROWS() const	
+MAX_PLOT_LIST_SIZE	10	CvGameCoreDLL/CvDLLWidgetData.cpp:61 CvGameCoreDLL/CvDLLWidgetData.cpp:668		0		
+MAX_TEAM_WONDERS_PER_CITY	6	CvGameCoreDLL/CvCity.cpp:2170 CvGameCoreDLL/CvCity.cpp:2175 CvGameCoreDLL/CvGameTextMgr.cpp:11502		0		
+MAX_TRADE_ROUTES	16	CvGameCoreDLL/CvCity.cpp:713 CvGameCoreDLL/CvCity.cpp:714 CvGameCoreDLL/CvCity.cpp:715 CvGameCoreDLL/CvCity.cpp:12614 CvGameCoreDLL/CvCity.cpp:12631 CvGameCoreDLL/CvCity.cpp:12640 ...		0		
+MAX_WITHDRAWAL_PROBABILITY	90	CvGameCoreDLL/CvUnit.cpp:12780		0		
+MAX_WORLD_WONDERS_PER_CITY	6	CvGameCoreDLL/CvCity.cpp:2149 CvGameCoreDLL/CvCity.cpp:2154 CvGameCoreDLL/CvGameTextMgr.cpp:11494 Python/Screens/CvMainInterface.py:412		0		
+MAX_YIELD_STACK	5	CvGameCoreDLL/CvGameCoreUtils.cpp:2627 CvGameCoreDLL/CvInfos.cpp:17932 CvGameCoreDLL/CvInfos.cpp:17967 CvGameCoreDLL/CvInfos.cpp:17968 CvGameCoreDLL/CvInfos.cpp:17974 CvGameCoreDLL/CvInfos.cpp:17999 ...		0		
+MINIMAP_RENDER_SIZE	512	CvGameCoreDLL/CvReplayInfo.cpp:33 CvGameCoreDLL/CvReplayInfo.cpp:33		0		
+MIN_ANIMAL_STARTING_DISTANCE	2	CvGameCoreDLL/CvGame.cpp:8286		0		
+MIN_BARBARIAN_CITY_STARTING_DISTANCE	6	CvGameCoreDLL/CvGame.cpp:7910 CvGameCoreDLL/CvGame.cpp:11159		0		
+MIN_BARBARIAN_STARTING_DISTANCE	2	CvGameCoreDLL/CvGame.cpp:8085		0		
+MIN_CITY_ATTACK_MODIFIER_FOR_SIEGE_TOWER	-1	CvGameCoreDLL/CvUnit.cpp:12352		0		
+MIN_CITY_RANGE	1	CvGameCoreDLL/CvGlobals.cpp:2930	m_iMIN_CITY_RANGE	7	CvDLLWidgetData::parseActionHelp(CvWidgetDataStruct&, CvWStringBuffer&) | CvGlobals::getMIN_CITY_RANGE() | CvPlayer::canFound(int, int, bool) const	
+MIN_CIV_STARTING_DISTANCE	10	CvGameCoreDLL/CvPlayer.cpp:2093		0		
+MIN_CONVERSION_TURNS	5	CvGameCoreDLL/CvPlayer.cpp:9098 CvGameCoreDLL/CvPlayer.cpp:16594 CvGameCoreDLL/CvPlayerAI.cpp:17806		0		
+MIN_EXPERIENCE_PER_COMBAT	1	CvGameCoreDLL/CvGameTextMgr.cpp:2276 CvGameCoreDLL/CvGameTextMgr.cpp:2281 CvGameCoreDLL/CvGameTextMgr.cpp:3172 CvGameCoreDLL/CvGameTextMgr.cpp:3173 CvGameCoreDLL/CvGameTextMgr.cpp:3194 CvGameCoreDLL/CvUnit.cpp:1069 ...		0		
+MIN_INTERCEPTION_DAMAGE	10	CvGameCoreDLL/CvUnit.cpp:987 CvGameCoreDLL/CvUnit.cpp:1012 CvGameCoreDLL/CvUnit.cpp:1013 CvGameCoreDLL/CvUnit.cpp:1026		0		
+MIN_REVOLUTION_TURNS	5	CvGameCoreDLL/CvPlayer.cpp:8959 CvGameCoreDLL/CvPlayer.cpp:16578 CvGameCoreDLL/CvPlayerAI.cpp:214 CvGameCoreDLL/CvPlayerAI.cpp:17756 CvGameCoreDLL/CvPlayerAI.cpp:17757		0		
+MIN_TIMER_UNIT_DOUBLE_MOVES	32	CvGameCoreDLL/CvGame.cpp:3652 CvGameCoreDLL/CvGameInterface.cpp:1690 CvGameCoreDLL/CvSelectionGroup.cpp:457		0		
+MIN_VERSION	0			0		
+MIN_WATER_SIZE_FOR_OCEAN	10	CvGameCoreDLL/CvGlobals.cpp:2938	m_iMIN_WATER_SIZE_FOR_OCEAN	22	CvCity::getTradeRoutes() const | CvCityAI::AI_cityThreat(bool) | CvCityAI::AI_minDefenders()	
+MOVE_DENOMINATOR	120	CvGameCoreDLL/CvGlobals.cpp:2914	m_iMOVE_DENOMINATOR	26	CvDLLWidgetData::parseActionHelp(CvWidgetDataStruct&, CvWStringBuffer&) | CvGameTextMgr::buildMoveString(CvWStringBuffer&, TechTypes, bool, bool) | CvGameTextMgr::setUnitHelp(CvWStringBuffer&, CvUnit const*, bool, bool)	
+MULTIPLAYER_WAR_WEARINESS_MODIFIER	0	CvGameCoreDLL/CvPlayer.cpp:11077		0		
+NEUTRAL_HEAL_RATE	10	CvGameCoreDLL/CvUnit.cpp:4047		0		
+NEW_CITY_BUILDING_VALUE_MODIFIER	30	CvGameCoreDLL/CvPlayer.cpp:23693		0		
+NEW_HURRY_MODIFIER	50	CvGameCoreDLL/CvCity.cpp:5491		0		
+NO_ESPIONAGE_CULTURE_LEVEL_MODIFIER	100	CvGameCoreDLL/CvGame.cpp:10393		0		
+NO_MILITARY_PERCENT_ANGER	334	CvGameCoreDLL/CvCity.cpp:4841 CvGameCoreDLL/CvCityAI.cpp:445 CvGameCoreDLL/CvCityAI.cpp:10864		0		
+NUCLEAR_WINTER_PROB	20	CvGameCoreDLL/CvGame.cpp:7410 CvGameCoreDLL/CvGame.cpp:7434		0		
+NUKE_BUILDING_DESTRUCTION_PROB	40	CvGameCoreDLL/CvPlot.cpp:1171		0		
+NUKE_FALLOUT_PROB	50	CvGameCoreDLL/CvPlot.cpp:1110		0		
+NUKE_FEATURE	FEATURE_FALLOUT	CvGameCoreDLL/CvGame.cpp:7301 CvGameCoreDLL/CvGame.cpp:7317 CvGameCoreDLL/CvGame.cpp:7420 CvGameCoreDLL/CvPlayer.cpp:16173 CvGameCoreDLL/CvPlot.cpp:1113		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:400 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:402
+NUKE_NON_COMBAT_DEATH_THRESHOLD	60	CvGameCoreDLL/CvPlot.cpp:1154		0		
+NUKE_POPULATION_DEATH_BASE	30	CvGameCoreDLL/CvPlot.cpp:1179		0		
+NUKE_POPULATION_DEATH_RAND_1	20	CvGameCoreDLL/CvPlot.cpp:1179		0		
+NUKE_POPULATION_DEATH_RAND_2	20	CvGameCoreDLL/CvPlot.cpp:1179		0		
+NUKE_UNIT_DAMAGE_BASE	30	CvGameCoreDLL/CvPlot.cpp:1142		0		
+NUKE_UNIT_DAMAGE_RAND_1	50	CvGameCoreDLL/CvPlot.cpp:1142		0		
+NUKE_UNIT_DAMAGE_RAND_2	50	CvGameCoreDLL/CvPlot.cpp:1142		0		
+NUM_AND_TECH_PREREQS	6	CvGameCoreDLL/CvGlobals.cpp:2933 Python/Revolution/Gameready/BarbarianCiv.py:612 Python/Revolution/Gameready/TechDiffusion.py:147 Python/Contrib/TechWindow.py:244 Python/Contrib/TechWindowWide.py:249 Python/BUG/TechPrefs.py:39 ...	m_iNUM_AND_TECH_PREREQS	7	CvGameTextMgr::buildSingleLineTechTreeString(CvWStringBuffer&, TechTypes, bool) | CvGameTextMgr::buildTechTreeString(CvWStringBuffer&, TechTypes, bool, TechTypes) | CvGlobals::getNUM_AND_TECH_PREREQS()	
+NUM_BUILDING_AND_TECH_PREREQS	4	CvGameCoreDLL/CvGlobals.cpp:2937 Python/CvAdvisorUtils.py:435	m_iNUM_BUILDING_AND_TECH_PREREQS	17	CvDLLWidgetData::parseHelp(CvWStringBuffer&, CvWidgetDataStruct&) | CvDLLWidgetData::parseTechTradeEntryHelp(CvWidgetDataStruct&, CvWStringBuffer&) | CvGameTextMgr::buildBuildingRequiresString(CvWStringBuffer&, BuildingTypes, bool, bool, CvCity const*)	
+NUM_BUILDING_PREREQ_OR_BONUSES	5	CvGameCoreDLL/CvGlobals.cpp:2916	m_iNUM_BUILDING_PREREQ_OR_BONUSES	11	CvCity::canConstruct(BuildingTypes, bool, bool, bool) const | CvGameTextMgr::buildBuildingRequiresString(CvWStringBuffer&, BuildingTypes, bool, bool, CvCity const*) | CvGlobals::getNUM_BUILDING_PREREQ_OR_BONUSES()	
+NUM_CORPORATION_PREREQ_BONUSES	6	CvGameCoreDLL/CvCity.cpp:12577 CvGameCoreDLL/CvGlobals.cpp:2941 Python/CvAdvisorUtils.py:444 Python/Screens/CvCorporationScreen.py:270 Python/Screens/CvMainInterface.py:4228	m_iNUM_CORPORATION_PREREQ_BONUSES	23	CvCity::calculateCorporationMaintenanceTimes100(CorporationTypes) const | CvCity::canConstruct(BuildingTypes, bool, bool, bool) const | CvCity::getCorporationCommerceByCorporation(CommerceTypes, CorporationTypes) const	
+NUM_DO_GOODY_ATTEMPTS	10	CvGameCoreDLL/CvPlayer.cpp:6564		0		
+NUM_OR_TECH_PREREQS	6	CvGameCoreDLL/CvGlobals.cpp:2934 Python/Revolution/Gameready/BarbarianCiv.py:620 Python/Revolution/Gameready/TechDiffusion.py:160 Python/Contrib/TechWindow.py:240 Python/Contrib/TechWindowWide.py:245 Python/BUG/TechPrefs.py:40 ...	m_iNUM_OR_TECH_PREREQS	8	CvGameTextMgr::buildSingleLineTechTreeString(CvWStringBuffer&, TechTypes, bool) | CvGameTextMgr::buildTechTreeString(CvWStringBuffer&, TechTypes, bool, TechTypes) | CvGlobals::getNUM_OR_TECH_PREREQS()	
+NUM_ROUTE_PREREQ_OR_BONUSES	4	CvGameCoreDLL/CvGlobals.cpp:2936	m_iNUM_ROUTE_PREREQ_OR_BONUSES	10	CvDLLWidgetData::parseActionHelp(CvWidgetDataStruct&, CvWStringBuffer&) | CvGlobals::getNUM_ROUTE_PREREQ_OR_BONUSES() | CvPlayerAI::AI_baseBonusVal(BonusTypes) const	
+NUM_UNIT_AND_TECH_PREREQS	4	CvGameCoreDLL/CvGlobals.cpp:2932 Python/Contrib/Sevopedia/SevoPediaUnit.py:144 base Python (2)/Screens/CvPediaUnit.py:184	m_iNUM_UNIT_AND_TECH_PREREQS	11	CvDLLWidgetData::parseHelp(CvWStringBuffer&, CvWidgetDataStruct&) | CvDLLWidgetData::parseTechTradeEntryHelp(CvWidgetDataStruct&, CvWStringBuffer&) | CvGameTextMgr::setTechHelp(CvWStringBuffer&, TechTypes, bool, bool, bool, bool, TechTypes)	
+NUM_UNIT_PREREQ_OR_BONUSES	5	CvGameCoreDLL/CvGlobals.cpp:2915	m_iNUM_UNIT_PREREQ_OR_BONUSES	21	CvGame::createBarbarianUnits() | CvGameTextMgr::setUnitHelp(CvWStringBuffer&, UnitTypes, bool, bool, bool, CvCity*) | CvGlobals::getNUM_UNIT_PREREQ_OR_BONUSES()	
+NUM_WARNING_REVOLTS	1	CvGameCoreDLL/CvPlot.cpp:9028 CvGameCoreDLL/CvPlot.cpp:9031		0		
+OCCUPATION_CULTURE_PERCENT_THRESHOLD	75	CvGameCoreDLL/CvPlayer.cpp:2816		0		
+OCCUPATION_TURNS_POPULATION_PERCENT	50	CvGameCoreDLL/CvCity.cpp:9026 CvGameCoreDLL/CvPlayer.cpp:2818		0		
+OC_LIMITED_RELIGIONS	0			0		Python/Contrib/RevDCM.py:105 Python/Contrib/RevDCM.py:140
+OC_MIN_REV_INDEX	600	CvGameCoreDLL/CvUnitAI.cpp:14175 CvGameCoreDLL/CvUnitAI.cpp:14178		0		
+OC_MIN_REV_TREND	5			0		
+OC_RESPAWN_HOLY_CITIES	0	CvGameCoreDLL/CvCity.cpp:16383 CvGameCoreDLL/CvUnit.cpp:17307		0		Python/Contrib/RevDCM.py:101 Python/Contrib/RevDCM.py:138
+OC_THRESHOLD_BIG_INQUISITION_STATE	67			0		
+OC_THRESHOLD_SMALL_INQUISITION_STATE	0			0		
+OUR_POPULATION_TRADE_MODIFIER	5	CvGameCoreDLL/CvCity.cpp:9520		0		
+OUR_POPULATION_TRADE_MODIFIER_OFFSET	-10	CvGameCoreDLL/CvCity.cpp:9520		0		
+OVERSEAS_TRADE_MODIFIER	50	CvGameCoreDLL/CvCity.cpp:9504 CvGameCoreDLL/CvGameTextMgr.cpp:18743		0		
+OWNERSHIP_SCORE_DURATION_THRESHOLD	20	CvGameCoreDLL/CvPlot.cpp:4462		0		
+OWN_TEAM_STARTING_MODIFIER	80	CvGameCoreDLL/CvPlayer.cpp:2124		0		
+PATH_DAMAGE_WEIGHT	0	CvGameCoreDLL/CvGlobals.cpp:2919	m_iPATH_DAMAGE_WEIGHT	2	CvGlobals::getPATH_DAMAGE_WEIGHT() | pathCost(FAStarNode*, FAStarNode*, int, void const*, FAStar*)	
+PEACE_TREATY_LENGTH	10	CvGameCoreDLL/CvDLLWidgetData.cpp:4735 CvGameCoreDLL/CvDeal.cpp:305 CvGameCoreDLL/CvDeal.cpp:319 CvGameCoreDLL/CvDeal.cpp:979 CvGameCoreDLL/CvDeal.cpp:981 CvGameCoreDLL/CvDeal.cpp:1002 ...		0		
+PEAK_SEE_FROM_CHANGE	2	CvGameCoreDLL/CvGlobals.cpp:2945	m_iPEAK_SEE_FROM_CHANGE	3	CvGlobals::getPEAK_SEE_FROM_CHANGE() | CvPlot::seeFromLevel(TeamTypes) const | CyGlobalContext::getPEAK_SEE_FROM_CHANGE() const	
+PEAK_SEE_THROUGH_CHANGE	2	CvGameCoreDLL/CvGlobals.cpp:2942	m_iPEAK_SEE_THROUGH_CHANGE	3	CvGlobals::getPEAK_SEE_THROUGH_CHANGE() | CvPlot::seeThroughLevel() const | CyGlobalContext::getPEAK_SEE_THROUGH_CHANGE() const	
+PERCENT_ANGER_DIVISOR	1000	CvGameCoreDLL/CvGameTextMgr.cpp:12572 CvGameCoreDLL/CvGameTextMgr.cpp:12583 CvGameCoreDLL/CvGameTextMgr.cpp:12594 CvGameCoreDLL/CvGameTextMgr.cpp:12605 CvGameCoreDLL/CvGameTextMgr.cpp:12616 CvGameCoreDLL/CvGameTextMgr.cpp:12632 ...	m_iPERCENT_ANGER_DIVISOR	17	CvCity::getAdditionalHappinessByBuilding(BuildingTypes, int&, int&, int&) const | CvCity::getConscriptPercentAnger(int) const | CvCity::getDefyResolutionPercentAnger(int) const	
+PLAYER_ALWAYS_RAZES_CITIES	0	CvGameCoreDLL/CvDLLButtonPopup.cpp:1414		0		
+PLOTS_PER_RIVER_EDGE	12	CvGameCoreDLL/CvMapGenerator.cpp:349 CvGameCoreDLL/CvMapGenerator.cpp:350		0		
+PLOT_SIZE	180.0	CvGameCoreDLL/CvGlobals.cpp:2955	m_fPLOT_SIZE	12	CvGame::graphicsWindowFromCamera(CvPlot const*, int*) | CvGlobals::getPLOT_SIZE() | CvMap::getHeightCoords()	
+PLOT_VISIBILITY_RANGE	1	CvGameCoreDLL/CvCity.cpp:218 CvGameCoreDLL/CvCity.cpp:1192 CvGameCoreDLL/CvCity.cpp:1200 CvGameCoreDLL/CvPlot.cpp:2135 CvGameCoreDLL/CvPlot.cpp:2146 CvGameCoreDLL/CvPlot.cpp:2156 ...		0		
+POWER_HEALTH_CHANGE	-2	CvGameCoreDLL/CvCity.cpp:7036 CvGameCoreDLL/CvCity.cpp:7465		0		
+PROJECT_PRODUCTION_PERCENT	100	CvGameCoreDLL/CvPlayer.cpp:7571 Python/Contrib/Sevopedia/SevoPediaProject.py:99 base Python (2)/Screens/CvPediaProject.py:125		0		
+QUICKSAVE	QuickSave			0		
+RAND_YIELD_PRESENCE_DIE_ROLLS	16			0		
+RANGED_ATTACKS_USE_MOVES	0	CvGameCoreDLL/CvUnit.cpp:13735		0		
+RANGE_COMBAT_DAMAGE	30	CvGameCoreDLL/CvUnit.cpp:9786		0		
+RAZING_CULTURAL_PERCENT_THRESHOLD	25	CvGameCoreDLL/CvPlayer.cpp:6112		0		
+RECON_VISIBILITY_RANGE	5	CvGameCoreDLL/CvPlot.cpp:2181 CvGameCoreDLL/CvPlot.cpp:2207 CvGameCoreDLL/CvUnit.cpp:11194 CvGameCoreDLL/CvUnit.cpp:11209		0		
+RELIGION_PERCENT_ANGER	800	CvGameCoreDLL/CvCity.cpp:4927		0		
+RELIGION_REMOVAL_GOLD	50	CvGameCoreDLL/CvUnit.cpp:17354		0		
+RELIGION_SPREAD_DISTANCE_DIVISOR	100	CvGameCoreDLL/CvCity.cpp:13976		0		
+RELIGION_SPREAD_RAND	1000	CvGameCoreDLL/CvCity.cpp:13987		0		
+RENDER_AREABORDER_UNDER_FEATURES	0			0		
+RENDER_GLOBEVIEW_CLOUDS	1			0		
+RENDER_WATER	1			0		
+REVOLT_DEFENSE_STATE_RELIGION_MODIFIER	-50	CvGameCoreDLL/CvCity.cpp:5673		0		
+REVOLT_FREE_UNITS_PERCENT	15	CvGameCoreDLL/CvPlot.cpp:5080		0		
+REVOLT_OCCUPATION_TURNS_PERCENT	3	CvGameCoreDLL/CvPlot.cpp:9049		0		
+REVOLT_OFFENSE_STATE_RELIGION_MODIFIER	100	CvGameCoreDLL/CvCity.cpp:5664		0		
+REVOLT_TEST_PROB	10	CvGameCoreDLL/CvCity.cpp:10830		0		
+REVOLT_TOTAL_CULTURE_MODIFIER	100	CvGameCoreDLL/CvCity.cpp:5657		0		
+RIVAL_TEAM_STARTING_MODIFIER	125	CvGameCoreDLL/CvPlayer.cpp:2129		0		
+RIVER_ATTACK_MODIFIER	-25	CvGameCoreDLL/CvGlobals.cpp:2921	m_iRIVER_ATTACK_MODIFIER	8	CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer&, CvPlot*) | CvGlobals::getRIVER_ATTACK_MODIFIER() | CvUnit::maxCombatStr(CvPlot const*, CvUnit const*, CombatDetails*) const	
+RIVER_SOURCE_MIN_RIVER_RANGE	2	CvGameCoreDLL/CvMapGenerator.cpp:323 CvGameCoreDLL/CvMapGenerator.cpp:327		0		
+RIVER_SOURCE_MIN_SEAWATER_RANGE	2	CvGameCoreDLL/CvMapGenerator.cpp:332 CvGameCoreDLL/CvMapGenerator.cpp:336		0		
+RIVER_Z_BIAS	3.0			0		
+ROM_MULTIPLAYER_FIX	0	CvGameCoreDLL/CvPlayerAI.cpp:11906 CvGameCoreDLL/CvUnit.cpp:6266 Python/RoMEventManager.py:167		0		
+ROUTE_FEATURE_GROWTH_MODIFIER	-25	CvGameCoreDLL/CvGlobals.cpp:2928	m_iROUTE_FEATURE_GROWTH_MODIFIER	3	CvGlobals::getROUTE_FEATURE_GROWTH_MODIFIER() | CvPlot::doFeature() | CyGlobalContext::getROUTE_FEATURE_GROWTH_MODIFIER() const	
+ROUTE_Z_BIAS	3.0			0		
+RUINS_IMPROVEMENT	IMPROVEMENT_CITY_RUINS	CvGameCoreDLL/CvCity.cpp:1170 CvGameCoreDLL/CvCityAI.cpp:7114 CvGameCoreDLL/CvSelectionGroup.cpp:4898 CvGameCoreDLL/CvUnitAI.cpp:1082 CvGameCoreDLL/CvUnitAI.cpp:19242 CvGameCoreDLL/CvUnitAI.cpp:19555		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:396 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:398
+SAVE_VERSION	302	Python/BUG/GameUtil.py:101		0		
+SCORE_FREE_PERCENT	0	Python/CvUtil.py:328 base Python (1)/CvUtil (1).py:140		0		
+SCORE_HANDICAP_PERCENT_OFFSET	-60	Python/CvUtil.py:338 base Python (1)/CvUtil (1).py:150		0		
+SCORE_HANDICAP_PERCENT_PER	20	Python/CvUtil.py:338 base Python (1)/CvUtil (1).py:150		0		
+SCORE_LAND_FACTOR	2000	CvGameCoreDLL/CvGameTextMgr.cpp:17765 base Python (2)/CvGameUtils.py:242 base Python (1)/Screens (1)/CvDanQuayle.py:114		0		
+SCORE_POPULATION_FACTOR	5000	CvGameCoreDLL/CvGameTextMgr.cpp:17758 base Python (2)/CvGameUtils.py:241 base Python (1)/Screens (1)/CvDanQuayle.py:114		0		
+SCORE_TECH_FACTOR	2000	CvGameCoreDLL/CvGameTextMgr.cpp:17783 CvGameCoreDLL/CvGameTextMgr.cpp:17785 base Python (2)/CvGameUtils.py:243 base Python (1)/Screens (1)/CvDanQuayle.py:114		0		
+SCORE_VICTORY_PERCENT	0	Python/CvUtil.py:335 base Python (1)/CvUtil (1).py:147 base Python (1)/Screens (1)/CvDanQuayle.py:114		0		
+SCORE_WONDER_FACTOR	1000	CvGameCoreDLL/CvGameTextMgr.cpp:17801 CvGameCoreDLL/CvGameTextMgr.cpp:17803 base Python (2)/CvGameUtils.py:244 base Python (1)/Screens (1)/CvDanQuayle.py:114		0		
+SEAWATER_SEE_FROM_CHANGE	0	CvGameCoreDLL/CvGlobals.cpp:2944	m_iSEAWATER_SEE_FROM_CHANGE	4	CvGlobals::getSEAWATER_SEE_FROM_CHANGE() | CvPlot::seeFromLevel(TeamTypes) const | CvPlot::seeThroughLevel() const	
+SEAWATER_SEE_THROUGH_CHANGE	0			0		
+SETTLEMENT_TRAINING_PROFILER	0			0		Python/SettlementTrainingProfiler.py:14
+SETTLEMENT_TRAINING_SAMPLE_INTERVAL	20			0		Python/SettlementTrainingProfiler.py:17
+SETTLEMENT_TRAINING_TILE_DETAILS	0			0		Python/SettlementTrainingProfiler.py:15
+SHADOW_SCALE	1.0	CvGameCoreDLL/CvGlobals.cpp:2962	m_fSHADOW_SCALE	2	CvGlobals::getSHADOW_SCALE() | CyGlobalContext::getSHADOW_SCALE() const	
+SHALLOW_WATER_TERRAIN	TERRAIN_COAST	CvGameCoreDLL/CvGame.cpp:7296 CvGameCoreDLL/CvMapGenerator.cpp:1101 CvGameCoreDLL/CvPlot.cpp:5333 CvGameCoreDLL/CvPlot.cpp:5362		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:351 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:353
+SHIP_BLOCKADE_RANGE	3	CvGameCoreDLL/CvGameInterface.cpp:452 CvGameCoreDLL/CvUnit.cpp:5651 CvGameCoreDLL/CvUnit.cpp:12193 CvGameCoreDLL/CvUnitAI.cpp:16501		0		
+SHOW_HIDDEN_ATTITUDE	1	CvGameCoreDLL/CvGameTextMgr.cpp:15346		0		Python/Contrib/RevDCM.py:111 Python/Contrib/RevDCM.py:143
+SINGLE_UNIT_GFX_EXTRA_SCALE	1.25			0		
+SPY_DESTROY_COST_MULTIPLIER	2	CvGameCoreDLL/CvUnit.cpp:5923		0		
+SPY_DESTROY_COST_MULTIPLIER_LIMITED	4	CvGameCoreDLL/CvUnit.cpp:5923		0		
+SPY_STEAL_PLANS_COST_MULTIPLIER	1	CvGameCoreDLL/CvUnit.cpp:6086		0		
+SS_ASSASSINATE	0	CvGameCoreDLL/CvPlayer.cpp:15614 CvGameCoreDLL/CvPlayerAI.cpp:15182		0		Python/Contrib/RevDCM.py:97 Python/Contrib/RevDCM.py:136
+SS_BRIBE	0	CvGameCoreDLL/CvPlayer.cpp:15609 CvGameCoreDLL/CvPlayerAI.cpp:15029		0		Python/Contrib/RevDCM.py:95 Python/Contrib/RevDCM.py:135
+SS_ENABLED	1	CvGameCoreDLL/CvCity.cpp:2960 CvGameCoreDLL/CvGameCoreUtils.cpp:291 CvGameCoreDLL/CvUnit.cpp:7284 CvGameCoreDLL/CvUnit.cpp:12836		0		Python/Contrib/RevDCM.py:93 Python/Contrib/RevDCM.py:134
+STANDARD_CALENDAR	CALENDAR_DEFAULT	CvGameCoreDLL/CvInitCore.cpp:546		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:448 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:450
+STANDARD_CLIMATE	CLIMATE_TEMPERATE	CvGameCoreDLL/CvInitCore.cpp:541		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:436 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:438
+STANDARD_ERA	ERA_ANCIENT	CvGameCoreDLL/CvInitCore.cpp:543		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:444 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:446
+STANDARD_GAMESPEED	GAMESPEED_MARATHON	CvGameCoreDLL/CvInitCore.cpp:544 CvGameCoreDLL/CvPlayerAI.cpp:4271		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:428 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:430
+STANDARD_HANDICAP	HANDICAP_NOBLE	CvGameCoreDLL/CvInitCore.cpp:755 CvGameCoreDLL/CvTeam.cpp:3725 base Python (2)/pyWB/CvWBDesc.py:425 base Python (2)/pyWB/CvWBDesc.py:507		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:420 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:422
+STANDARD_HANDICAP_QUICK	HANDICAP_CHIEFTAIN			0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:424 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:426
+STANDARD_SEALEVEL	SEALEVEL_MEDIUM	CvGameCoreDLL/CvInitCore.cpp:542		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:440 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:442
+STANDARD_TURNTIMER	TURNTIMER_MEDIUM	CvGameCoreDLL/CvInitCore.cpp:545		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:432 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:434
+STARTING_DISTANCE_PERCENT	12	CvGameCoreDLL/CvPlayer.cpp:2078		0		
+START_YEAR	-6000	CvGameCoreDLL/CvGame.cpp:266 Python/CvAdvisorUtils.py:65 Python/CvAdvisorUtils.py:83 Python/CvAdvisorUtils.py:101 Python/CvAdvisorUtils.py:119 Python/CvAdvisorUtils.py:137 ...		0		
+TEAM_VOTE_MIN_CANDIDATES	2	CvGameCoreDLL/CvGame.cpp:3903		0		
+TECH_COST_EXTRA_TEAM_MEMBER_MODIFIER	50	CvGameCoreDLL/CvTeam.cpp:3240		0		
+TECH_COST_FIRST_KNOWN_PREREQ_MODIFIER	15	CvGameCoreDLL/CvGlobals.cpp:3014	m_iTECH_COST_FIRST_KNOWN_PREREQ_MODIFIER	3	CvGlobals::cacheGlobals() | CvGlobals::getTECH_COST_FIRST_KNOWN_PREREQ_MODIFIER() | CvPlayer::calculateResearchModifier(TechTypes) const	
+TECH_COST_KNOWN_PREREQ_MODIFIER	15	CvGameCoreDLL/CvGlobals.cpp:3015	m_iTECH_COST_KNOWN_PREREQ_MODIFIER	3	CvGlobals::cacheGlobals() | CvGlobals::getTECH_COST_KNOWN_PREREQ_MODIFIER() | CvPlayer::calculateResearchModifier(TechTypes) const	
+TECH_COST_MODIFIER	0	CvGameCoreDLL/CvGlobals.cpp:3016	m_iTECH_COST_MODIFIER	3	CvGlobals::cacheGlobals() | CvGlobals::getTECH_COST_MODIFIER() | CvPlayer::calculateResearchModifier(TechTypes) const	
+TECH_COST_TOTAL_KNOWN_TEAM_MODIFIER	50	CvGameCoreDLL/CvPlayer.cpp:8432		0		
+TECH_DIFFUSION_ENABLE	1	CvGameCoreDLL/CvGlobals.cpp:3010 CvGameCoreDLL/CvPlayer.cpp:8367		0		
+TECH_DIFFUSION_KNOWN_TEAM_MODIFIER	30	CvGameCoreDLL/CvGlobals.cpp:3011	m_iTECH_DIFFUSION_KNOWN_TEAM_MODIFIER	3	CvGlobals::cacheGlobals() | CvGlobals::getTECH_DIFFUSION_KNOWN_TEAM_MODIFIER() | CvPlayer::calculateResearchModifier(TechTypes) const	
+TECH_DIFFUSION_WELFARE_MODIFIER	30	CvGameCoreDLL/CvGlobals.cpp:3013	m_iTECH_DIFFUSION_WELFARE_MODIFIER	3	CvGlobals::cacheGlobals() | CvGlobals::getTECH_DIFFUSION_WELFARE_MODIFIER() | CvPlayer::calculateResearchModifier(TechTypes) const	
+TECH_DIFFUSION_WELFARE_THRESHOLD	88	CvGameCoreDLL/CvGlobals.cpp:3012	m_iTECH_DIFFUSION_WELFARE_THRESHOLD	3	CvGlobals::cacheGlobals() | CvGlobals::getTECH_DIFFUSION_WELFARE_THRESHOLD() | CvPlayer::calculateResearchModifier(TechTypes) const	
+TEMPERATE_FEATURE	FEATURE_FOREST	CvGameCoreDLL/CvGame.cpp:7299		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:379 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:381
+TEMPERATE_TERRAIN	TERRAIN_GRASS	CvGameCoreDLL/CvGame.cpp:7293		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:363 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:365
+TEMP_HAPPY	1	CvGameCoreDLL/CvCity.cpp:5181 CvGameCoreDLL/CvGameTextMgr.cpp:12961 CvGameCoreDLL/CvGameTextMgr.cpp:17989 CvGameCoreDLL/CvGameTextMgr.cpp:17994 Python/EntryPoints/CvRandomEventInterface.py:309 Python/EntryPoints/CvRandomEventInterface.py:3933 ...		0		
+TERRAIN_POINTS	5.0			0		
+THEIR_POPULATION_TRADE_PERCENT	50	CvGameCoreDLL/CvCity.cpp:9545		0		
+TRADE_PROFIT_PERCENT	20	CvGameCoreDLL/CvCity.cpp:9547		0		
+TREEHUGGER_DEFENSE_BONUS	2	CvGameCoreDLL/CvGame.cpp:7223		0		
+TURN_LOG_MAX_HEIGHT	300			0		
+TURN_LOG_MAX_WIDTH	400			0		
+TURN_LOG_MIN_HEIGHT	80			0		
+UNIT_ANIM_PAGE_MAX	5			0		
+UNIT_MULTISELECT_DISTANCE	0.175	CvGameCoreDLL/CvGlobals.cpp:2963	m_fUNIT_MULTISELECT_DISTANCE	2	CvGlobals::getUNIT_MULTISELECT_DISTANCE() | CyGlobalContext::getUNIT_MULTISELECT_DISTANCE() const	
+UNIT_MULTISELECT_MAX	5	CvGameCoreDLL/CvGlobals.cpp:2925	m_iUNIT_MULTISELECT_MAX	2	CvGlobals::getUNIT_MULTISELECT_MAX() | CyGlobalContext::getUNIT_MULTISELECT_MAX() const	
+UNIT_MULTISELECT_SCALE	1.0			0		
+UNIT_PRODUCTION_DECAY_PERCENT	98	CvGameCoreDLL/CvCity.cpp:11470 CvGameCoreDLL/CvCity.cpp:13910		0		
+UNIT_PRODUCTION_DECAY_TIME	10	CvGameCoreDLL/CvCity.cpp:11458 CvGameCoreDLL/CvCity.cpp:11480 CvGameCoreDLL/CvCity.cpp:13907		0		
+UNIT_PRODUCTION_PERCENT	100	CvGameCoreDLL/CvPlayer.cpp:7481 Python/Contrib/Sevopedia/SevoPediaUnit.py:124 base Python (2)/Screens/CvPediaUnit.py:157		0		
+UNIT_TRAIL_RESOLUTION	5.0			0		
+UNIT_UPGRADE_COST_PER_PRODUCTION	1	CvGameCoreDLL/CvUnit.cpp:8070 Python/RoMGameUtils.py:488		0		
+UNIT_VISIBILITY_RANGE	1	CvGameCoreDLL/CvPlot.cpp:2201 CvGameCoreDLL/CvUnit.cpp:8600		0		
+UPKEEP_CITY_OFFSET	-1	CvGameCoreDLL/CvPlayer.cpp:14210		0		
+UPKEEP_POPULATION_OFFSET	-8	CvGameCoreDLL/CvPlayer.cpp:14209		0		
+USE_AI_UNIT_UPDATE_CALLBACK	0	CvGameCoreDLL/CvUnitAI.cpp:206		0		
+USE_CANNOT_CONSTRUCT_CALLBACK	1	CvGameCoreDLL/CvGlobals.cpp:2971	m_iUSE_CANNOT_CONSTRUCT_CALLBACK	2	CvCity::canConstruct(BuildingTypes, bool, bool, bool) const | CvGlobals::getUSE_CANNOT_CONSTRUCT_CALLBACK()	
+USE_CANNOT_DO_CIVIC_CALLBACK	1	CvGameCoreDLL/CvGlobals.cpp:2969	m_iUSE_CANNOT_DO_CIVIC_CALLBACK	2	CvGlobals::getUSE_CANNOT_DO_CIVIC_CALLBACK() | CvPlayer::canDoCivics(CivicTypes) const	
+USE_CANNOT_FOUND_CITY_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2965	m_iUSE_CANNOT_FOUND_CITY_CALLBACK	2	CvGlobals::getUSE_CANNOT_FOUND_CITY_CALLBACK() | CvPlayer::canFound(int, int, bool) const	
+USE_CANNOT_HANDLE_ACTION_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2978	m_iUSE_CANNOT_HANDLE_ACTION_CALLBACK	2	CvGame::canHandleAction(int, CvPlot*, bool, bool) const | CvGlobals::getUSE_CANNOT_HANDLE_ACTION_CALLBACK()	
+USE_CANNOT_MAINTAIN_PROCESS_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3046	m_iUSE_CANNOT_MAINTAIN_PROCESS_CALLBACK	2	CvCity::canMaintain(ProcessTypes, bool) const | CvGlobals::getUSE_CANNOT_MAINTAIN_PROCESS_CALLBACK()	
+USE_CANNOT_RESEARCH_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2974	m_iUSE_CANNOT_RESEARCH_CALLBACK	2	CvGlobals::getUSE_CANNOT_RESEARCH_CALLBACK() | CvPlayer::canEverResearch(TechTypes) const	
+USE_CANNOT_SPREAD_RELIGION_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2983	m_iUSE_USE_CANNOT_SPREAD_RELIGION_CALLBACK	2	CvGlobals::getUSE_USE_CANNOT_SPREAD_RELIGION_CALLBACK() | CvUnit::canSpread(CvPlot const*, ReligionTypes, bool) const	
+USE_CANNOT_TRAIN_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2980	m_iUSE_CANNOT_TRAIN_CALLBACK	2	CvCity::canTrain(UnitTypes, bool, bool, bool, bool) const | CvGlobals::getUSE_CANNOT_TRAIN_CALLBACK()	
+USE_CAN_BUILD_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2979	m_iUSE_CAN_BUILD_CALLBACK	2	CvGlobals::getUSE_CAN_BUILD_CALLBACK() | CvPlot::canBuild(BuildTypes, PlayerTypes, bool) const	
+USE_CAN_CONSTRUCT_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2972	m_iUSE_CAN_CONSTRUCT_CALLBACK	2	CvCity::canConstruct(BuildingTypes, bool, bool, bool) const | CvGlobals::getUSE_CAN_CONSTRUCT_CALLBACK()	
+USE_CAN_CREATE_PROJECT_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3042	m_iUSE_CAN_CREATE_PROJECT_CALLBACK	2	CvCity::canCreate(ProjectTypes, bool, bool) const | CvGlobals::getUSE_CAN_CREATE_PROJECT_CALLBACK()	
+USE_CAN_DECLARE_WAR_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2973	m_iUSE_CAN_DECLARE_WAR_CALLBACK	3	CvGlobals::getUSE_CAN_DECLARE_WAR_CALLBACK() | CvTeam::canDeclareWar(TeamTypes) const | CvTeam::canEventuallyDeclareWar(TeamTypes) const	
+USE_CAN_DO_CIVIC_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2970	m_iUSE_CAN_DO_CIVIC_CALLBACK	2	CvGlobals::getUSE_CAN_DO_CIVIC_CALLBACK() | CvPlayer::canDoCivics(CivicTypes) const	
+USE_CAN_DO_CULTURE_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3048	m_iUSE_CAN_DO_CULTURE_CALLBACK	2	CvCity::doCulture() | CvGlobals::getUSE_CAN_DO_CULTURE_CALLBACK()	
+USE_CAN_DO_GOLD_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3054	m_iUSE_CAN_DO_GOLD_CALLBACK	2	CvGlobals::getUSE_CAN_DO_GOLD_CALLBACK() | CvPlayer::doGold()	
+USE_CAN_DO_GREATPEOPLE_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3052	m_iUSE_CAN_DO_GREATPEOPLE_CALLBACK	2	CvCity::doGreatPeople() | CvGlobals::getUSE_CAN_DO_GREATPEOPLE_CALLBACK()	
+USE_CAN_DO_GROWTH_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3047	m_iUSE_CAN_DO_GROWTH_CALLBACK	2	CvCity::doGrowth() | CvGlobals::getUSE_CAN_DO_GROWTH_CALLBACK()	
+USE_CAN_DO_MELTDOWN_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3044	m_iUSE_CAN_DO_MELTDOWN_CALLBACK	2	CvCity::doMeltdown() | CvGlobals::getUSE_CAN_DO_MELTDOWN_CALLBACK()	
+USE_CAN_DO_PLOT_CULTURE_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3049	m_iUSE_CAN_DO_PLOT_CULTURE_CALLBACK	2	CvCity::doPlotCulture(bool, PlayerTypes, int) | CvGlobals::getUSE_CAN_DO_PLOT_CULTURE_CALLBACK()	
+USE_CAN_DO_PRODUCTION_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3050	m_iUSE_CAN_DO_PRODUCTION_CALLBACK	2	CvCity::doProduction(bool) | CvGlobals::getUSE_CAN_DO_PRODUCTION_CALLBACK()	
+USE_CAN_DO_RELIGION_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3051	m_iUSE_CAN_DO_RELIGION_CALLBACK	2	CvCity::doReligion() | CvGlobals::getUSE_CAN_DO_RELIGION_CALLBACK()	
+USE_CAN_DO_RESEARCH_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3055	m_iUSE_CAN_DO_RESEARCH_CALLBACK	2	CvGlobals::getUSE_CAN_DO_RESEARCH_CALLBACK() | CvPlayer::doResearch()	
+USE_CAN_FOUND_CITIES_ON_WATER_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2966	m_iUSE_CAN_FOUND_CITIES_ON_WATER_CALLBACK	2	CvGlobals::getUSE_CAN_FOUND_CITIES_ON_WATER_CALLBACK() | CvPlayer::canFound(int, int, bool) const	
+USE_CAN_MAINTAIN_PROCESS_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3045	m_iUSE_CAN_MAINTAIN_PROCESS_CALLBACK	2	CvCity::canMaintain(ProcessTypes, bool) const | CvGlobals::getUSE_CAN_MAINTAIN_PROCESS_CALLBACK()	
+USE_CAN_RAZE_CITY_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3053	m_iUSE_CAN_RAZE_CITY_CALLBACK	2	CvGlobals::getUSE_CAN_RAZE_CITY_CALLBACK() | CvPlayer::canRaze(CvCity*) const	
+USE_CAN_RESEARCH_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2968	m_iUSE_CAN_RESEARCH_CALLBACK	2	CvGlobals::getUSE_CAN_RESEARCH_CALLBACK() | CvPlayer::canResearch(TechTypes, bool) const	
+USE_CAN_TRAIN_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2981	m_iUSE_CAN_TRAIN_CALLBACK	2	CvCity::canTrain(UnitTypes, bool, bool, bool, bool) const | CvGlobals::getUSE_CAN_TRAIN_CALLBACK()	
+USE_FINISH_TEXT_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2984	m_iUSE_FINISH_TEXT_CALLBACK	1	CvGlobals::getUSE_FINISH_TEXT_CALLBACK()	
+USE_GET_BUILDING_COST_MOD_CALLBACK	1	CvGameCoreDLL/CvGlobals.cpp:2976	m_iUSE_GET_BUILDING_COST_MOD_CALLBACK	2	CvCity::getProductionNeeded(BuildingTypes) const | CvGlobals::getUSE_GET_BUILDING_COST_MOD_CALLBACK()	
+USE_GET_CITY_FOUND_VALUE_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2977	m_iUSE_GET_CITY_FOUND_VALUE_CALLBACK	15	CvGameTextMgr::setPlotHelp(CvWStringBuffer&, CvPlot*) | CvGlobals::getUSE_GET_CITY_FOUND_VALUE_CALLBACK() | CvPlayer::findStartingPlot(bool)	
+USE_GET_EXTRA_COST_CALLBACK	0	CvGameCoreDLL/CvPlayer.cpp:8241		0		
+USE_GET_UNIT_COST_MOD_CALLBACK	1	CvGameCoreDLL/CvGlobals.cpp:2975	m_iUSE_GET_UNIT_COST_MOD_CALLBACK	2	CvGlobals::getUSE_GET_UNIT_COST_MOD_CALLBACK() | CvPlayer::getProductionNeeded(UnitTypes) const	
+USE_IS_PLAYER_RESEARCH_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2967	m_iUSE_IS_PLAYER_RESEARCH_CALLBACK	2	CvGlobals::getUSE_IS_PLAYER_RESEARCH_CALLBACK() | CvPlayer::isResearch() const	
+USE_IS_VICTORY_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:3057	m_iUSE_IS_VICTORY_CALLBACK	2	CvGame::testVictory(VictoryTypes, TeamTypes, bool*) const | CvGlobals::getUSE_IS_VICTORY_CALLBACK()	
+USE_MODDERS_PLAYEROPTION_1	1	base Python (2)/Screens/CvOptionsScreen.py:281		0		
+USE_MODDERS_PLAYEROPTION_2	1	base Python (2)/Screens/CvOptionsScreen.py:284		0		
+USE_MODDERS_PLAYEROPTION_3	0	base Python (2)/Screens/CvOptionsScreen.py:287		0		
+USE_ON_UNIT_CREATED_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2988	m_iUSE_ON_UNIT_CREATED_CALLBACK	2	CvDllPythonEvents::reportUnitCreated(CvUnit*) | CvGlobals::getUSE_ON_UNIT_CREATED_CALLBACK()	
+USE_ON_UNIT_LOST_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2989	m_iUSE_ON_UNIT_LOST_CALLBACK	2	CvDllPythonEvents::reportUnitLost(CvUnit*) | CvGlobals::getUSE_ON_UNIT_LOST_CALLBACK()	
+USE_ON_UNIT_SELECTED_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2986	m_iUSE_ON_UNIT_SELECTED_CALLBACK	2	CvDllPythonEvents::reportUnitSelected(CvUnit*) | CvGlobals::getUSE_ON_UNIT_SELECTED_CALLBACK()	
+USE_ON_UNIT_SET_XY_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2985	m_iUSE_ON_UNIT_SET_XY_CALLBACK	2	CvDllPythonEvents::reportUnitSetXY(CvPlot*, CvUnit*) | CvGlobals::getUSE_ON_UNIT_SET_XY_CALLBACK()	
+USE_ON_UPDATE_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2987	m_iUSE_ON_UPDATE_CALLBACK	2	CvDllPythonEvents::reportUpdate(float) | CvGlobals::getUSE_ON_UPDATE_CALLBACK()	
+USE_SPIES_NO_ENTER_BORDERS	0	CvGameCoreDLL/CvGlobals.cpp:2947	m_iUSE_SPIES_NO_ENTER_BORDERS	3	CvGlobals::getUSE_SPIES_NO_ENTER_BORDERS() | CvUnit::canMoveInto(CvPlot const*, bool, bool, bool) const | CyGlobalContext::getUSE_SPIES_NO_ENTER_BORDERS() const	
+USE_UNIT_CANNOT_MOVE_INTO_CALLBACK	0	CvGameCoreDLL/CvGlobals.cpp:2982	m_iUSE_UNIT_CANNOT_MOVE_INTO_CALLBACK	2	CvGlobals::getUSE_UNIT_CANNOT_MOVE_INTO_CALLBACK() | CvUnit::canMoveInto(CvPlot const*, bool, bool, bool) const	
+USE_UPGRADE_UNIT_PRICE_CALLBACK	1	CvGameCoreDLL/CvGlobals.cpp:3056	m_iUSE_UPGRADE_UNIT_PRICE_CALLBACK	2	CvGlobals::getUSE_UPGRADE_UNIT_PRICE_CALLBACK() | CvUnit::upgradePrice(UnitTypes) const	
+VASSAL_HAPPINESS	1	CvGameCoreDLL/CvCity.cpp:5063 CvGameCoreDLL/CvCity.cpp:5081		0		
+VASSAL_REVOLT_MASTER_LOSSES_FACTOR	0	CvGameCoreDLL/CvGameTextMgr.cpp:17211 CvGameCoreDLL/CvGameTextMgr.cpp:17213 CvGameCoreDLL/CvTeam.cpp:2736		0		
+VASSAL_REVOLT_OWN_LOSSES_FACTOR	50	CvGameCoreDLL/CvGameTextMgr.cpp:17206 CvGameCoreDLL/CvGameTextMgr.cpp:17208 CvGameCoreDLL/CvTeam.cpp:2731		0		
+VICTORY_SOUNDTRACK_AVAILABLE	0	CvGameCoreDLL/CvGameInterface.cpp:2771		0		
+WARLORD_EXTRA_EXPERIENCE_PER_UNIT_PERCENT	0	CvGameCoreDLL/CvGameTextMgr.cpp:8924 CvGameCoreDLL/CvUnit.cpp:8035		0		
+WARM_FEATURE	FEATURE_JUNGLE	CvGameCoreDLL/CvGame.cpp:7300		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:383 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:385
+WAR_LOG	0	CvGameCoreDLL/CvGameCoreUtils.cpp:3368		0		
+WAR_LOG_SEAT	0	CvGameCoreDLL/CvGameCoreUtils.cpp:3385		0		
+WAR_SUCCESS_ATTACKING	4	CvGameCoreDLL/CvPlayerAI.cpp:8539 CvGameCoreDLL/CvPlayerAI.cpp:8540 CvGameCoreDLL/CvTeamAI.cpp:2847 CvGameCoreDLL/CvTeamAI.cpp:5052 CvGameCoreDLL/CvUnit.cpp:1723 CvGameCoreDLL/CvUnit.cpp:16232 ...		0		
+WAR_SUCCESS_CITY_CAPTURING	22	CvGameCoreDLL/CvGlobals.cpp:3003 CvGameCoreDLL/CvTeam.cpp:3534 CvGameCoreDLL/CvTeam.cpp:3601 CvGameCoreDLL/CvTeamAI.cpp:1602 CvGameCoreDLL/CvTeamAI.cpp:1608 CvGameCoreDLL/CvTeamAI.cpp:2441 ...	m_iWAR_SUCCESS_CITY_CAPTURING	20	CvDeal::addTrades(CLinkList<TradeData>*, CLinkList<TradeData>*, bool) | CvGlobals::cacheGlobals() | CvGlobals::getWAR_SUCCESS_CITY_CAPTURING()	
+WAR_SUCCESS_DEFENDING	3	CvGameCoreDLL/CvUnit.cpp:1663 CvGameCoreDLL/CvUnit.cpp:16172		0		
+WAR_SUCCESS_NUKE	10	CvGameCoreDLL/CvUnit.cpp:4509		0		
+WAR_SUCCESS_UNIT_CAPTURING	1	CvGameCoreDLL/CvUnit.cpp:10781		0		
+WATER_IMPROVEMENT	IMPROVEMENT_WATER_WORKED	CvGameCoreDLL/CvPlot.cpp:9795		0		CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:392 CvGameCoreDLL/CvXMLLoadUtilitySet.cpp:394
+WATER_POTENTIAL_CITY_WORK_FOR_AREA	0	CvGameCoreDLL/CvPlot.cpp:4896		0		
+WEEKS_PER_MONTHS	4	CvGameCoreDLL/CvGameCoreUtils.cpp:2741 CvGameCoreDLL/CvGameTextMgr.cpp:229 CvGameCoreDLL/CvGameTextMgr.cpp:233 CvGameCoreDLL/CvGameTextMgr.cpp:237		0		
+WE_LOVE_THE_KING_POPULATION_MIN_POPULATION	8	CvGameCoreDLL/CvCity.cpp:1351		0		
+WE_LOVE_THE_KING_RAND	1000	CvGameCoreDLL/CvCity.cpp:1351		0		
+WOC_GAMEFONT_RESOURCE_FIX	0	CvGameCoreDLL/CvGameTextMgr.cpp:19854 CvGameCoreDLL/CvGameTextMgr.cpp:19856		0		
+WW_ATTACKED_WITH_NUKE	12	CvGameCoreDLL/CvUnit.cpp:4508		0		
+WW_CAPTURED_CITY	6	CvGameCoreDLL/CvUnit.cpp:10909		0		
+WW_CAPTURED_UNIT	1	CvGameCoreDLL/CvUnit.cpp:10780		0		
+WW_DECAY_PEACE_PERCENT	99	CvGameCoreDLL/CvTeam.cpp:6624		0		
+WW_DECAY_RATE	-1	CvGameCoreDLL/CvTeam.cpp:6613		0		
+WW_HIT_BY_NUKE	3	CvGameCoreDLL/CvUnit.cpp:4507		0		
+WW_KILLED_UNIT_ATTACKING	2	CvGameCoreDLL/CvUnit.cpp:1722 CvGameCoreDLL/CvUnit.cpp:16231 CvGameCoreDLL/CvUnit.cpp:16590		0		
+WW_KILLED_UNIT_DEFENDING	1	CvGameCoreDLL/CvUnit.cpp:1662 CvGameCoreDLL/CvUnit.cpp:16171		0		
+WW_UNIT_CAPTURED	2	CvGameCoreDLL/CvUnit.cpp:10779		0		
+WW_UNIT_KILLED_ATTACKING	3	CvGameCoreDLL/CvUnit.cpp:1661 CvGameCoreDLL/CvUnit.cpp:16170		0		
+WW_UNIT_KILLED_DEFENDING	2	CvGameCoreDLL/CvUnit.cpp:1721 CvGameCoreDLL/CvUnit.cpp:16230 CvGameCoreDLL/CvUnit.cpp:16589		0		

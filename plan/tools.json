@@ -374,7 +374,7 @@
    "group": "rule map",
    "purpose": "Step 3 of the rule map (DESIGN.md section 9): the map's answers against the game's, in saved states.",
    "usage": "usage: check.py <map dir> <state.json>...",
-   "tracked": false,
+   "tracked": true,
    "use_for": "The rule map's answers against the game's in saved states, with coverage."
   },
   {
@@ -382,21 +382,21 @@
    "group": "rule map",
    "purpose": "Step 2 of the rule map (DESIGN.md section 12): nodes and edges from the classified fields.",
    "usage": "usage: extract.py <records.json> <map dir> [<mod Python dir>]",
-   "tracked": false
+   "tracked": true
   },
   {
    "path": "rulemap/tool/fields.py",
    "group": "rule map",
    "purpose": "Step 1 of the rule map (DESIGN.md section 12): every field of every record type, the DLL member it fills and every function that reads that member.",
    "usage": "usage: fields.py <records.json> <CvGameCoreDLL source dir> <codemap dir> <out dir> [<base Python dir>:<base Python dir>...]",
-   "tracked": false
+   "tracked": true
   },
   {
    "path": "rulemap/tool/questions.py",
    "group": "rule map",
    "purpose": "Stage B of the rule map (DESIGN.md section 12): for each question a decision asks of the rules, the record fields, defines and Python functions the game's own code for that question reads.",
    "usage": "usage: questions.py <questions.tsv> <map dir> <codemap dir> <DLL source dir>",
-   "tracked": false,
+   "tracked": true,
    "use_for": "The rule map's answers per question (rulemap/questions.tsv -> rulemap/map/answers.tsv): the record fields, defines, Python and DLL functions behind each question (X1 pillage, X2 blockade, X3 resource reach, I1 IDW, U1 training, U2 builds, P1 plot yield, P3 happiness and health, Y3 AI trades, ...).",
    "note": "rulemap/ is untracked (rules U10)."
   },
@@ -405,7 +405,7 @@
    "group": "rule map",
    "purpose": "The records the game loads: the mod's XML over the base-game XML, read by xmlread.py.",
    "usage": "usage: records.py <mod Assets dir> <base XML dir> <work dir> <out dir>\nAfter xmlread.py, fields it does not read or merge as the DLL does are read again (see below) and written over its values\nin records.json, each listed in <out>/rereads.tsv.",
-   "tracked": false
+   "tracked": true
   },
   {
    "path": "codemap/tool/check_links.py",

@@ -1,0 +1,69 @@
+id	area	question	functions	follow
+S1	siege	How much does one bombard lower a city's defence, and what reduces it?	CvUnit::bombard CvUnit::canBombard CvUnit::bombardRate CvCity::changeDefenseModifier CvCity::changeDefenseDamage CvCity::getBuildingBombardDefense	
+S2	siege	What defence does a city have, from what (culture level, buildings, the owner), and what ignores it?	CvCity::getDefenseModifier CvCity::getTotalDefense CvCity::getBuildingDefense CvCity::getNaturalDefense CvPlot::defenseModifier CvUnit::ignoreBuildingDefense	
+S3	siege	How fast does a city's defence come back?	CvCity::doTurn:1235-1239	
+S4	siege	Ranged bombard and air bombing of a city (DCM): who can, what it does	CvUnit::canBombardAtRanged CvUnit::bombardRanged CvUnit::airBombCurrRate	
+S5	siege	What happens when a city is taken: buildings kept or lost, razing, occupation	CvPlayer::acquireCity	
+S6	siege	Collateral damage: who deals it, to how many units, down to what limit, and who resists it	CvUnit::collateralCombat CvUnit::collateralDamage CvUnit::collateralDamageLimit CvUnit::collateralDamageMaxUnits CvUnit::getCollateralDamageProtection	
+C1	combat	A unit's strength attacking or defending on a plot against a given enemy: every modifier	CvUnit::maxCombatStr CvUnit::currCombatStr CvUnit::fortifyModifier CvUnit::cityAttackModifier CvUnit::cityDefenseModifier	
+C2	combat	How a fight is resolved: odds, rounds, damage per round, first strikes, withdrawal, combat limit, experience	CvUnit::resolveCombat ::getCombatOdds CvUnit::firstStrikes CvUnit::chanceFirstStrikes CvUnit::immuneToFirstStrikes CvUnit::withdrawalProbability CvUnit::combatLimit	
+C3	combat	Which unit of a stack defends	CvPlot::getBestDefender CvUnit::isBetterDefenderThan CvUnit::canDefend	
+C4	combat	Who can attack, and what the attacker may not do afterwards	CvUnit::canAttack CvUnit::canMoveInto CvUnit::isMadeAttack	
+D1	defence	How far a unit moves in a turn on each terrain, feature, route and border, and where it may not go	CvUnit::maxMoves CvUnit::baseMoves CvPlot::movementCost CvUnit::flatMovementCost CvUnit::isEnemyRoute CvUnit::canMoveInto	
+D2	defence	How fast a unit heals, where	CvUnit::healRate CvUnit::healTurns CvUnit::canHeal	
+D3	defence	Ranged and air strikes: who can strike what, how far, for how much	CvUnit::canRangeStrike CvUnit::canRangeStrikeAt CvUnit::rangeStrike CvUnit::canAirStrike CvUnit::airStrike	
+D4	defence	What a unit sees, and what is hidden from it	CvUnit::visibilityRange CvUnit::isInvisible	
+W1	war timing	Can we declare war or make peace with a team now?	CvTeam::canDeclareWar CvTeam::canChangeWarPeace	
+W2	war timing	War weariness: what raises it and what it costs in unhappiness	CvTeam::changeWarWeariness CvTeam::doWarWeariness CvPlayer::getWarWearinessPercentAnger CvPlayer::getModifiedWarWearinessPercentAnger CvPlayer::updateWarWearinessPercentAnger CvCity::getWarWearinessPercentAnger CvUnit::updateCombat:1655-1665 CvUnit::updateCombat:1715-1725	
+W3	war timing	What units cost to keep: unit cost and supply outside our borders	CvPlayer::calculateUnitCost CvPlayer::calculateUnitSupply	
+W4	war timing	Hammers and turns to build a unit or building in a city	CvCity::getProductionNeeded CvCity::getProductionModifier CvCity::getProductionTurnsLeft CvCity::getCurrentProductionDifference	
+W5	war timing	Rushing: which hurries we may use, at what price in gold or population	CvCity::canHurry CvCity::hurryCost CvCity::hurryGold CvCity::hurryPopulation CvCity::getHurryPercentAnger	
+W6	war timing	Drafting: when we may draft, which unit, at what cost	CvCity::canConscript CvCity::getConscriptUnit CvCity::getConscriptPopulation CvCity::getConscriptPercentAnger	
+W7	war timing	Upgrades: what a unit may upgrade to, where, for how much gold	CvUnit::canUpgrade CvUnit::upgradeAvailable CvUnit::upgradePrice	
+W8	war timing	The experience and promotions a new unit is born with	CvCity::getProductionExperience CvCity::addProductionExperience CvUnit::init:177-221	
+W9	war timing	Which promotions a unit may take, and the experience each level needs	CvUnit::canAcquirePromotion CvUnit::canPromote CvUnit::experienceNeeded	
+W10	war timing	Research: which techs we may research, their cost and our rate	CvPlayer::canResearch CvTeam::getResearchCost CvPlayer::calculateResearchModifier CvPlayer::getResearchTurnsLeft	
+R1	campaign	Occupation and culture revolt of a city we hold	CvCity::getRevoltTestProbability CvPlot::doCulture CvCity::isOccupation	
+F1	formations	What a unit can carry, and what can board it	CvUnit::cargoSpace CvUnit::domainCargo CvUnit::specialCargo CvUnit::canLoadUnit	
+F2	formations	A stack's moves	CvSelectionGroup::baseMoves	
+X1	raids	Pillage: who can pillage what, and what it yields	CvUnit::canPillage CvUnit::pillage	
+X2	raids	Blockades and plunder of sea trade	CvUnit::canPlunder CvUnit::plunder CvUnit::collectBlockadeGold CvCity::isBlockaded	
+X3	raids	What makes a resource reach a city, and what cuts it	CvPlot::updatePlotGroupBonus CvPlot::isBonusNetwork CvCity::hasBonus	
+I1	IDW	Culture moved by winning a fight or pillaging (Influence Driven War)	CvUnit::doVictoryInfluence CvUnit::doPillageInfluence CvUnit::influencePlots	
+U1	units screen	Which units a city can train	CvCity::canTrain CvPlayer::canTrain	
+U2	units screen	What a unit can build, on which plot, how fast	CvUnit::canBuild CvPlot::canBuild CvPlot::getBuildTime CvPlot::getBuildTurnsLeft CvUnit::workRate CvPlot::canHaveImprovement	
+U3	units screen	What else a unit can do: found, spread, join, construct, discover, trade, great work, golden age, paradrop, patrol, fortify	CvUnit::canFound CvPlayer::canFound CvUnit::canSpread CvUnit::canSpreadCorporation CvUnit::canJoin CvUnit::canConstruct CvUnit::canDiscover CvUnit::canTrade CvUnit::canGreatWork CvUnit::canGoldenAge CvUnit::canHurry CvUnit::canParadrop CvUnit::canSeaPatrol CvUnit::canFortify	
+U4	units screen	The AI's own rating of a unit for each role	CvPlayerAI::AI_unitValue	ai
+B1	reach screen	Which buildings a city can construct	CvCity::canConstruct CvPlayer::canConstruct	
+B2	reach screen	What a building does	CvCity::processBuilding CvPlayer::processBuilding CvTeam::processBuilding CvGame::processBuilding	
+B3	reach screen	What a tech does when learnt	CvTeam::processTech	
+B4	reach screen	Which civics we may adopt, their upkeep and anarchy, and what each does	CvPlayer::canDoCivics CvPlayer::getCivicUpkeep CvPlayer::getCivicAnarchyLength CvPlayer::processCivics	
+P1	picture screen	A plot's yield, with its improvement, route and the techs and civics that change it	CvPlot::calculateYield CvPlot::calculateNatureYield CvPlot::calculateImprovementYieldChange	
+P2	picture screen	A city's food surplus and growth	CvCity::foodDifference CvCity::growthThreshold	
+P3	picture screen	A city's happiness and health	CvCity::happyLevel CvCity::unhappyLevel CvCity::goodHealth CvCity::badHealth	
+P4	picture screen	A city's yields and commerce, with specialists	CvCity::getYieldRate CvCity::getBaseYieldRate CvCity::getCommerceRate CvCity::getCommerceFromPercent CvCity::getSpecialistCommerce CvPlayer::specialistYield	
+P5	picture screen	A city's maintenance	CvCity::getMaintenanceTimes100 CvCity::calculateBaseMaintenanceTimes100	
+P6	picture screen	A city's culture level and great people	CvCity::updateCultureLevel CvCity::getCultureThreshold CvCity::getGreatPeopleRate	
+O1	operations screen	Trade routes: how many, with whom, for how much	CvCity::calculateTradeProfit CvCity::getTradeRoutes CvCity::totalTradeModifier	
+G1	generals	How many great-general points does a fight give, and how many does the next general need?	CvPlayer::changeCombatExperience CvPlayer::greatPeopleThreshold CvPlayer::getGreatGeneralsThresholdModifier	
+G2	generals	What does a great general give when it leads a unit (warlord) or settles its experience into a stack, and to which units?	CvUnit::canLead CvUnit::lead CvUnit::canGiveExperience CvUnit::giveExperience CvUnit::getStackExperienceToGive	
+E1	espionage	Which espionage missions can a spy or a player do against a city or player, and at what cost in points?	CvUnit::canEspionage CvPlayer::canDoEspionageMission CvPlayer::getEspionageMissionCost CvPlayer::getEspionageMissionBaseCost	
+E2	espionage	What does each mission do, and when is a spy caught on the way?	CvUnit::espionage CvPlayer::doEspionageMission CvUnit::testSpyIntercepted	
+E3	espionage	How do espionage points against a team build up each turn?	CvPlayer::doEspionagePoints CvPlayer::getEspionageSpending CvTeam::getEspionagePointsAgainstTeam	
+N1	naval assault	Which units can a ship carry, and when can they board or leave it?	CvUnit::cargoSpace CvUnit::canLoad CvUnit::canUnload	
+N2	naval assault	Who may attack from a ship onto land, and what does it cost the attacker?	CvUnit::isAmphib CvUnit::canMoveInto CvUnit::maxCombatStr	
+A1	air	How far does an air unit reach, what can it strike, and with what strength and damage?	CvUnit::airRange CvUnit::canAirAttack CvUnit::canAirStrike CvUnit::airMaxCombatStr CvUnit::airCombatDamage	
+A2	air	When is an air mission intercepted, and how likely is evasion?	CvUnit::interceptTest CvUnit::currInterceptionProbability CvUnit::evasionProbability	
+A3	air	Who can bomb an improvement or a city from the air, and who can paradrop?	CvUnit::canAirBomb CvUnit::canParadrop	
+Y1	diplomacy	What makes up an AI leader's attitude toward another player?	CvPlayerAI::AI_getAttitudeVal CvPlayerAI::AI_getWarAttitude	ai
+Y2	diplomacy	When does an AI team start a war, and against whom?	CvTeamAI::AI_doWar CvTeamAI::AI_startWarVal CvTeam::canDeclareWar	ai
+Y3	diplomacy	Which trades does an AI accept or propose instead?	CvPlayerAI::AI_considerOffer CvPlayerAI::AI_counterPropose CvPlayerAI::AI_dealVal CvTeamAI::AI_techTradeVal CvTeamAI::AI_declareWarTrade	ai
+Y4	diplomacy	When does an AI make peace or surrender?	CvTeamAI::AI_endWarVal CvTeamAI::AI_surrenderTrade CvPlayerAI::AI_doPeace	ai
+V1	city governor	Which plots and specialists does the city governor work, and when does it hold growth back?	CvCityAI::AI_assignWorkingPlots CvCityAI::AI_plotValue CvCityAI::AI_yieldValue CvCityAI::AI_specialistValue CvCityAI::AI_avoidGrowth	ai
+V2	city governor	Which improvement does a city want on each of its plots?	CvCityAI::AI_bestPlotBuild	ai
+V3	city governor	What does a city build next, and when does it pay to hurry?	CvCityAI::AI_chooseProduction CvCityAI::AI_buildingValue CvCityAI::AI_buildingValueThreshold CvCityAI::AI_bestUnitAI CvCityAI::AI_goldHurryScore	ai
+Z1	AI engines	How does the AI value a unit, a technology and a civic?	CvPlayerAI::AI_unitValue CvPlayerAI::AI_techValue CvPlayerAI::AI_bestTech CvPlayerAI::AI_civicValue CvPlayerAI::AI_techBuildingValue	ai
+Z2	AI engines	Where does the AI found cities?	CvPlayerAI::AI_updateFoundValues CvPlayerAI::AI_getMinFoundValue CvPlayerAI::AI_getSettlementCandidate CvUnitAI::AI_found	ai
+Z3	AI engines	How does the AI plan military operations: targets, roles and reinforcements?	CvPlayerAI::AI_updateMilitaryOperations CvPlayerAI::AI_getOperationRoleTarget CvPlayerAI::AI_findOperationTargetCity CvPlayerAI::AI_getOperationReinforcementGroup	ai
+Z4	AI engines	What is the AI's strategic context and agenda, and what feeds it back?	CvPlayerAI::AI_getStrategicContext CvPlayerAI::AI_updateAgenda	ai
+Z5	AI engines	How much does the AI weigh health and happiness, and how many defenders does a city want?	CvPlayerAI::AI_getHealthWeight CvPlayerAI::AI_getHappinessWeight CvCityAI::AI_neededDefenders CvTeamAI::AI_calculateAreaAIType	ai
