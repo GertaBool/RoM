@@ -1,0 +1,115 @@
+{
+ "what": "Standing rules. 'R' rules are CLAUDE.md's hard rules (details in method/docs/data-protocol.md and method/README.md); 'U' rules are the user's standing instructions given in sessions.",
+ "rules": [
+  {
+   "id": "R1",
+   "rule": "Questions first, each with its source. Build a tool only when no source answers a question (say so first: the question, the missing source, the cost). Do not rebuild the DLL for an analysis.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R2",
+   "rule": "Setup first: scenario, options, players, starts. Then the whole game. Then the human.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R3",
+   "rule": "Describe before inferring. No reasons in descriptions. Readings separately, with their facts and what would contradict them.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R4",
+   "rule": "Effects from the XML records only, looked up at the time of writing; never from memory, notes or a summary.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R5",
+   "rule": "Every figure carries its turn. Never use the save's state for an earlier turn.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R6",
+   "rule": "When told to start over, replace the old text; do not patch it.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R7",
+   "rule": "Work through to the end without mid-way questions. Mark unknowns open. Deliver once.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R8",
+   "rule": "Every number in an analysis document comes from a figlib registry; documents are .md.in templates rendered by method/docs.py; method/check_all.py runs before every commit; UNCHECKED lists only shrink.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "R9",
+   "rule": "AI changes are judged by experiment: an effect that follows from a formula is computed, not simulated; otherwise at least 10 seeded runs per variant, Welch's test on ranks against the best existing version, fixed opponents, never self-play alone.",
+   "source": "CLAUDE.md; method/docs/framework.md section 7"
+  },
+  {
+   "id": "R10",
+   "rule": "A commit to code, tools, builds or patches carries 'Serves: P..' naming a registered prediction made before its evidence; changes to the checks carry 'Method: <reason>'. Predictions are drafted for the user, never registered by Claude.",
+   "source": "CLAUDE.md; session instruction"
+  },
+  {
+   "id": "R11",
+   "rule": "DLL source through the code map: record the question's closure with codemap/tool/requires.py and read inside covered functions; find text with codemap/tool/locate.py, not grep.",
+   "source": "CLAUDE.md"
+  },
+  {
+   "id": "U1",
+   "rule": "Commit and push only when the user asks. The Stop hook's request to commit is answered: nothing committed, that waits until the user asks.",
+   "source": "user"
+  },
+  {
+   "id": "U2",
+   "rule": "Never modify the real games (g10, g11 and the other game folders); copies (t10, t10b, t10c, t10d, ...) may be read and run.",
+   "source": "user"
+  },
+  {
+   "id": "U3",
+   "rule": "Never handpick. Units, parameters, examples and cases come out of the records, the data and the tools (for units: what the player can actually train, its civilization's own units and techs, priced as the game prices them), never chosen by Claude.",
+   "source": "user, 2026-12-06"
+  },
+  {
+   "id": "U4",
+   "rule": "Use what exists before writing anything new: this folder's tools.json, the rule map (questions.tsv, map/answers.tsv), the code map, the harness screens (units.py, army.py, reach.py, war.py, forecast.py, combat.py, picture.py, operations.py), the network model.",
+   "source": "user, 2026-12-06"
+  },
+  {
+   "id": "U5",
+   "rule": "Derive analytically. Do not ask the user to play a game to prove a point; harness runs are only for effects that emerge from play.",
+   "source": "user, 2026-12-06"
+  },
+  {
+   "id": "U6",
+   "rule": "Keep the whole frame in view: the mission, the goals, the stages, the task list and the current focus in this folder. Read it before choosing the next step, and keep it current: a task's status changes in tasks.json when it changes in the work.",
+   "source": "user, 2026-12-06"
+  },
+  {
+   "id": "U7",
+   "rule": "Do not install packages (pip was refused); write plain Python.",
+   "source": "session"
+  },
+  {
+   "id": "U8",
+   "rule": "No model identifiers in any artifact. The user's personal details stay private.",
+   "source": "mission.md; system"
+  },
+  {
+   "id": "U9",
+   "rule": "Work on branch claude/intelligent-hypatia-c82k41.",
+   "source": "session"
+  },
+  {
+   "id": "U10",
+   "rule": "rulemap/ stays untracked until the user decides otherwise.",
+   "source": "session"
+  },
+  {
+   "id": "U11",
+   "rule": "Test games are new games: a map the mod accepts (check_scenario.py) and the seat at a start that makes sense, both chosen by stated criteria from the data. Do not build tests on continuations of the earlier games (overfitting on bad or limited data).",
+   "source": "user, 2026-12-06"
+  }
+ ]
+}

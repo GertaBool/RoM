@@ -1,0 +1,3936 @@
+{
+ "command": [
+  "@repo/research/ai-warfare/networks/networks.py",
+  "@repo/research/ai-warfare/networks/networks.fig.json"
+ ],
+ "inputs": {
+  "/root/play/t10d/play/state.0.json": "347dbf8cf5cc8c49ee21a68f0438ab7ded67d229e662ec16b374fd8600badf60",
+  "/root/play/t10d/play/state.1.json": "b14b9494ea1b1de97d1615dded375334afb666c4ee4fcf037497c649e49cb612",
+  "/root/play/g10/play/state.0.json": "75ebb417bc167fb8ee85135811bf26b2154438f4ff920ecf14ce73614d64d473",
+  "/root/play/g10/play/state.1.json": "31d481e2ad3e8caf4785942758b1969605f9dee6669ec88f010cc40c0fde3104",
+  "/root/play/g10/play/state.2.json": "21c10e7455ec01a56cdaa9855e5e773a96bb508f49020df65bf88c08c1f7cae1",
+  "/root/play/t10/play/state.24.json": "0c917179cda586d4e0040337ba4a57e3316bf9b22d4ee4ed1aee62638d95c636",
+  "/root/play/t10/play/state.25.json": "835222579d373f6def2624800453936cdc65c17b8ec1d5a669a5fe200920b4a3",
+  "/root/play/t10/play/state.26.json": "7e1667f0a1fc1ae112371323a862dfda701ba7958352099d1ddbdca98094962d",
+  "/root/play/t10d/play/state.6.json": "84f184a1596cfc001586c78ff87397be72cdf4b19fb573d1ae2610907f1fd5c2",
+  "/root/play/t10c/play/state.0.json": "f25879466d18199e13a46a7a6c6070b92e67f33411705c6ace3acc28bf5eda04",
+  "/root/play/t10b/play/state.0.json": "68a16a43baa8c44795c535f772a7b36a1c892200705c80eeae10159a156c6611",
+  "/root/play/eera/play/state.1.json": "41648bda3bf438b1017d87060c00c9ab17c460b48e33da6bbf643fab5af584aa",
+  "/root/play/eind/play/state.51.json": "90a3876c109f91269bbce354599d19c4c6842e496a375fa81b7194df07c8e7b2",
+  "/root/play/emed/play/state.49.json": "91b056d60011f5678ea25e4927347e57975910a83878253eea151001d1a8cc67",
+  "/root/play/eren/play/state.51.json": "1c0079f4201d8f48f61b0c98dc8d16b5f73bc961019e163d3c9f7878e3ff9b6b",
+  "/root/play/records.json": "ff1596a7483bca3dd8211decc0ffef684cec9d346d908a8d68434582ddfa83b9",
+  "../games/game1/human_commands.csv": "cc7789c628644522b4a79327a814d4d6aa6df05c5f87069b89348030323221f6",
+  "../games/game2/human_commands.csv": "7e4bd56f4f848236900d9441155fe003c08f38993db4ba81b3d66a56ae2b7245",
+  "../games/game3/human_commands.csv": "86c8ee8759334c78a09719b668eff8ec5bd6a1f92f55fb8c127526d178ae2e79",
+  "../games/game4/human_commands.csv": "2d84b67b14921b6596e3b6fbfd7fb1155a12c985fedcc9429f4244f2de8af848",
+  "netmodel.py": "9e6403c738f65cd95dfa4bd11b639b021832b17f46aa6d0e3bff60b3e821407a",
+  "networks.py": "8caf81a1e062cd669084d14bb2c73f7c4ec32511c0ca9bdb810b7305021e2733"
+ },
+ "figures": {
+  "seat": {
+   "kind": "value",
+   "value": 2,
+   "unit": "xml",
+   "who": "harness",
+   "turn": "300",
+   "source": "harness state file (map export, turn shown): game.seat",
+   "n": null
+  },
+  "world": {
+   "kind": "value",
+   "value": "WORLDSIZE_HUGE",
+   "unit": "xml",
+   "who": "game",
+   "turn": "300",
+   "source": "harness state file (map export, turn shown): game.worldSize",
+   "n": null
+  },
+  "speed": {
+   "kind": "value",
+   "value": "GAMESPEED_MARATHON",
+   "unit": "xml",
+   "who": "game",
+   "turn": "300",
+   "source": "harness state file (map export, turn shown): game.speed",
+   "n": null
+  },
+  "handicap": {
+   "kind": "value",
+   "value": "HANDICAP_NOBLE",
+   "unit": "xml",
+   "who": "game",
+   "turn": "300",
+   "source": "harness state file (map export, turn shown): game.handicap",
+   "n": null
+  },
+  "options": {
+   "kind": "value",
+   "value": "NO_BARBARIANS, NO_VASSAL_STATES, NO_EVENTS, NO_REVOLUTION, LIMITED_RELIGIONS, NO_BARBARIAN_CIV, NO_TECH_DIFFUSION, DYNAMIC_CIV_NAMES",
+   "unit": "xml",
+   "who": "game",
+   "turn": "300",
+   "source": "harness state file (map export, turn shown): game.options",
+   "n": null
+  },
+  "turn_first": {
+   "kind": "value",
+   "value": 300,
+   "unit": "turn",
+   "who": "game",
+   "turn": "300",
+   "source": "harness state file (map export, turn shown)",
+   "n": null
+  },
+  "turn_last": {
+   "kind": "value",
+   "value": 330,
+   "unit": "turn",
+   "who": "game",
+   "turn": "330",
+   "source": "harness state file (map export, turn shown)",
+   "n": null
+  },
+  "n_states": {
+   "kind": "value",
+   "value": 8,
+   "unit": "runs",
+   "who": "harness",
+   "turn": "300-330",
+   "source": "state files of the g10 line: t10d/0, t10d/1, g10/0, g10/1, g10/2, t10/24, t10/25, t10/26",
+   "n": null
+  },
+  "plots_map": {
+   "kind": "value",
+   "value": 2208,
+   "unit": "distinct plots",
+   "who": "map",
+   "turn": "330",
+   "source": "harness state file (map export, turn shown): map.plots (revealed plots only)",
+   "n": null
+  },
+  "free_world": {
+   "kind": "value",
+   "value": 7,
+   "unit": "xml",
+   "who": "game",
+   "turn": "300",
+   "source": "records.json WorldInfo WORLDSIZE_HUGE iNumFreeBuildingBonuses",
+   "n": null
+  },
+  "blockade_range": {
+   "kind": "value",
+   "value": 3,
+   "unit": "xml",
+   "who": "game",
+   "turn": "300",
+   "source": "records.json Define SHIP_BLOCKADE_RANGE iDefineIntVal (read by CvUnit::updatePlunder, CvUnit.cpp:5651)",
+   "n": null
+  },
+  "war_with": {
+   "kind": "value",
+   "value": "17",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "harness state file (map export, turn shown): players[].atWar",
+   "n": null
+  },
+  "war_with_304": {
+   "kind": "value",
+   "value": "17",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "harness state file (map export, turn shown): players[].atWar",
+   "n": null
+  },
+  "validation": {
+   "kind": "table",
+   "head": [
+    "state",
+    "turn",
+    "cities",
+    "connection agrees",
+    "resource types",
+    "counts equal"
+   ],
+   "rows": [
+    [
+     "t10d/0",
+     300,
+     8,
+     8,
+     9,
+     9
+    ],
+    [
+     "t10d/1",
+     301,
+     8,
+     8,
+     9,
+     9
+    ],
+    [
+     "g10/0",
+     302,
+     8,
+     8,
+     10,
+     10
+    ],
+    [
+     "g10/1",
+     303,
+     8,
+     8,
+     11,
+     11
+    ],
+    [
+     "g10/2",
+     304,
+     8,
+     8,
+     11,
+     11
+    ],
+    [
+     "t10/24",
+     328,
+     8,
+     8,
+     12,
+     12
+    ],
+    [
+     "t10/25",
+     329,
+     8,
+     8,
+     12,
+     12
+    ],
+    [
+     "t10/26",
+     330,
+     8,
+     8,
+     12,
+     12
+    ],
+    [
+     "t10d/6",
+     302,
+     8,
+     8,
+     10,
+     10
+    ],
+    [
+     "t10c/0",
+     303,
+     8,
+     8,
+     11,
+     11
+    ],
+    [
+     "t10b/0",
+     304,
+     8,
+     8,
+     11,
+     11
+    ],
+    [
+     "eera/1",
+     1,
+     7,
+     7,
+     0,
+     0
+    ],
+    [
+     "eind/51",
+     50,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     "emed/49",
+     48,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     "eren/51",
+     50,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "unit": "cities at save",
+   "who": "the seat of each state",
+   "turn": "per row",
+   "source": "harness state file (map export, turn shown) and netmodel.py; resource columns are resource types",
+   "n": null,
+   "values_total": 15,
+   "values_shown": 15,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "t10d/0",
+    "t10d/1",
+    "g10/0",
+    "g10/1",
+    "g10/2",
+    "t10/24",
+    "t10/25",
+    "t10/26",
+    "t10d/6",
+    "t10c/0",
+    "t10b/0",
+    "eera/1",
+    "eind/51",
+    "emed/49",
+    "eren/51"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "val_states": {
+   "kind": "value",
+   "value": 15,
+   "unit": "runs",
+   "who": "harness",
+   "turn": "per state",
+   "source": "state files with cities",
+   "n": null
+  },
+  "val_city_ok": {
+   "kind": "value",
+   "value": 98,
+   "unit": "cities at save",
+   "who": "the seats",
+   "turn": "per state",
+   "source": "netmodel groups vs connectedToCapital",
+   "n": null
+  },
+  "val_city_n": {
+   "kind": "value",
+   "value": 98,
+   "unit": "cities at save",
+   "who": "the seats",
+   "turn": "per state",
+   "source": "harness state file (map export, turn shown): cities",
+   "n": null
+  },
+  "val_res_ok": {
+   "kind": "value",
+   "value": 119,
+   "unit": "resources",
+   "who": "the seats",
+   "turn": "per state",
+   "source": "resource types whose count equals me.bonuses",
+   "n": null
+  },
+  "val_res_n": {
+   "kind": "value",
+   "value": 119,
+   "unit": "resources",
+   "who": "the seats",
+   "turn": "per state",
+   "source": "resource types in model or me.bonuses",
+   "n": null
+  },
+  "n_time_states": {
+   "kind": "value",
+   "value": 15,
+   "unit": "runs",
+   "who": "the analysis",
+   "turn": "per state",
+   "source": "states with a capital, timed",
+   "n": null
+  },
+  "asym": {
+   "kind": "value",
+   "value": 0,
+   "unit": "links",
+   "who": "the seat (player 2)",
+   "turn": "300-330",
+   "source": "pairs where isTradeNetworkConnected differs by direction in the model",
+   "n": null
+  },
+  "groups_last": {
+   "kind": "value",
+   "value": 29,
+   "unit": "plot groups",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "netmodel graph, connected components",
+   "n": null
+  },
+  "groups_304": {
+   "kind": "value",
+   "value": 26,
+   "unit": "plot groups",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "netmodel graph, connected components",
+   "n": null
+  },
+  "seat_plots": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "capital group",
+    "articulation",
+    "articulation that cut",
+    "of them water",
+    "seat land",
+    "other owner",
+    "unowned",
+    "route plots",
+    "route cuts",
+    "route cuts a city",
+    "improvement single source"
+   ],
+   "rows": [
+    [
+     "300",
+     1078,
+     46,
+     0,
+     0,
+     0,
+     0,
+     0,
+     116,
+     1,
+     0,
+     4
+    ],
+    [
+     "301",
+     1078,
+     46,
+     0,
+     0,
+     0,
+     0,
+     0,
+     116,
+     1,
+     0,
+     4
+    ],
+    [
+     "302",
+     1079,
+     47,
+     1,
+     0,
+     1,
+     0,
+     0,
+     117,
+     1,
+     0,
+     4
+    ],
+    [
+     "303",
+     1079,
+     47,
+     1,
+     0,
+     1,
+     0,
+     0,
+     117,
+     1,
+     0,
+     4
+    ],
+    [
+     "304",
+     1079,
+     47,
+     1,
+     0,
+     1,
+     0,
+     0,
+     117,
+     1,
+     0,
+     4
+    ],
+    [
+     "328",
+     1084,
+     39,
+     1,
+     0,
+     1,
+     0,
+     0,
+     136,
+     0,
+     0,
+     3
+    ],
+    [
+     "329",
+     1082,
+     39,
+     1,
+     0,
+     1,
+     0,
+     0,
+     136,
+     0,
+     0,
+     3
+    ],
+    [
+     "330",
+     1082,
+     39,
+     1,
+     0,
+     1,
+     0,
+     0,
+     137,
+     0,
+     0,
+     3
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "300-330",
+   "source": "netmodel.py over the state files; networks.py seat_cuts",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "300",
+    "301",
+    "302",
+    "303",
+    "304",
+    "328",
+    "329",
+    "330"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "seat_links": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "links",
+    "links in capital group"
+   ],
+   "rows": [
+    [
+     "300",
+     4062,
+     2777
+    ],
+    [
+     "301",
+     4063,
+     2777
+    ],
+    [
+     "302",
+     4065,
+     2778
+    ],
+    [
+     "303",
+     4071,
+     2778
+    ],
+    [
+     "304",
+     4087,
+     2778
+    ],
+    [
+     "328",
+     4468,
+     2811
+    ],
+    [
+     "329",
+     4484,
+     2803
+    ],
+    [
+     "330",
+     4493,
+     2803
+    ]
+   ],
+   "unit": "links",
+   "who": "the seat (player 2)",
+   "turn": "300-330",
+   "source": "netmodel.py: pairs passing CvPlot::isTradeNetworkConnected",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "300",
+    "301",
+    "302",
+    "303",
+    "304",
+    "328",
+    "329",
+    "330"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "seat_res": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "types",
+    "count",
+    "types one plot cut removes",
+    "types one route pillage removes",
+    "types one improvement pillage removes",
+    "unit types that lose a need"
+   ],
+   "rows": [
+    [
+     "300",
+     9,
+     18,
+     0,
+     1,
+     4,
+     0
+    ],
+    [
+     "301",
+     9,
+     18,
+     0,
+     1,
+     4,
+     0
+    ],
+    [
+     "302",
+     10,
+     20,
+     1,
+     1,
+     4,
+     0
+    ],
+    [
+     "303",
+     11,
+     21,
+     1,
+     1,
+     4,
+     0
+    ],
+    [
+     "304",
+     11,
+     21,
+     1,
+     1,
+     4,
+     0
+    ],
+    [
+     "328",
+     12,
+     32,
+     1,
+     0,
+     3,
+     0
+    ],
+    [
+     "329",
+     12,
+     32,
+     1,
+     0,
+     3,
+     0
+    ],
+    [
+     "330",
+     12,
+     32,
+     1,
+     0,
+     3,
+     0
+    ]
+   ],
+   "unit": "resources",
+   "who": "the seat (player 2)",
+   "turn": "300-330",
+   "source": "netmodel.py; the last column is unit types (UnitInfo BonusType, PrereqBonuses) among the cities' canTrain lists",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "300",
+    "301",
+    "302",
+    "303",
+    "304",
+    "328",
+    "329",
+    "330"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "seat_city": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "cities",
+    "in capital group",
+    "cut by one plot",
+    "adjacent to capital",
+    "least plots to cut",
+    "most plots to cut"
+   ],
+   "rows": [
+    [
+     "300",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ],
+    [
+     "301",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ],
+    [
+     "302",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ],
+    [
+     "303",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ],
+    [
+     "304",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ],
+    [
+     "328",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ],
+    [
+     "329",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ],
+    [
+     "330",
+     8,
+     8,
+     0,
+     0,
+     2,
+     6
+    ]
+   ],
+   "unit": "cities at save",
+   "who": "the seat (player 2)",
+   "turn": "300-330",
+   "source": "max flow on the netmodel graph (vertex connectivity); the last two columns are plots",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "300",
+    "301",
+    "302",
+    "303",
+    "304",
+    "328",
+    "329",
+    "330"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "cuts_304": {
+   "kind": "table",
+   "head": [
+    "cut",
+    "plot",
+    "owner",
+    "other cities cut",
+    "resource types lost",
+    "of them held on the plot itself",
+    "plots separated",
+    "unit types lose a need",
+    "steps from capital"
+   ],
+   "rows": [
+    [
+     "plot (61,25)",
+     "city",
+     "seat",
+     0,
+     "OLIVES",
+     "-",
+     1,
+     0,
+     7
+    ],
+    [
+     "route (60,25)",
+     "land",
+     "seat",
+     0,
+     "STONE",
+     "STONE",
+     "-",
+     0,
+     7
+    ],
+    [
+     "improvement (64,24)",
+     "water",
+     "seat",
+     0,
+     "CLAM",
+     "CLAM",
+     "-",
+     0,
+     10
+    ],
+    [
+     "improvement (60,25)",
+     "land",
+     "seat",
+     0,
+     "STONE",
+     "STONE",
+     "-",
+     0,
+     7
+    ],
+    [
+     "improvement (49,39)",
+     "land",
+     "seat",
+     0,
+     "GOLD",
+     "GOLD",
+     "-",
+     0,
+     11
+    ],
+    [
+     "improvement (48,43)",
+     "land",
+     "seat",
+     0,
+     "PIG",
+     "PIG",
+     "-",
+     0,
+     15
+    ]
+   ],
+   "unit": "cities at save",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "networks.py seat_cuts; columns 7-9 are plots, unit types and plots",
+   "n": null,
+   "values_total": 6,
+   "values_shown": 6,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "plot (61,25)",
+    "route (60,25)",
+    "improvement (64,24)",
+    "improvement (60,25)",
+    "improvement (49,39)",
+    "improvement (48,43)"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "kappa_304": {
+   "kind": "table",
+   "head": [
+    "city",
+    "plots to cut",
+    "one smallest cut",
+    "steps from capital"
+   ],
+   "rows": [
+    [
+     "PAROS",
+     3,
+     "(49,35) (50,37) (51,34)",
+     8
+    ],
+    [
+     "PHOCAEA",
+     6,
+     "(51,28) (54,28) (54,29) (55,29) (57,27) (57,28)",
+     16
+    ],
+    [
+     "MEGARA",
+     3,
+     "(50,37) (50,39) (51,39)",
+     11
+    ],
+    [
+     "EPHESUS",
+     6,
+     "(51,28) (54,28) (54,29) (55,29) (57,27) (57,28)",
+     5
+    ],
+    [
+     "MYCENAE",
+     3,
+     "(56,24) (56,25) (56,27)",
+     2
+    ],
+    [
+     "ERETRIA",
+     6,
+     "(51,28) (54,28) (54,29) (55,29) (57,27) (57,28)",
+     10
+    ],
+    [
+     "PERGAMON",
+     2,
+     "(60,27) (62,26)",
+     7
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "max flow on split plots (Menger), networks.py vertex_connectivity",
+   "n": null,
+   "values_total": 7,
+   "values_shown": 7,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "PAROS",
+    "PHOCAEA",
+    "MEGARA",
+    "EPHESUS",
+    "MYCENAE",
+    "ERETRIA",
+    "PERGAMON"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "base_304": {
+   "kind": "table",
+   "head": [
+    "resource",
+    "count in capital group"
+   ],
+   "rows": [
+    [
+     "BONUS_CLAM",
+     1
+    ],
+    [
+     "BONUS_COPPER",
+     2
+    ],
+    [
+     "BONUS_CORN",
+     2
+    ],
+    [
+     "BONUS_COW",
+     3
+    ],
+    [
+     "BONUS_GOLD",
+     1
+    ],
+    [
+     "BONUS_HORSE",
+     5
+    ],
+    [
+     "BONUS_IRON",
+     1
+    ],
+    [
+     "BONUS_OLIVES",
+     2
+    ],
+    [
+     "BONUS_PIG",
+     1
+    ],
+    [
+     "BONUS_SHEEP",
+     2
+    ],
+    [
+     "BONUS_STONE",
+     1
+    ]
+   ],
+   "unit": "resources",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "netmodel group_bonuses (equals me.bonuses, see validation)",
+   "n": null,
+   "values_total": 11,
+   "values_shown": 11,
+   "reason": null,
+   "left_out": [],
+   "xml": "BonusInfo",
+   "values": [
+    "BONUS_CLAM",
+    "BONUS_COPPER",
+    "BONUS_CORN",
+    "BONUS_COW",
+    "BONUS_GOLD",
+    "BONUS_HORSE",
+    "BONUS_IRON",
+    "BONUS_OLIVES",
+    "BONUS_PIG",
+    "BONUS_SHEEP",
+    "BONUS_STONE"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "BONUS_CLAM",
+    "BONUS_COPPER",
+    "BONUS_CORN",
+    "BONUS_COW",
+    "BONUS_GOLD",
+    "BONUS_HORSE",
+    "BONUS_IRON",
+    "BONUS_OLIVES",
+    "BONUS_PIG",
+    "BONUS_SHEEP",
+    "BONUS_STONE"
+   ]
+  },
+  "cutres_304": {
+   "kind": "table",
+   "head": [
+    "resource",
+    "cuts that remove it"
+   ],
+   "rows": [
+    [
+     "BONUS_CLAM",
+     1
+    ],
+    [
+     "BONUS_GOLD",
+     1
+    ],
+    [
+     "BONUS_OLIVES",
+     1
+    ],
+    [
+     "BONUS_PIG",
+     1
+    ],
+    [
+     "BONUS_STONE",
+     2
+    ]
+   ],
+   "unit": "resources",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "networks.py seat_cuts",
+   "n": null,
+   "values_total": 5,
+   "values_shown": 5,
+   "reason": null,
+   "left_out": [],
+   "xml": "BonusInfo",
+   "values": [
+    "BONUS_CLAM",
+    "BONUS_GOLD",
+    "BONUS_OLIVES",
+    "BONUS_PIG",
+    "BONUS_STONE"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "BONUS_CLAM",
+    "BONUS_GOLD",
+    "BONUS_OLIVES",
+    "BONUS_PIG",
+    "BONUS_STONE"
+   ]
+  },
+  "wars_304": {
+   "kind": "table",
+   "head": [
+    "war with",
+    "its plots in capital group",
+    "cities cut off",
+    "resource types lost",
+    "unit types lose a need"
+   ],
+   "rows": [
+    [
+     "player 3",
+     52,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 5",
+     9,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 6",
+     29,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 8",
+     9,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 13",
+     34,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 18",
+     47,
+     "PERGAMON",
+     "CLAM, OLIVES, STONE",
+     0
+    ],
+    [
+     "player 19",
+     6,
+     "-",
+     "-",
+     0
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "networks.py: plots of one owner removed (CvPlot::isTradeNetwork at war); columns 3-5 are city names, resource types and unit types",
+   "n": null,
+   "values_total": 7,
+   "values_shown": 7,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "player 3",
+    "player 5",
+    "player 6",
+    "player 8",
+    "player 13",
+    "player 18",
+    "player 19"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "deg_304": {
+   "kind": "table",
+   "head": [
+    "statistic",
+    "value"
+   ],
+   "rows": [
+    [
+     "n",
+     1079
+    ],
+    [
+     "mean",
+     5.15
+    ],
+    [
+     "sd",
+     1.81
+    ],
+    [
+     "min",
+     1
+    ],
+    [
+     "q1",
+     4
+    ],
+    [
+     "median",
+     5
+    ],
+    [
+     "q3",
+     7
+    ],
+    [
+     "max",
+     8
+    ]
+   ],
+   "unit": "links",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "netmodel graph: links per plot of the capital group",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "n",
+    "mean",
+    "sd",
+    "min",
+    "q1",
+    "median",
+    "q3",
+    "max"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "apsize_304": {
+   "kind": "table",
+   "head": [
+    "statistic",
+    "value"
+   ],
+   "rows": [
+    [
+     "n",
+     47
+    ],
+    [
+     "mean",
+     23.74
+    ],
+    [
+     "sd",
+     52.78
+    ],
+    [
+     "min",
+     1
+    ],
+    [
+     "q1",
+     1
+    ],
+    [
+     "median",
+     2
+    ],
+    [
+     "q3",
+     20
+    ],
+    [
+     "max",
+     243
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "plots an articulation plot separates from the capital (excluding itself)",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "n",
+    "mean",
+    "sd",
+    "min",
+    "q1",
+    "median",
+    "q3",
+    "max"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "res_types_304": {
+   "kind": "value",
+   "value": 11,
+   "unit": "resources",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "netmodel: resource types in the capital group",
+   "n": null
+  },
+  "v_304": {
+   "kind": "value",
+   "value": 1079,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "netmodel: plots in the capital group",
+   "n": null
+  },
+  "aps_304": {
+   "kind": "value",
+   "value": 47,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "Tarjan on the capital group",
+   "n": null
+  },
+  "cuts_n_304": {
+   "kind": "value",
+   "value": 6,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "single cuts that cut a city or a resource type",
+   "n": null
+  },
+  "kappa1_304": {
+   "kind": "value",
+   "value": 0,
+   "unit": "cities at save",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "max flow",
+   "n": null
+  },
+  "cities_304": {
+   "kind": "value",
+   "value": 8,
+   "unit": "cities at save",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "harness state file (map export, turn shown)",
+   "n": null
+  },
+  "cuts_last": {
+   "kind": "table",
+   "head": [
+    "cut",
+    "plot",
+    "owner",
+    "other cities cut",
+    "resource types lost",
+    "of them held on the plot itself",
+    "plots separated",
+    "unit types lose a need",
+    "steps from capital"
+   ],
+   "rows": [
+    [
+     "plot (61,25)",
+     "city",
+     "seat",
+     0,
+     "OLIVES",
+     "-",
+     1,
+     0,
+     7
+    ],
+    [
+     "improvement (64,24)",
+     "water",
+     "seat",
+     0,
+     "CLAM",
+     "CLAM",
+     "-",
+     0,
+     10
+    ],
+    [
+     "improvement (49,39)",
+     "land",
+     "seat",
+     0,
+     "GOLD",
+     "GOLD",
+     "-",
+     0,
+     11
+    ],
+    [
+     "improvement (48,43)",
+     "land",
+     "seat",
+     0,
+     "PIG",
+     "PIG",
+     "-",
+     0,
+     15
+    ]
+   ],
+   "unit": "cities at save",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "networks.py seat_cuts; columns 7-9 are plots, unit types and plots",
+   "n": null,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "plot (61,25)",
+    "improvement (64,24)",
+    "improvement (49,39)",
+    "improvement (48,43)"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "kappa_last": {
+   "kind": "table",
+   "head": [
+    "city",
+    "plots to cut",
+    "one smallest cut",
+    "steps from capital"
+   ],
+   "rows": [
+    [
+     "PAROS",
+     3,
+     "(49,35) (50,37) (51,34)",
+     8
+    ],
+    [
+     "PHOCAEA",
+     6,
+     "(51,28) (54,28) (54,29) (55,29) (57,27) (57,28)",
+     16
+    ],
+    [
+     "MEGARA",
+     3,
+     "(50,37) (50,39) (51,39)",
+     11
+    ],
+    [
+     "EPHESUS",
+     6,
+     "(51,28) (54,28) (54,29) (55,29) (57,27) (57,28)",
+     5
+    ],
+    [
+     "MYCENAE",
+     3,
+     "(56,24) (56,25) (56,27)",
+     2
+    ],
+    [
+     "ERETRIA",
+     6,
+     "(51,28) (54,28) (54,29) (55,29) (57,27) (57,28)",
+     10
+    ],
+    [
+     "PERGAMON",
+     2,
+     "(60,27) (62,26)",
+     7
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "max flow on split plots (Menger), networks.py vertex_connectivity",
+   "n": null,
+   "values_total": 7,
+   "values_shown": 7,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "PAROS",
+    "PHOCAEA",
+    "MEGARA",
+    "EPHESUS",
+    "MYCENAE",
+    "ERETRIA",
+    "PERGAMON"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "base_last": {
+   "kind": "table",
+   "head": [
+    "resource",
+    "count in capital group"
+   ],
+   "rows": [
+    [
+     "BONUS_ALCOHOL",
+     7
+    ],
+    [
+     "BONUS_CLAM",
+     1
+    ],
+    [
+     "BONUS_COPPER",
+     2
+    ],
+    [
+     "BONUS_CORN",
+     2
+    ],
+    [
+     "BONUS_COW",
+     3
+    ],
+    [
+     "BONUS_GOLD",
+     1
+    ],
+    [
+     "BONUS_HORSE",
+     8
+    ],
+    [
+     "BONUS_IRON",
+     1
+    ],
+    [
+     "BONUS_OLIVES",
+     2
+    ],
+    [
+     "BONUS_PIG",
+     1
+    ],
+    [
+     "BONUS_SHEEP",
+     2
+    ],
+    [
+     "BONUS_STONE",
+     2
+    ]
+   ],
+   "unit": "resources",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "netmodel group_bonuses (equals me.bonuses, see validation)",
+   "n": null,
+   "values_total": 12,
+   "values_shown": 12,
+   "reason": null,
+   "left_out": [],
+   "xml": "BonusInfo",
+   "values": [
+    "BONUS_ALCOHOL",
+    "BONUS_CLAM",
+    "BONUS_COPPER",
+    "BONUS_CORN",
+    "BONUS_COW",
+    "BONUS_GOLD",
+    "BONUS_HORSE",
+    "BONUS_IRON",
+    "BONUS_OLIVES",
+    "BONUS_PIG",
+    "BONUS_SHEEP",
+    "BONUS_STONE"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "BONUS_ALCOHOL",
+    "BONUS_CLAM",
+    "BONUS_COPPER",
+    "BONUS_CORN",
+    "BONUS_COW",
+    "BONUS_GOLD",
+    "BONUS_HORSE",
+    "BONUS_IRON",
+    "BONUS_OLIVES",
+    "BONUS_PIG",
+    "BONUS_SHEEP",
+    "BONUS_STONE"
+   ]
+  },
+  "cutres_last": {
+   "kind": "table",
+   "head": [
+    "resource",
+    "cuts that remove it"
+   ],
+   "rows": [
+    [
+     "BONUS_CLAM",
+     1
+    ],
+    [
+     "BONUS_GOLD",
+     1
+    ],
+    [
+     "BONUS_OLIVES",
+     1
+    ],
+    [
+     "BONUS_PIG",
+     1
+    ]
+   ],
+   "unit": "resources",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "networks.py seat_cuts",
+   "n": null,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": "BonusInfo",
+   "values": [
+    "BONUS_CLAM",
+    "BONUS_GOLD",
+    "BONUS_OLIVES",
+    "BONUS_PIG"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "BONUS_CLAM",
+    "BONUS_GOLD",
+    "BONUS_OLIVES",
+    "BONUS_PIG"
+   ]
+  },
+  "wars_last": {
+   "kind": "table",
+   "head": [
+    "war with",
+    "its plots in capital group",
+    "cities cut off",
+    "resource types lost",
+    "unit types lose a need"
+   ],
+   "rows": [
+    [
+     "player 1",
+     15,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 3",
+     66,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 5",
+     9,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 6",
+     43,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 8",
+     9,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 13",
+     36,
+     "-",
+     "-",
+     0
+    ],
+    [
+     "player 18",
+     49,
+     "PERGAMON",
+     "CLAM, OLIVES",
+     0
+    ],
+    [
+     "player 19",
+     8,
+     "-",
+     "-",
+     0
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "networks.py: plots of one owner removed (CvPlot::isTradeNetwork at war); columns 3-5 are city names, resource types and unit types",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "player 1",
+    "player 3",
+    "player 5",
+    "player 6",
+    "player 8",
+    "player 13",
+    "player 18",
+    "player 19"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "deg_last": {
+   "kind": "table",
+   "head": [
+    "statistic",
+    "value"
+   ],
+   "rows": [
+    [
+     "n",
+     1082
+    ],
+    [
+     "mean",
+     5.18
+    ],
+    [
+     "sd",
+     1.81
+    ],
+    [
+     "min",
+     1
+    ],
+    [
+     "q1",
+     4
+    ],
+    [
+     "median",
+     5
+    ],
+    [
+     "q3",
+     7
+    ],
+    [
+     "max",
+     8
+    ]
+   ],
+   "unit": "links",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "netmodel graph: links per plot of the capital group",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "n",
+    "mean",
+    "sd",
+    "min",
+    "q1",
+    "median",
+    "q3",
+    "max"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "apsize_last": {
+   "kind": "table",
+   "head": [
+    "statistic",
+    "value"
+   ],
+   "rows": [
+    [
+     "n",
+     39
+    ],
+    [
+     "mean",
+     9.82
+    ],
+    [
+     "sd",
+     22.23
+    ],
+    [
+     "min",
+     1
+    ],
+    [
+     "q1",
+     1
+    ],
+    [
+     "median",
+     1
+    ],
+    [
+     "q3",
+     3
+    ],
+    [
+     "max",
+     82
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "plots an articulation plot separates from the capital (excluding itself)",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "n",
+    "mean",
+    "sd",
+    "min",
+    "q1",
+    "median",
+    "q3",
+    "max"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "res_types_last": {
+   "kind": "value",
+   "value": 12,
+   "unit": "resources",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "netmodel: resource types in the capital group",
+   "n": null
+  },
+  "v_last": {
+   "kind": "value",
+   "value": 1082,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "netmodel: plots in the capital group",
+   "n": null
+  },
+  "aps_last": {
+   "kind": "value",
+   "value": 39,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "Tarjan on the capital group",
+   "n": null
+  },
+  "cuts_n_last": {
+   "kind": "value",
+   "value": 4,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "single cuts that cut a city or a resource type",
+   "n": null
+  },
+  "kappa1_last": {
+   "kind": "value",
+   "value": 0,
+   "unit": "cities at save",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "max flow",
+   "n": null
+  },
+  "cities_last": {
+   "kind": "value",
+   "value": 8,
+   "unit": "cities at save",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "harness state file (map export, turn shown)",
+   "n": null
+  },
+  "r_sep_steps": {
+   "kind": "value",
+   "value": 0.238,
+   "unit": "fit statistic",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "Pearson r over articulation plots",
+   "n": 39
+  },
+  "rivals_304": {
+   "kind": "table",
+   "head": [
+    "rival",
+    "main group plots (revealed)",
+    "of them its own",
+    "articulation",
+    "articulation that cut a known city",
+    "single-source improvement plots"
+   ],
+   "rows": [
+    [
+     "player 3",
+     1115,
+     53,
+     40,
+     0,
+     5
+    ],
+    [
+     "player 6",
+     1114,
+     29,
+     39,
+     0,
+     4
+    ],
+    [
+     "player 13",
+     1114,
+     34,
+     40,
+     0,
+     9
+    ],
+    [
+     "player 16",
+     261,
+     51,
+     16,
+     0,
+     3
+    ],
+    [
+     "player 17",
+     987,
+     38,
+     48,
+     0,
+     4
+    ],
+    [
+     "player 18",
+     1114,
+     47,
+     40,
+     0,
+     1
+    ],
+    [
+     "player 19",
+     1116,
+     8,
+     40,
+     0,
+     0
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "rivals with a known city",
+   "turn": "304",
+   "source": "netmodel over the plots the seat has revealed, each rival's warsWithTeams",
+   "n": null,
+   "values_total": 7,
+   "values_shown": 7,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "player 3",
+    "player 6",
+    "player 13",
+    "player 16",
+    "player 17",
+    "player 18",
+    "player 19"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "rivalcities_304": {
+   "kind": "table",
+   "head": [
+    "rival",
+    "cities (players[].cities)",
+    "known to the seat",
+    "groups holding them"
+   ],
+   "rows": [
+    [
+     "player 3",
+     9,
+     4,
+     1
+    ],
+    [
+     "player 6",
+     11,
+     3,
+     1
+    ],
+    [
+     "player 13",
+     19,
+     3,
+     1
+    ],
+    [
+     "player 16",
+     5,
+     3,
+     1
+    ],
+    [
+     "player 17",
+     7,
+     3,
+     1
+    ],
+    [
+     "player 18",
+     5,
+     3,
+     1
+    ],
+    [
+     "player 19",
+     10,
+     2,
+     1
+    ]
+   ],
+   "unit": "cities at save",
+   "who": "rivals with a known city",
+   "turn": "304",
+   "source": "harness state file (map export, turn shown): players, foreignCities",
+   "n": null,
+   "values_total": 7,
+   "values_shown": 7,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "player 3",
+    "player 6",
+    "player 13",
+    "player 16",
+    "player 17",
+    "player 18",
+    "player 19"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "rivals_330": {
+   "kind": "table",
+   "head": [
+    "rival",
+    "main group plots (revealed)",
+    "of them its own",
+    "articulation",
+    "articulation that cut a known city",
+    "single-source improvement plots"
+   ],
+   "rows": [
+    [
+     "player 1",
+     1142,
+     15,
+     39,
+     0,
+     0
+    ],
+    [
+     "player 3",
+     960,
+     67,
+     26,
+     0,
+     5
+    ],
+    [
+     "player 6",
+     1142,
+     43,
+     38,
+     0,
+     4
+    ],
+    [
+     "player 13",
+     1071,
+     36,
+     42,
+     0,
+     8
+    ],
+    [
+     "player 16",
+     261,
+     51,
+     16,
+     0,
+     3
+    ],
+    [
+     "player 17",
+     1001,
+     42,
+     42,
+     0,
+     3
+    ],
+    [
+     "player 18",
+     1142,
+     49,
+     39,
+     0,
+     2
+    ],
+    [
+     "player 19",
+     1144,
+     10,
+     39,
+     0,
+     0
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "rivals with a known city",
+   "turn": "330",
+   "source": "netmodel over the plots the seat has revealed, each rival's warsWithTeams",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "player 1",
+    "player 3",
+    "player 6",
+    "player 13",
+    "player 16",
+    "player 17",
+    "player 18",
+    "player 19"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "rivalcities_330": {
+   "kind": "table",
+   "head": [
+    "rival",
+    "cities (players[].cities)",
+    "known to the seat",
+    "groups holding them"
+   ],
+   "rows": [
+    [
+     "player 1",
+     24,
+     1,
+     1
+    ],
+    [
+     "player 3",
+     13,
+     6,
+     1
+    ],
+    [
+     "player 6",
+     19,
+     5,
+     1
+    ],
+    [
+     "player 13",
+     34,
+     3,
+     1
+    ],
+    [
+     "player 16",
+     5,
+     4,
+     2
+    ],
+    [
+     "player 17",
+     8,
+     3,
+     1
+    ],
+    [
+     "player 18",
+     6,
+     4,
+     1
+    ],
+    [
+     "player 19",
+     12,
+     2,
+     1
+    ]
+   ],
+   "unit": "cities at save",
+   "who": "rivals with a known city",
+   "turn": "330",
+   "source": "harness state file (map export, turn shown): players, foreignCities",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "player 1",
+    "player 3",
+    "player 6",
+    "player 13",
+    "player 16",
+    "player 17",
+    "player 18",
+    "player 19"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "enemy_17_304": {
+   "kind": "table",
+   "head": [
+    "plot",
+    "resource",
+    "improvement (as last seen)",
+    "owner"
+   ],
+   "rows": [
+    [
+     "(59,22)",
+     "BONUS_DYE",
+     "CAMP",
+     17
+    ],
+    [
+     "(61,20)",
+     "BONUS_CORN",
+     "FARM",
+     17
+    ],
+    [
+     "(62,22)",
+     "BONUS_SHEEP",
+     "PASTURE",
+     17
+    ],
+    [
+     "(65,23)",
+     "BONUS_CLAM",
+     "FISHING_BOATS",
+     17
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "player 17 (at war with the seat)",
+   "turn": "304",
+   "source": "netmodel bonus_sources over revealed plots: the only source of its type in the main group",
+   "n": null,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": "BonusInfo",
+   "values": [
+    "(59,22)",
+    "(61,20)",
+    "(62,22)",
+    "(65,23)"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "BONUS_CLAM",
+    "BONUS_CORN",
+    "BONUS_DYE",
+    "BONUS_SHEEP"
+   ]
+  },
+  "enemy_17_330": {
+   "kind": "table",
+   "head": [
+    "plot",
+    "resource",
+    "improvement (as last seen)",
+    "owner"
+   ],
+   "rows": [
+    [
+     "(61,20)",
+     "BONUS_CORN",
+     "FARM",
+     17
+    ],
+    [
+     "(62,22)",
+     "BONUS_SHEEP",
+     "PASTURE",
+     17
+    ],
+    [
+     "(65,23)",
+     "BONUS_CLAM",
+     "FISHING_BOATS",
+     17
+    ]
+   ],
+   "unit": "distinct plots",
+   "who": "player 17 (at war with the seat)",
+   "turn": "330",
+   "source": "netmodel bonus_sources over revealed plots: the only source of its type in the main group",
+   "n": null,
+   "values_total": 3,
+   "values_shown": 3,
+   "reason": null,
+   "left_out": [],
+   "xml": "BonusInfo",
+   "values": [
+    "(61,20)",
+    "(62,22)",
+    "(65,23)"
+   ],
+   "stat": "result",
+   "xml_values": [
+    "BONUS_CLAM",
+    "BONUS_CORN",
+    "BONUS_SHEEP"
+   ]
+  },
+  "fits": {
+   "kind": "table",
+   "head": [
+    "model",
+    "n",
+    "b0",
+    "b1",
+    "b2",
+    "R2",
+    "adjusted R2"
+   ],
+   "rows": [
+    [
+     "separated plots ~ steps, linear",
+     39,
+     -1.141,
+     0.3,
+     "-",
+     0.057,
+     0.031
+    ],
+    [
+     "separated plots ~ steps, quadratic",
+     39,
+     -16.31,
+     1.464,
+     -0.0167,
+     0.095,
+     0.045
+    ],
+    [
+     "capital group plots ~ turn, linear",
+     8,
+     1033.0,
+     0.15,
+     "-",
+     0.89,
+     0.872
+    ],
+    [
+     "capital group plots ~ turn, quadratic",
+     8,
+     -140.8,
+     7.609,
+     -0.01182,
+     0.925,
+     0.895
+    ],
+    [
+     "articulation plots ~ capital group plots, linear",
+     8,
+     1801.0,
+     -1.627,
+     "-",
+     0.843,
+     0.817
+    ],
+    [
+     "rival articulation ~ main group plots, linear",
+     8,
+     8.578,
+     0.02701,
+     "-",
+     0.772,
+     0.734
+    ],
+    [
+     "rival articulation ~ main group plots, quadratic",
+     8,
+     11.14,
+     0.01609,
+     7.817e-06,
+     0.774,
+     0.684
+    ],
+    [
+     "route scan operations ~ R(V+E), linear",
+     15,
+     -58.99,
+     1.721,
+     "-",
+     1.0,
+     1.0
+    ],
+    [
+     "route scan operations ~ R(V+E), quadratic",
+     15,
+     0.03474,
+     1.713,
+     1.614e-08,
+     1.0,
+     1.0
+    ]
+   ],
+   "unit": "fit statistic",
+   "who": "per row",
+   "turn": "per row",
+   "source": "networks.py lstsq (normal equations); n is the cases fitted",
+   "n": null,
+   "values_total": 9,
+   "values_shown": 9,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "separated plots ~ steps, linear",
+    "separated plots ~ steps, quadratic",
+    "capital group plots ~ turn, linear",
+    "capital group plots ~ turn, quadratic",
+    "articulation plots ~ capital group plots, linear",
+    "rival articulation ~ main group plots, linear",
+    "rival articulation ~ main group plots, quadratic",
+    "route scan operations ~ R(V+E), linear",
+    "route scan operations ~ R(V+E), quadratic"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "times": {
+   "kind": "table",
+   "head": [
+    "turn",
+    "plots V",
+    "links E",
+    "route plots R",
+    "candidates",
+    "brute force",
+    "Tarjan and candidates"
+   ],
+   "rows": [
+    [
+     "300",
+     1078,
+     2777,
+     116,
+     16,
+     769170,
+     113788
+    ],
+    [
+     "301",
+     1078,
+     2777,
+     116,
+     16,
+     769170,
+     113788
+    ],
+    [
+     "302",
+     1079,
+     2778,
+     117,
+     18,
+     776149,
+     127106
+    ],
+    [
+     "303",
+     1079,
+     2778,
+     117,
+     18,
+     776149,
+     127106
+    ],
+    [
+     "304",
+     1079,
+     2778,
+     117,
+     18,
+     776149,
+     127106
+    ],
+    [
+     "328",
+     1084,
+     2811,
+     136,
+     20,
+     911852,
+     141864
+    ],
+    [
+     "329",
+     1082,
+     2803,
+     136,
+     20,
+     909404,
+     141484
+    ],
+    [
+     "330",
+     1082,
+     2803,
+     137,
+     20,
+     916092,
+     141484
+    ]
+   ],
+   "unit": "operations",
+   "who": "the analysis",
+   "turn": "300-330",
+   "source": "networks.py OPS counter; columns 2-5 are plots, links, plots and plots",
+   "n": null,
+   "values_total": 8,
+   "values_shown": 8,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "300",
+    "301",
+    "302",
+    "303",
+    "304",
+    "328",
+    "329",
+    "330"
+   ],
+   "stat": "result",
+   "xml_values": null
+  },
+  "fast_share_last": {
+   "kind": "value",
+   "value": 0.154,
+   "unit": "share",
+   "who": "the analysis",
+   "turn": "330",
+   "source": "operations of Tarjan and candidates over operations of the brute-force route scan",
+   "n": 916092
+  },
+  "capital": {
+   "kind": "value",
+   "value": "KNOSSOS",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "harness state file (map export, turn shown): cities[].capital",
+   "n": null
+  },
+  "route_plots_last": {
+   "kind": "value",
+   "value": 137,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "route plots of the capital group, not cities",
+   "n": null
+  },
+  "route_plots_304": {
+   "kind": "value",
+   "value": 117,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "route plots of the capital group, not cities",
+   "n": null
+  },
+  "map_plots": {
+   "kind": "value",
+   "value": 9309,
+   "unit": "distinct plots",
+   "who": "map",
+   "turn": "300",
+   "source": "harness state file (map export, turn shown): map.w times map.h",
+   "n": null
+  },
+  "plots_map_304": {
+   "kind": "value",
+   "value": 2014,
+   "unit": "distinct plots",
+   "who": "map",
+   "turn": "304",
+   "source": "harness state file (map export, turn shown): map.plots (revealed plots only)",
+   "n": null
+  },
+  "war_cut_players_304": {
+   "kind": "value",
+   "value": "18",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "networks.py war cuts",
+   "n": null
+  },
+  "war_cut_cities_304": {
+   "kind": "value",
+   "value": "PERGAMON",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "networks.py war cuts",
+   "n": null
+  },
+  "kappa_min_304": {
+   "kind": "value",
+   "value": 2,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "max flow (vertex connectivity) to the capital",
+   "n": null
+  },
+  "kappa_min_city_304": {
+   "kind": "value",
+   "value": "PERGAMON",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "max flow",
+   "n": null
+  },
+  "kappa_max_304": {
+   "kind": "value",
+   "value": 6,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "max flow",
+   "n": null
+  },
+  "water_cut_304": {
+   "kind": "value",
+   "value": 0,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "articulation water plots whose blockade cuts a city or a resource type",
+   "n": null
+  },
+  "route_cut_304": {
+   "kind": "value",
+   "value": 1,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "route plots whose pillage cuts a city or a resource type",
+   "n": null
+  },
+  "imp_cut_304": {
+   "kind": "value",
+   "value": 4,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "304",
+   "source": "improvement plots that are the only source of their type",
+   "n": null
+  },
+  "war_cut_players_last": {
+   "kind": "value",
+   "value": "18",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "networks.py war cuts",
+   "n": null
+  },
+  "war_cut_cities_last": {
+   "kind": "value",
+   "value": "PERGAMON",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "networks.py war cuts",
+   "n": null
+  },
+  "kappa_min_last": {
+   "kind": "value",
+   "value": 2,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "max flow (vertex connectivity) to the capital",
+   "n": null
+  },
+  "kappa_min_city_last": {
+   "kind": "value",
+   "value": "PERGAMON",
+   "unit": "category",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "max flow",
+   "n": null
+  },
+  "kappa_max_last": {
+   "kind": "value",
+   "value": 6,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "max flow",
+   "n": null
+  },
+  "water_cut_last": {
+   "kind": "value",
+   "value": 0,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "articulation water plots whose blockade cuts a city or a resource type",
+   "n": null
+  },
+  "route_cut_last": {
+   "kind": "value",
+   "value": 0,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "route plots whose pillage cuts a city or a resource type",
+   "n": null
+  },
+  "imp_cut_last": {
+   "kind": "value",
+   "value": 3,
+   "unit": "distinct plots",
+   "who": "the seat (player 2)",
+   "turn": "330",
+   "source": "improvement plots that are the only source of their type",
+   "n": null
+  },
+  "enemy_single_last": {
+   "kind": "value",
+   "value": 3,
+   "unit": "distinct plots",
+   "who": "rivals at war with the seat",
+   "turn": "330",
+   "source": "single-source improvement plots in their main groups, revealed plots",
+   "n": null
+  },
+  "rival_cut_aps_last": {
+   "kind": "value",
+   "value": 0,
+   "unit": "distinct plots",
+   "who": "rivals with a known city",
+   "turn": "330",
+   "source": "articulation plots that cut a known city from the others",
+   "n": null
+  },
+  "rival_known_last": {
+   "kind": "value",
+   "value": 28,
+   "unit": "cities at save",
+   "who": "rivals",
+   "turn": "330",
+   "source": "harness state file (map export, turn shown): foreignCities",
+   "n": null
+  },
+  "rival_n_last": {
+   "kind": "value",
+   "value": 8,
+   "unit": "category",
+   "who": "rivals",
+   "turn": "330",
+   "source": "rivals with a known city in the revealed network",
+   "n": null
+  },
+  "human_pillage": {
+   "kind": "value",
+   "value": 4,
+   "unit": "orders",
+   "who": "the human",
+   "turn": "whole game",
+   "source": "human_commands.csv, games 1-4",
+   "n": null
+  },
+  "human_plunder": {
+   "kind": "value",
+   "value": 2,
+   "unit": "orders",
+   "who": "the human",
+   "turn": "whole game",
+   "source": "human_commands.csv, games 1-4",
+   "n": null
+  },
+  "human_route_to": {
+   "kind": "value",
+   "value": 66,
+   "unit": "orders",
+   "who": "the human",
+   "turn": "whole game",
+   "source": "human_commands.csv, games 1-4",
+   "n": null
+  },
+  "human_seapatrol": {
+   "kind": "value",
+   "value": 112,
+   "unit": "orders",
+   "who": "the human",
+   "turn": "whole game",
+   "source": "human_commands.csv, games 1-4",
+   "n": null
+  },
+  "human_build": {
+   "kind": "value",
+   "value": 659,
+   "unit": "orders",
+   "who": "the human",
+   "turn": "whole game",
+   "source": "human_commands.csv, games 1-4",
+   "n": null
+  },
+  "human_missions": {
+   "kind": "value",
+   "value": 2699,
+   "unit": "orders",
+   "who": "the human",
+   "turn": "whole game",
+   "source": "human_commands.csv, games 1-4",
+   "n": null
+  },
+  "agree_all": {
+   "kind": "value",
+   "value": true,
+   "unit": "category",
+   "who": "the analysis",
+   "turn": "300-330",
+   "source": "brute-force route scan and Tarjan candidates give the same cuts",
+   "n": null
+  },
+  "human": {
+   "kind": "table",
+   "head": [
+    "game",
+    "PILLAGE",
+    "PLUNDER",
+    "ROUTE_TO",
+    "SEAPATROL",
+    "BUILD",
+    "all MISSION lines"
+   ],
+   "rows": [
+    [
+     "game1",
+     0,
+     0,
+     2,
+     37,
+     91,
+     577
+    ],
+    [
+     "game2",
+     4,
+     1,
+     12,
+     26,
+     126,
+     536
+    ],
+    [
+     "game3",
+     0,
+     0,
+     28,
+     0,
+     166,
+     467
+    ],
+    [
+     "game4",
+     0,
+     1,
+     24,
+     49,
+     276,
+     1119
+    ]
+   ],
+   "unit": "orders",
+   "who": "the human",
+   "turn": "whole game",
+   "source": "research/ai-warfare/games/game*/human_commands.csv (MISSION lines, field 5)",
+   "n": null,
+   "values_total": 4,
+   "values_shown": 4,
+   "reason": null,
+   "left_out": [],
+   "xml": null,
+   "values": [
+    "game1",
+    "game2",
+    "game3",
+    "game4"
+   ],
+   "stat": "result",
+   "xml_values": null
+  }
+ },
+ "xml": {
+  "BonusInfo": {
+   "BONUS_CLAM": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_CLAM",
+    "BonusClassType": "BONUSCLASS_SEAFOOD",
+    "Civilopedia": "TXT_KEY_BONUS_CLAM_PEDIA",
+    "Description": "TXT_KEY_BONUS_CLAM",
+    "FeatureBooleans": "",
+    "FeatureTerrainBooleans": "",
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "NONE",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_FISHING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_COAST",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_CLAM",
+    "YieldChanges": [
+     1,
+     0,
+     0
+    ],
+    "_index": 11,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": false,
+    "bFlatlands": false,
+    "bHills": false,
+    "bNoRiverSide": false,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 50,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 1,
+    "iMaxLatitude": 50,
+    "iMinAreaSize": 10,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 7,
+    "iPlayer": 0,
+    "iTilesPer": 32,
+    "iUnique": 1
+   },
+   "BONUS_COPPER": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_COPPER",
+    "BonusClassType": "BONUSCLASS_RUSH",
+    "Civilopedia": "TXT_KEY_BONUS_COPPER_PEDIA",
+    "Description": "TXT_KEY_BONUS_COPPER",
+    "FeatureBooleans": [
+     {
+      "FeatureType": "FEATURE_JUNGLE",
+      "bFeature": true
+     },
+     {
+      "FeatureType": "FEATURE_FOREST",
+      "bFeature": true
+     }
+    ],
+    "FeatureTerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bFeatureTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bFeatureTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_TUNDRA",
+      "bFeatureTerrain": true
+     }
+    ],
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 10,
+     "iRandApp2": 10,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_MINING",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_METAL_CASTING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_DESERT",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_TUNDRA",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_SNOW",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_COPPER",
+    "YieldChanges": [
+     0,
+     1,
+     0
+    ],
+    "_index": 3,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": false,
+    "bFlatlands": true,
+    "bHills": true,
+    "bNoRiverSide": true,
+    "bNormalize": false,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 10,
+    "iConstAppearance": 100,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 0,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 1,
+    "iPlayer": 50,
+    "iTilesPer": 128,
+    "iUnique": 0
+   },
+   "BONUS_CORN": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_CORN",
+    "BonusClassType": "BONUSCLASS_GRAIN",
+    "Civilopedia": "TXT_KEY_BONUS_CORN_PEDIA",
+    "Description": "TXT_KEY_BONUS_CORN",
+    "FeatureBooleans": "",
+    "FeatureTerrainBooleans": "",
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_AGRICULTURE",
+    "TechObsolete": "NONE",
+    "TechReveal": "NONE",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_CORN",
+    "YieldChanges": [
+     1,
+     0,
+     0
+    ],
+    "_index": 12,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": true,
+    "bFlatlands": true,
+    "bHills": false,
+    "bNoRiverSide": true,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": true,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 40,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 1,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 4,
+    "iPlayer": 0,
+    "iTilesPer": 16,
+    "iUnique": 0
+   },
+   "BONUS_COW": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_COW",
+    "BonusClassType": "BONUSCLASS_LIVESTOCK",
+    "Civilopedia": "TXT_KEY_BONUS_COW_PEDIA",
+    "Description": "TXT_KEY_BONUS_COW",
+    "FeatureBooleans": "",
+    "FeatureTerrainBooleans": "",
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_ANIMAL_HUSBANDRY",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_HUNTING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_COW",
+    "YieldChanges": [
+     1,
+     0,
+     0
+    ],
+    "_index": 13,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": true,
+    "bFlatlands": true,
+    "bHills": false,
+    "bNoRiverSide": true,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 40,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 1,
+    "iMaxLatitude": 50,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 4,
+    "iPlayer": 0,
+    "iTilesPer": 16,
+    "iUnique": 0
+   },
+   "BONUS_GOLD": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_GOLD",
+    "BonusClassType": "BONUSCLASS_LUXURY",
+    "Civilopedia": "TXT_KEY_BONUS_GOLD_PEDIA",
+    "Description": "TXT_KEY_BONUS_GOLD",
+    "FeatureBooleans": [
+     {
+      "FeatureType": "FEATURE_JUNGLE",
+      "bFeature": true
+     },
+     {
+      "FeatureType": "FEATURE_FOREST",
+      "bFeature": true
+     }
+    ],
+    "FeatureTerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bFeatureTerrain": true
+     }
+    ],
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_MINING",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_MINING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_DESERT",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_GOLD",
+    "YieldChanges": [
+     0,
+     0,
+     1
+    ],
+    "_index": 24,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": true,
+    "bFlatlands": false,
+    "bHills": true,
+    "bNoRiverSide": false,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 25,
+    "iConstAppearance": 80,
+    "iGroupRand": 25,
+    "iGroupRange": 1,
+    "iHappiness": 0,
+    "iHealth": 0,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 2,
+    "iPlayer": 100,
+    "iTilesPer": 0,
+    "iUnique": 2
+   },
+   "BONUS_HORSE": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_HORSE",
+    "BonusClassType": "BONUSCLASS_RUSH",
+    "Civilopedia": "TXT_KEY_BONUS_HORSE_PEDIA",
+    "Description": "TXT_KEY_BONUS_HORSE",
+    "FeatureBooleans": "",
+    "FeatureTerrainBooleans": "",
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 10,
+     "iRandApp2": 10,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_ANIMAL_HUSBANDRY",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_HUNTING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_TUNDRA",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_HORSE",
+    "YieldChanges": [
+     0,
+     1,
+     0
+    ],
+    "_index": 4,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": false,
+    "bFlatlands": true,
+    "bHills": false,
+    "bNoRiverSide": true,
+    "bNormalize": false,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 100,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 0,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 1,
+    "iPlayer": 100,
+    "iTilesPer": 256,
+    "iUnique": 6
+   },
+   "BONUS_IRON": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_IRON",
+    "BonusClassType": "BONUSCLASS_RUSH",
+    "Civilopedia": "TXT_KEY_BONUS_IRON_PEDIA",
+    "Description": "TXT_KEY_BONUS_IRON",
+    "FeatureBooleans": [
+     {
+      "FeatureType": "FEATURE_JUNGLE",
+      "bFeature": true
+     },
+     {
+      "FeatureType": "FEATURE_FOREST",
+      "bFeature": true
+     }
+    ],
+    "FeatureTerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bFeatureTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bFeatureTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_TUNDRA",
+      "bFeatureTerrain": true
+     }
+    ],
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 10,
+     "iRandApp2": 10,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_MINING",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_IRON_WORKING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_DESERT",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_TUNDRA",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_SNOW",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_IRON",
+    "YieldChanges": [
+     0,
+     1,
+     0
+    ],
+    "_index": 5,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": false,
+    "bFlatlands": true,
+    "bHills": true,
+    "bNoRiverSide": true,
+    "bNormalize": false,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 10,
+    "iConstAppearance": 100,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 0,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 0,
+    "iPlayer": 100,
+    "iTilesPer": 128,
+    "iUnique": 7
+   },
+   "BONUS_OLIVES": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_OLIVES",
+    "BonusClassType": "BONUSCLASS_GENERAL",
+    "Civilopedia": "TXT_KEY_BONUS_OLIVES_PEDIA",
+    "Description": "TXT_KEY_BONUS_OLIVES",
+    "FeatureBooleans": [
+     {
+      "FeatureType": "FEATURE_JUNGLE",
+      "bFeature": true
+     },
+     {
+      "FeatureType": "FEATURE_FOREST",
+      "bFeature": true
+     }
+    ],
+    "FeatureTerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bFeatureTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bFeatureTerrain": true
+     }
+    ],
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_BRONZE_WORKING",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_NATUROPATHY",
+    "TerrainBooleans": "",
+    "Type": "BONUS_OLIVES",
+    "YieldChanges": [
+     0,
+     0,
+     1
+    ],
+    "_index": 49,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": true,
+    "bFlatlands": true,
+    "bHills": true,
+    "bNoRiverSide": false,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 3,
+    "iConstAppearance": 50,
+    "iGroupRand": 50,
+    "iGroupRange": 1,
+    "iHappiness": 1,
+    "iHealth": 0,
+    "iMaxLatitude": 50,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 10,
+    "iPlacementOrder": 6,
+    "iPlayer": 100,
+    "iTilesPer": 0,
+    "iUnique": 0
+   },
+   "BONUS_PIG": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_PIG",
+    "BonusClassType": "BONUSCLASS_LIVESTOCK",
+    "Civilopedia": "TXT_KEY_BONUS_PIG_PEDIA",
+    "Description": "TXT_KEY_BONUS_PIG",
+    "FeatureBooleans": [
+     {
+      "FeatureType": "FEATURE_JUNGLE",
+      "bFeature": true
+     }
+    ],
+    "FeatureTerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bFeatureTerrain": true
+     }
+    ],
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_ANIMAL_HUSBANDRY",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_HUNTING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_PIG",
+    "YieldChanges": [
+     1,
+     0,
+     0
+    ],
+    "_index": 17,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": true,
+    "bFlatlands": true,
+    "bHills": false,
+    "bNoRiverSide": true,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 40,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 1,
+    "iMaxLatitude": 50,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 10,
+    "iPlacementOrder": 4,
+    "iPlayer": 0,
+    "iTilesPer": 16,
+    "iUnique": 0
+   },
+   "BONUS_SHEEP": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_SHEEP",
+    "BonusClassType": "BONUSCLASS_LIVESTOCK",
+    "Civilopedia": "TXT_KEY_BONUS_SHEEP_PEDIA",
+    "Description": "TXT_KEY_BONUS_SHEEP",
+    "FeatureBooleans": "",
+    "FeatureTerrainBooleans": "",
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_ANIMAL_HUSBANDRY",
+    "TechObsolete": "NONE",
+    "TechReveal": "TECH_HUNTING",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_SHEEP",
+    "YieldChanges": [
+     1,
+     0,
+     0
+    ],
+    "_index": 19,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": true,
+    "bFlatlands": true,
+    "bHills": true,
+    "bNoRiverSide": true,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 40,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 1,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 30,
+    "iPlacementOrder": 4,
+    "iPlayer": 0,
+    "iTilesPer": 16,
+    "iUnique": 0
+   },
+   "BONUS_STONE": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_STONE",
+    "BonusClassType": "BONUSCLASS_WONDER",
+    "Civilopedia": "TXT_KEY_BONUS_STONE_PEDIA",
+    "Description": "TXT_KEY_BONUS_STONE",
+    "FeatureBooleans": "",
+    "FeatureTerrainBooleans": "",
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 10,
+     "iRandApp2": 10,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_MASONRY",
+    "TechObsolete": "NONE",
+    "TechReveal": "NONE",
+    "TerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_PLAINS",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_DESERT",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_TUNDRA",
+      "bTerrain": true
+     },
+     {
+      "TerrainType": "TERRAIN_SNOW",
+      "bTerrain": true
+     }
+    ],
+    "Type": "BONUS_STONE",
+    "YieldChanges": [
+     0,
+     1,
+     0
+    ],
+    "_index": 8,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": false,
+    "bFlatlands": true,
+    "bHills": true,
+    "bNoRiverSide": false,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 100,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 0,
+    "iHealth": 0,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 3,
+    "iPlayer": 100,
+    "iTilesPer": 0,
+    "iUnique": 0
+   },
+   "BONUS_ALCOHOL": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_BEER",
+    "BonusClassType": "BONUSCLASS_GENERAL",
+    "Civilopedia": "TXT_KEY_BONUS_ALCOHOL_PEDIA",
+    "Description": "TXT_KEY_BONUS_ALCOHOL",
+    "FeatureBooleans": "",
+    "FeatureTerrainBooleans": "",
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 0,
+     "iRandApp2": 0,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_FERMENTATION",
+    "TechObsolete": "NONE",
+    "TechReveal": "NONE",
+    "TerrainBooleans": "",
+    "Type": "BONUS_ALCOHOL",
+    "YieldChanges": "",
+    "_index": 62,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": false,
+    "bFlatlands": false,
+    "bHills": false,
+    "bNoRiverSide": false,
+    "bNormalize": false,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 0,
+    "iConstAppearance": 0,
+    "iGroupRand": 0,
+    "iGroupRange": 0,
+    "iHappiness": 1,
+    "iHealth": 0,
+    "iMaxLatitude": 90,
+    "iMinAreaSize": -1,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": -1,
+    "iPlayer": 0,
+    "iTilesPer": 0,
+    "iUnique": 0
+   },
+   "BONUS_DYE": {
+    "AndDependencyTypes": null,
+    "ArtDefineTag": "ART_DEF_BONUS_DYE",
+    "BonusClassType": "BONUSCLASS_GENERAL",
+    "Civilopedia": "TXT_KEY_BONUS_DYE_PEDIA",
+    "Description": "TXT_KEY_BONUS_DYE",
+    "FeatureBooleans": [
+     {
+      "FeatureType": "FEATURE_JUNGLE",
+      "bFeature": true
+     }
+    ],
+    "FeatureTerrainBooleans": [
+     {
+      "TerrainType": "TERRAIN_GRASS",
+      "bFeatureTerrain": true
+     }
+    ],
+    "Help": null,
+    "OrDependencyTypes": null,
+    "Rands": {
+     "iRandApp1": 25,
+     "iRandApp2": 25,
+     "iRandApp3": 0,
+     "iRandApp4": 0
+    },
+    "TechCityTrade": "TECH_NATUROPATHY",
+    "TechObsolete": "NONE",
+    "TechReveal": "NONE",
+    "TerrainBooleans": "",
+    "Type": "BONUS_DYE",
+    "YieldChanges": [
+     0,
+     0,
+     1
+    ],
+    "_index": 21,
+    "_sources": [
+     "XML/Terrain/CIV4BonusInfos.xml"
+    ],
+    "bArea": true,
+    "bFlatlands": true,
+    "bHills": false,
+    "bNoRiverSide": false,
+    "bNormalize": true,
+    "bTypeDependency": null,
+    "bUseLSystem": null,
+    "iAIObjective": 0,
+    "iAITradeModifier": 3,
+    "iConstAppearance": 40,
+    "iGroupRand": 50,
+    "iGroupRange": 1,
+    "iHappiness": 1,
+    "iHealth": 0,
+    "iMaxLatitude": 80,
+    "iMinAreaSize": 3,
+    "iMinLandPercent": 0,
+    "iMinLatitude": 0,
+    "iPlacementOrder": 6,
+    "iPlayer": 100,
+    "iTilesPer": 0,
+    "iUnique": 0
+   }
+  }
+ }
+}

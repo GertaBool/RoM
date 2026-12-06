@@ -1,0 +1,921 @@
+{
+ "what": "Every tool of the project, with its purpose and usage taken from its own docstring (plan/check.py --sync rewrites them; check.py fails when they drift). use_for and note are written by hand: what question the tool answers in the work, and its state.",
+ "scan": [
+  {
+   "group": "play seat: screens and harness",
+   "globs": [
+    "toolchain/harness/*.py",
+    "toolchain/harness/*.sh"
+   ]
+  },
+  {
+   "group": "rule map",
+   "globs": [
+    "rulemap/tool/*.py"
+   ]
+  },
+  {
+   "group": "code map",
+   "globs": [
+    "codemap/tool/*.py",
+    "codemap/tool/*.sh"
+   ]
+  },
+  {
+   "group": "method: figures, checks, predictions",
+   "globs": [
+    "method/*.py",
+    "method/*.sh"
+   ]
+  },
+  {
+   "group": "method: hooks",
+   "globs": [
+    "method/hooks/*.py"
+   ]
+  },
+  {
+   "group": "game analysis (logged human games)",
+   "globs": [
+    "research/ai-warfare/tools/*.py"
+   ]
+  },
+  {
+   "group": "network analysis",
+   "globs": [
+    "research/ai-warfare/networks/*.py"
+   ]
+  },
+  {
+   "group": "analysis toolkit",
+   "globs": [
+    "toolchain/analysis/*.sh"
+   ]
+  },
+  {
+   "group": "plan",
+   "globs": [
+    "plan/*.py"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "path": "toolchain/harness/army.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The army screen: every unit we can train now or within the horizon, judged by role against the units we actually see, with the game's own combat odds (combat.py, a port of the DLL's, checked pair by pair against getCombatOdds).",
+   "usage": "usage: army.py <records.json> <play dir> <n> [horizon turns, default 40]",
+   "tracked": true,
+   "use_for": "Units we can train now or within a horizon; army.fieldable: what each neighbour can field (its techs as the diplomacy screen shows them, its civilization's own units, traits, civics' free experience); roles, defence requirement per city, counters."
+  },
+  {
+   "path": "toolchain/harness/autoplay.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Supervised turns: ends turns for the play seat one at a time, gives the routine orders a player gives without thinking, and stops as soon as something needs the player.",
+   "usage": "usage: autoplay.py <play dir> <turns> [order...]        the orders are given with the first turn's routine orders\nautoplay.py <play dir> goto <unit> <x> <y>       remember a destination: the unit's group is ordered there again\neach turn its move order was cancelled, until it arrives\n(run with PLAYRECORDS set or the default /root/play/records.json, as play.sh)",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/battery.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The play seat's order battery: does every order's reply agree with what the order did, and is what it did allowed by the game's rules?",
+   "usage": "usage: battery.py <play dir of a running harness at a seat's view> <seed> <records.json> <out.json>",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/check_scenario.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Is a scenario (wbs2scn.py's .scn) playable with the mod as it is? Every type the scenario names must exist in the mod's records (records.json) or, for the few kinds only the base game defines (calendar, climate, sea level), in the base XML.",
+   "usage": "usage: check_scenario.py <scenario.scn> <records.json> [base XML folder]\nPrints each unknown type with the lines that use it and exits 1 if there is any: a scenario made for another version of the\nmod (other civics, game options or techs) starts with those dropped or replaced, which changes the game.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/combat.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The game's combat odds, computed from the records: a port of this DLL's CvUnit::maxCombatStr, currCombatStr, currFirepower, getCombatOdds and the Lead-From-Behind odds (LFBgetCombatOdds, LFBlookupCombatOdds with its 16-wide interpolation, LFBcalculateCombatOdds), so that odds can be had for any unit type, promotions, health and plot, including units not built yet.",
+   "usage": "usage: combat.py check <records.json> <combatcheck reply file> <state.json>   compare with the game's own odds",
+   "tracked": true,
+   "use_for": "The game's combat odds from the records, checked equal to the game's own odds."
+  },
+  {
+   "path": "toolchain/harness/forecast.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Assault forecast: the chance that a set of attackers takes a plot, and what each side loses, from the game's own rules.",
+   "usage": "usage: forecast.py <records.json> <play dir> <n> <x> <y> <unit id>...   our units attacking the plot (x, y)",
+   "tracked": true,
+   "use_for": "Fights round by round as the game resolves them; assault capture chance and expected losses; withdrawal."
+  },
+  {
+   "path": "toolchain/harness/fork.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Plan forks: play written plans forward from the play seat's current decision point, each in its own harness, with the game itself as the model, and compare them turn by turn.",
+   "usage": "usage: fork.py <game root> <out dir> <plan file>... [--turns N] [--jobs J] [--keep]",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/gen_bts_xml.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Provide the Beyond the Sword XML files that Rise of Mankind does not ship.",
+   "usage": "usage: gen_bts_xml.py <CvGameCoreDLL dir> <advciv xml dir> <out XML dir>",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/gen_rom_tables.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Generate HarnessRoMTables.h from Rise of Mankind's Python.",
+   "usage": "usage: gen_rom_tables.py <Assets/Python> <out.h>",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/gen_stubs.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Generate default implementations of the engine interfaces the DLL calls.",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/guide.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Write a game's guide: the play package's guide (GUIDE.md next to this file) after a section on this game's setup, read from the game's first state, its scenario and the mod's records.",
+   "usage": "usage: guide.py <game root> <records.json>\nWrites <game root>/GUIDE.md. The setup section holds only what the seat's player can know at the start: the game's\noptions and victories, speed and difficulty, the map's size, the number of players, the seat's civilization, leader,\ntraits (with their effects as the records give them), free techs, its own units and buildings, and the start.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/harness_boot.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Class-level attributes of an executable-only class (CyFractal.FracVals...) are stubs too.",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/initcore.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Read the game setup from the CvInitCore block that sav2dat.py writes (<prefix>.init).",
+   "usage": "usage: initcore.py <prefix>.init <CvEnums.h> <Assets/XML dir> [max_players=51]",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/journal.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The game's journal: what was true when, what the player believes and on what grounds, the current plan, and a sweep of what changed. Kept in <game root>/journal.json.",
+   "usage": "usage:\njournal.py update <play dir> <n>                          record the state's figures (play.sh runs it at every view)\njournal.py believe <play dir> \"<text>\" --rests \"<facts>\" --contradicted-if \"<condition>\"\nadd a belief; prints its id (B1, B2, ...)\njournal.py retire <play dir> <id> \"<why>\"                 a belief no longer held (kept, with the turn and why)\njournal.py plan <play dir> <plan file> [--assumes B1,B2]  the current plan and the beliefs it rests on\njournal.py check <play dir> <n>                           every held belief's condition on state n\njournal.py sweep <play dir> <n>                           what changed since the last sweep (play.sh prints it every 10 turns)\njournal.py show <play dir>",
+   "tracked": true,
+   "use_for": "Beliefs with their grounds and contradiction conditions, the current plan, sweeps of what changed."
+  },
+  {
+   "path": "toolchain/harness/memory.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The seat's memory of the map: for every plot it has revealed, the turn it was first revealed and last seen, and what it held when last seen; for every foreign city and unit seen, where and when. The game keeps what a team has revealed but not when; this file adds the when, so every later reading can say how old its facts are.",
+   "usage": "usage: memory.py <play dir> <n>      update <game root>/memory.json from state.<n>.json (play.sh runs it at every view)\nmemory.py <play dir> show     a summary: plots revealed, plots seen this turn, ages",
+   "tracked": true,
+   "use_for": "The seat's memory of every revealed plot (first and last seen, what it held), and foreign city defenders with the turn seen."
+  },
+  {
+   "path": "toolchain/harness/operations.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Operations of the play seat, Stage D: a worker schedule, settler operations and shared tiles, from the state's game numbers (path turns, build turns, city yields) with the rules written here.",
+   "usage": "usage: operations.py <records.json> <play dir> <n>      prints the three",
+   "tracked": true,
+   "use_for": "Worker schedule, settler operations, shared tiles."
+  },
+  {
+   "path": "toolchain/harness/overlay_game_xml.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Replace generated base-game XML with the game's own files.",
+   "usage": "usage: overlay_game_xml.py <out XML dir> <original game Assets/XML> <BTS Assets/XML>",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/pedia.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The play seat's encyclopedia: every rule record of the mod as the DLL loads it, and everything that refers to it. Built on research/ai-warfare/tools/xmlread.py's records.json (Assets/XML and the modules the MLF files load, merged as copyNonDefaults does), not on the game's text.",
+   "usage": "usage: pedia.py <records.json> <TYPE> [TYPE...]   the record's set fields, then every record field that names it\n(for a unit or building also its class), grouped by field\npedia.py <records.json> find <regex>       record types matching (case ignored), with their kind\npedia.py <records.json> unlocks <TECH>     what the tech enables, one line per record: kind, type, field\nA TYPE may be given without its prefix if that is unique (PHALANX -> UNIT_GREEK_PHALANX).",
+   "tracked": true,
+   "use_for": "A record's set fields and every record that names it."
+  },
+  {
+   "path": "toolchain/harness/picture.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The strategic picture of the play seat, Stage B: entities computed from the state, the records and the plot memory, the graph of their relations, properties derived from that graph, and a digest.",
+   "usage": "usage: picture.py <records.json> <play dir> <n>     prints the digest of state.<n>.json\n(play_screens.py writes it as the 'digest' screen)",
+   "tracked": true,
+   "use_for": "The strategic picture of a state: computed entities (Stage B of the play package)."
+  },
+  {
+   "path": "toolchain/harness/play_screens.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The play seat's advisor screens: the seat's full state of a turn (state.<n>.json, written by HH_playState) rendered together with the rule records (xmlread.py's records.json) into screens a player reads every turn.",
+   "usage": "usage: play_screens.py <records.json> <play dir> <n>\nwrites <play dir>/screens.<n>/{overview,diplomacy,civics,tech,cities,military,world}.txt and prints the overview.\nItems new since state.<n-1>.json are marked \"+\".",
+   "tracked": true,
+   "use_for": "Every advisor screen of a state: overview, digest, diplomacy, civics, tiles, sites, plans, tech, cities, military, world, and the reach, units, army and war screens."
+  },
+  {
+   "path": "toolchain/harness/reach.py",
+   "group": "play seat: screens and harness",
+   "purpose": "What is within reach, judged as a player judges it: every building, wonder, unit and tech the seat could have within a horizon, its requirements checked against our empire (techs, resources, religion, buildings, rivers and coast), and its effects valued in our cities' numbers.",
+   "usage": "usage: reach.py <records.json> <play dir> <n> [horizon turns, default 80]",
+   "tracked": true,
+   "use_for": "What a player could have within a horizon (buildings, wonders, units, techs) with every requirement's status, and effects valued in its cities."
+  },
+  {
+   "path": "toolchain/harness/render.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The seat's region as a picture in layers, drawn from the state's revealed map, the plot memory and the digest.",
+   "usage": "usage: render.py <records.json> <play dir> <n> [out.png] [x0 y0 x1 y1]\ndefault box: our cities and units with a margin of 8 plots (clipped to the map); default out: <play dir>/screens.<n>/region.png",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/resume.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Resume a game whose harness stopped (the machine restarted, the process died): start it again from its latest snapshot, feed the orders it had already processed since that snapshot, check that the seat's state is the one the game last wrote, and leave the harness running for play.",
+   "usage": "usage: resume.py <game root>\n(run with the toolchain environment, as newgame.sh)",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/sav2dat.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Split a BTS .CivBeyondSwordSave into the two inputs of HH_loadSave.",
+   "usage": "usage: sav2dat.py <save> <out-prefix>   ->  <out-prefix>.init, <out-prefix>.game",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/scnfromgame.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The turn-0 scenario of a logged game: the map's own scenario (wbs2scn.py output of the world-builder save the game started from) with the game's setup as the save records it.",
+   "usage": "usage: scnfromgame.py <map.scn> <state0.json> <out.scn>\nstate0.json: a save dump (dump.sh) with its \"setup\" block.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/selftest.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Check the play package against the game: the screens, the what-if sums, the worker turns and the plan forks.",
+   "usage": "usage: selftest.py <game root> <records.json> [--no-fork]\n(run with the toolchain environment, as fork.py; the game must be waiting at a view of the seat)",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/test_autoplay.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Tests of autoplay.py's decisions: the routine orders and the reasons to stop.",
+   "usage": "usage: test_autoplay.py [records.json]     (default PLAYRECORDS or /root/play/records.json)\nConstructed states test each rule; if g10's states of turns 168 and 169 are present (the turn Athens fell to Leonidas\nwhile the scratch loop of the time ended turns), they are replayed: the loop must stop there.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/units.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The units screen: what each unit we can train can DO, against the neighbours we actually have and on the plots we actually hold. A unit is worth the jobs it can do; this screen lists them, the fights first, then the builds, then the rest.",
+   "usage": "usage: units.py <records.json> <play dir> <n> [horizon turns, default 40]",
+   "tracked": false,
+   "use_for": "What each unit a player can train can do against the neighbours it actually has: fights with the game's odds (forecast.fight), builds with worker turns, other actions. The first screen of rule-map Stage D10. Use it (and army.fieldable) to choose units for a job; never pick a unit by hand (rules U3).",
+   "note": "Untracked. Replaces choose.py (deletion staged)."
+  },
+  {
+   "path": "toolchain/harness/viewtest.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Which view does the player read best: the region picture, the digest, or the screens? Questions whose answers are computed from the state (and the plot memory) are answered from one view, then scored against the computed key.",
+   "usage": "usage: viewtest.py make <records.json> <play dir> <n> <out dir>    writes questions.txt and key.json (the key is not to be read\nbefore the answers are written) and the three views:\nregion.png, digest.txt, screens.txt\nviewtest.py score <out dir> <answers.txt>                    writes score.json and prints one line per question",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/war.py",
+   "group": "play seat: screens and harness",
+   "purpose": "The war screen: each foreign city we know as a target, our stacks and ships, with the game's own numbers.",
+   "usage": "usage: war.py <records.json> <play dir> <n>",
+   "tracked": true,
+   "use_for": "Each known foreign city as a target, our stacks and ships, the conquest planner."
+  },
+  {
+   "path": "toolchain/harness/wbs2scn.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Convert a Civ4 BTS WorldBuilder save (Version=11) into the harness's flat scenario format, read by HH_loadScenario in HarnessHooks.cpp.",
+   "usage": "usage: wbs2scn.py <file.CivBeyondSwordWBSave> <out.scn>",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/whatif.py",
+   "group": "play seat: screens and harness",
+   "purpose": "What-if sums over the play seat's empire as it stands (the state of HH_playState and the rule records): what each civic would change, what each worker build gives on each tile, and what each technology in reach changes on our tiles.",
+   "usage": null,
+   "tracked": true,
+   "use_for": "What-if sums over the empire: civics, slider, buildings."
+  },
+  {
+   "path": "toolchain/harness/yardstick.py",
+   "group": "play seat: screens and harness",
+   "purpose": "Our figures beside the human's and the median AI's in the logged human games, at the same turn.",
+   "usage": "usage: yardstick.py <records.json> <play dir> <n>",
+   "tracked": true,
+   "use_for": "Our figures beside the human's and the median AI's in the logged games at the same turn."
+  },
+  {
+   "path": "toolchain/harness/battery.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "The play seat's order battery (battery.py) on one DLL build from one snapshot. usage: battery.sh <build dir from build_dll.sh> <run dir> <seed> <records.json> <snapshot prefix>... The seed picks one of the snapshot prefixes (<prefix>.init and <prefix>.game, written by HARNESS_SNAPSHOT) and the cases; the run dir gets the game folder, run.log and battery.json (read by the run variable orders_consistent). Seat 6 (BATTERY_SEAT for another) with the mod's Python, as the play games are run. Needs env.sh's Wine and the HARNESS_* inputs of mkroot.sh.",
+   "usage": "usage: battery.sh <build dir from build_dll.sh> <run dir> <seed> <records.json> <snapshot prefix>...\nThe seed picks one of the snapshot prefixes (<prefix>.init and <prefix>.game, written by HARNESS_SNAPSHOT) and the\ncases; the run dir gets the game folder, run.log and battery.json (read by the run variable orders_consistent).\nSeat 6 (BATTERY_SEAT for another) with the mod's Python, as the play games are run. Needs env.sh's Wine and the HARNESS_* inputs of mkroot.sh.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/build_dll.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "Build a harness variant of CvGameCoreDLL: the given source tree plus the Harness*.cpp files (exports, telemetry, mirrors of the mod's Python), optionally with BBAI logging on. usage: build_dll.sh <Assets/CvGameCoreDLL> <build dir> [log|profile|logprofile] profile: PROFILE_FUNC scopes report to the harness profiler (slower, for relative costs)",
+   "usage": "usage: build_dll.sh <Assets/CvGameCoreDLL> <build dir> [log|profile|logprofile]\nprofile: PROFILE_FUNC scopes report to the harness profiler (slower, for relative costs)",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/build_harness.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "Build harness.exe against a harness DLL build (headers + import library). usage: build_harness.sh <build dir from build_dll.sh> The DLL's headers declare everything dllexport; seen from the harness the same declarations must be dllimport, or inline exported members would drag in the vtables of non-exported classes.",
+   "usage": "usage: build_harness.sh <build dir from build_dll.sh>\nThe DLL's headers declare everything dllexport; seen from the harness the\nsame declarations must be dllimport, or inline exported members would drag\nin the vtables of non-exported classes.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/compare.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "Run every scenario against each harness DLL build and summarize. usage: [MODE=plain] compare.sh <turns> <mod checkout> <name>=<build dir> ... Each build gets a game folder $WORK/root-<name> with run-*.log and bbai-*.log.",
+   "usage": "usage: [MODE=plain] compare.sh <turns> <mod checkout> <name>=<build dir> ...\nEach build gets a game folder $WORK/root-<name> with run-*.log and bbai-*.log.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/env.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "VCTOOLKIT_DIR PSDK_DIR BTS_SDK_DIR WINEPREFIX Generated files and builds go to HARNESS_WORK (default: work/ next to this file).",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/mkroot.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "Lay out a game folder: harness.exe and DLLs, the mod under Mods\\, base XML under BTS\\. usage: mkroot.sh <root> <build dir from build_dll.sh> <mod checkout containing Assets> [python] python: lay out the folder for HARNESS_PYTHON=1 (HarnessPython.cpp): the real python24.dll and msvcr71.dll (HARNESS_PY24, a Python 2.4 install with Lib\\), the SDK's real boost_python DLL ($BTS_SDK_DIR/Boost-1.32.0/libs), harness_boot.py, and the base game's Python folders linked as BTS\\Assets\\Python and Civ4\\Assets\\Python (HARNESS_BASE_PYTHON=\"<BTS Python>:<Civ4 Python>\").",
+   "usage": "usage: mkroot.sh <root> <build dir from build_dll.sh> <mod checkout containing Assets> [python]\npython: lay out the folder for HARNESS_PYTHON=1 (HarnessPython.cpp): the real python24.dll and\nmsvcr71.dll (HARNESS_PY24, a Python 2.4 install with Lib\\), the SDK's real boost_python DLL\n($BTS_SDK_DIR/Boost-1.32.0/libs), harness_boot.py, and the base game's Python folders linked as\nBTS\\Assets\\Python and Civ4\\Assets\\Python (HARNESS_BASE_PYTHON=\"<BTS Python>:<Civ4 Python>\").",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/newgame.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "Start a game for the play seat, after checking that the mod knows every type the scenario names, and write the game's guide. usage: newgame.sh <game root> <scenario.scn> <seat> [seed] [speed] [handicap] [turns] defaults: seed 20261201, GAMESPEED_MARATHON, HANDICAP_NOBLE, 1400 turns. Run with the toolchain environment of toolchain/README.md (VCTOOLKIT_DIR, PSDK_DIR, BTS_SDK_DIR, WINEPREFIX). Needs: PLAYBUILD (a build dir from build_dll.sh), and the inputs of mkroot.sh's python layout (HARNESS_PY24, HARNESS_BASE_PYTHON, BTS_SDK_DIR) and of env.sh. PLAYRECORDS (default /root/play/records.json): the mod's records. The game root gets game.json (what fork.py needs to start the same game from a snapshot), a snapshot every turn (play.sh keeps the last two turns and every 25th), play/ (the seat's files) and GUIDE.md (guide.py).",
+   "usage": "usage: newgame.sh <game root> <scenario.scn> <seat> [seed] [speed] [handicap] [turns]\ndefaults: seed 20261201, GAMESPEED_MARATHON, HANDICAP_NOBLE, 1400 turns.\nRun with the toolchain environment of toolchain/README.md (VCTOOLKIT_DIR, PSDK_DIR, BTS_SDK_DIR, WINEPREFIX). Needs: PLAYBUILD (a build dir from build_dll.sh), and the inputs of mkroot.sh's python layout (HARNESS_PY24,\nHARNESS_BASE_PYTHON, BTS_SDK_DIR) and of env.sh. PLAYRECORDS (default /root/play/records.json): the mod's records.\nThe game root gets game.json (what fork.py needs to start the same game from a snapshot), a snapshot every turn\n(play.sh keeps the last two turns and every 25th), play/ (the seat's files) and GUIDE.md (guide.py).",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/play.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "The play seat's client (README.md, \"The play seat\"). usage: PLAYDIR=<root>/play play.sh [orders...]   (each argument one order line; with none, orders from stdin if not a tty) Writes cmd.<n>.txt for the pending view.<n>.txt, then waits for reply.<n>.txt and the next view, and prints the replies and the overview screen (play_screens.py; PLAYSCREENS=\"diplomacy military ...\" prints more screens each turn). play.sh [show]          the current overview play.sh - < orders      orders from stdin, one per line play.sh screen <name>   one screen: overview digest diplomacy civics tiles sites plans tech cities military world After each view: per-turn snapshots (newgame.sh writes one every turn, for fork.py) are kept only for the last two turns and every 25th; the revealed map is kept only in the last three states (the screens read it from the current one).",
+   "usage": "usage: PLAYDIR=<root>/play play.sh [orders...]   (each argument one order line; with none, orders from stdin if not a tty) Writes cmd.<n>.txt for the pending view.<n>.txt, then waits for reply.<n>.txt and the next view, and prints the replies and the overview screen (play_screens.py; PLAYSCREENS=\"diplomacy military ...\" prints more screens each turn). play.sh [show]          the current overview play.sh - < orders      orders from stdin, one per line play.sh screen <name>   one screen: overview digest diplomacy civics tiles sites plans tech cities military world After each view: per-turn snapshots (newgame.sh writes one every turn, for fork.py) are kept only for the last two turns and every 25th; the revealed map is kept only in the last three states (the screens read it from the current one).",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/harness/setup.sh",
+   "group": "play seat: screens and harness",
+   "purpose": "Generate the engine stubs and the base-game XML, and build the inert python24.dll and boost_python DLL replacements. usage: setup.sh <mod Assets/CvGameCoreDLL> <AdvCiv Assets/XML> <any built CvGameCoreDLL.dll> [<original game Assets/XML> <BTS Assets/XML>] The DLL only supplies the list of Boost.Python imports to provide. With the game's two XML folders, their files replace the generated ones. needs: python3, objdump, llvm-undname, lld-link",
+   "usage": "usage: setup.sh <mod Assets/CvGameCoreDLL> <AdvCiv Assets/XML> <any built CvGameCoreDLL.dll>\n[<original game Assets/XML> <BTS Assets/XML>]\nThe DLL only supplies the list of Boost.Python imports to provide. With the\ngame's two XML folders, their files replace the generated ones.\nneeds: python3, objdump, llvm-undname, lld-link",
+   "tracked": true
+  },
+  {
+   "path": "rulemap/tool/check.py",
+   "group": "rule map",
+   "purpose": "Step 3 of the rule map (DESIGN.md section 9): the map's answers against the game's, in saved states.",
+   "usage": "usage: check.py <map dir> <state.json>...",
+   "tracked": false,
+   "use_for": "The rule map's answers against the game's in saved states, with coverage."
+  },
+  {
+   "path": "rulemap/tool/extract.py",
+   "group": "rule map",
+   "purpose": "Step 2 of the rule map (DESIGN.md section 12): nodes and edges from the classified fields.",
+   "usage": "usage: extract.py <records.json> <map dir> [<mod Python dir>]",
+   "tracked": false
+  },
+  {
+   "path": "rulemap/tool/fields.py",
+   "group": "rule map",
+   "purpose": "Step 1 of the rule map (DESIGN.md section 12): every field of every record type, the DLL member it fills and every function that reads that member.",
+   "usage": "usage: fields.py <records.json> <CvGameCoreDLL source dir> <codemap dir> <out dir> [<base Python dir>:<base Python dir>...]",
+   "tracked": false
+  },
+  {
+   "path": "rulemap/tool/questions.py",
+   "group": "rule map",
+   "purpose": "Stage B of the rule map (DESIGN.md section 12): for each question a decision asks of the rules, the record fields, defines and Python functions the game's own code for that question reads.",
+   "usage": "usage: questions.py <questions.tsv> <map dir> <codemap dir> <DLL source dir>",
+   "tracked": false,
+   "use_for": "The rule map's answers per question (rulemap/questions.tsv -> rulemap/map/answers.tsv): the record fields, defines, Python and DLL functions behind each question (X1 pillage, X2 blockade, X3 resource reach, I1 IDW, U1 training, U2 builds, P1 plot yield, P3 happiness and health, Y3 AI trades, ...).",
+   "note": "rulemap/ is untracked (rules U10)."
+  },
+  {
+   "path": "rulemap/tool/records.py",
+   "group": "rule map",
+   "purpose": "The records the game loads: the mod's XML over the base-game XML, read by xmlread.py.",
+   "usage": "usage: records.py <mod Assets dir> <base XML dir> <work dir> <out dir>\nAfter xmlread.py, fields it does not read or merge as the DLL does are read again (see below) and written over its values\nin records.json, each listed in <out>/rereads.tsv.",
+   "tracked": false
+  },
+  {
+   "path": "codemap/tool/check_links.py",
+   "group": "code map",
+   "purpose": "Check the names the DLL, the mod's Python and the mod's XML use against what the game loads.",
+   "usage": "usage: check_links.py <rise-of-mankind checkout> <XML dir>... [--base-python <dir>...]\nXML dirs: the folders the game falls back to after the mod's (Beyond the Sword's, then Civilization IV's).\n--base-python: the Python folders the mod's Python falls back to, in the same order.\nPrints one section per check: what was checked, how many failed, and each failure with its file and line.\nIt reports; it does not judge. A \" (1)\" in a downloaded folder or file name is ignored.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/claims.py",
+   "group": "code map",
+   "purpose": "Check claims about the DLL against the code map, without reading files by hand.",
+   "usage": "usage: claims.py sites <callee> [caller]     every call site of <callee> (all overloads): caller, file, line\nclaims.py reach <from> <to> [depth]   a shortest call path from one function to another, or \"none\"\nclaims.py body <function> <regex> [n] lines of <function> matching <regex>, with n lines around them,\ncomments removed (state.py's strip), so code inside /* */ never matches\nA function is Scope::name exactly (every overload is taken). The source is the RoM checkout in ROM_SRC\n(default /root/src/rom), the one the map was built from.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/extract_asm.py",
+   "group": "code map",
+   "purpose": "Read the function map of the DLL from the real compiler's output (compile.sh): the assembly listings (/FAs) and objects of every unit, and the CodeView type records of the precompiled header's object.",
+   "usage": "usage: extract_asm.py <compile.sh out dir> <compile.sh source copy dir> <map dir>",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/extract_py.py",
+   "group": "code map",
+   "purpose": "The Python side of the map: which modules the game loads, and their links with the DLL.",
+   "usage": "usage: extract_py.py list <out file> <mod Assets/Python dir> [<base game Python dir> ...]\nextract_py.py link <map dir> <module list from list> <mod Assets/Config dir>",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/hardcoded.py",
+   "group": "code map",
+   "purpose": "Hard-coded entries of the key functions, each with what outside the function depends on it.",
+   "usage": "usage: hardcoded.py <codemap dir> <rise-of-mankind checkout> <original BTS SDK CvGameCoreDLL dir>\n<XML dir> [<XML dir> ...] [--functions id,id,...]\nXML dirs: where the game looks for xml\\..., after the mod's own Assets/XML, in order: Beyond the\nSword's, then Civilization IV's. A \" (1)\" in a folder name (a download artefact) is ignored.\n--functions: the functions to read (default: the twelve of `query.py rank 12`).\nWrites <codemap dir>/map/hardcoded.tsv and <codemap dir>/hardcoded.md.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/impact.py",
+   "group": "code map",
+   "purpose": "Who consumes what a range of commits changed: callers, state written, and readers of that state.",
+   "usage": "usage: impact.py <DLL repository> <base commit> <head commit> <out.tsv>\nThe map (codemap/map) must be built at <head commit>, with state.tsv from state.py. A function is changed when a\nline of its definition at <head> is added or changed by `git diff <base> <head>` in Assets/CvGameCoreDLL.\nWrites one row per link, with every link listed:\nchanged  relation  other  member  where\n- 'called by': each function that calls the changed one (virtual calls into it included); where: call lines.\n- 'writes': each member the changed function writes, directly or through an accessor it calls.\n- 'read by': each function that reads such a member, directly or through an accessor ('where' says which).\n- 'writes through calls': each other member written directly by a function the changed one reaches through\ncalls, at any depth; 'other' is one such writer, 'where' the call from the changed function that leads to\nit. Readers of these are not listed (query state.tsv for a member).\n- 'reads': each member the changed function reads (what its result depends on).\nPrints one line per changed function with the counts, then the totals, to stderr.\nNot covered: functions deleted at <head> (they are not in the head map; compare the functions.tsv of maps\nbuilt at both commits), and effects through the exe or Python, which py_calls.tsv and cpp_to_py.tsv hold.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/locate.py",
+   "group": "code map",
+   "purpose": "Where a text occurs in the DLL source, by function: the way to search the source under the code map gate.",
+   "usage": "usage: locate.py <regex> [file glob]",
+   "tracked": true,
+   "use_for": "Find text in the DLL source by function, under the gate (instead of grep)."
+  },
+  {
+   "path": "codemap/tool/measure.py",
+   "group": "code map",
+   "purpose": "The figures of guides/use-cases.md, measured on the map (map/*.tsv): one section per use case.",
+   "usage": "usage: measure.py <rise-of-mankind checkout> <old commit>\nThe checkout is the source the map was built from (its HEAD); <old commit> is the commit a change is\nmeasured from, for the impact section (the functions changed between it and HEAD, and what reaches them).\nPrints counts only; reads the map through query.py, so virtual calls reach overrides as there.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/py24_scan.py",
+   "group": "code map",
+   "purpose": "Run by the game's own Python 2.4 (under Wine): parse the mod's Python with Python 2.4's compiler package and write its functions, calls and event-handler registrations. Written in Python 2.4. usage: python.exe py24_scan.py <file list> <out dir> file list: one line per module: <name as shown in the map> TAB <path to the .py file> Writes py_functions.tsv (module, name, kind, line), py_calls.tsv (module, caller, name, attribute, line), py_handlers.tsv (module, caller, event, handler, line) for addEventHandler(\"event\", handler) calls, and py_errors.tsv (module, error) for files Python 2.4 itself cannot parse.",
+   "usage": "usage: python.exe py24_scan.py <file list> <out dir>\nfile list: one line per module: <name as shown in the map> TAB <path to the .py file>\nWrites py_functions.tsv (module, name, kind, line), py_calls.tsv (module, caller, name, attribute, line),\npy_handlers.tsv (module, caller, event, handler, line) for addEventHandler(\"event\", handler) calls, and\npy_errors.tsv (module, error) for files Python 2.4 itself cannot parse.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/query.py",
+   "group": "code map",
+   "purpose": "Query the code map (codemap/map/*.tsv).",
+   "usage": "usage: query.py find <regex>              functions whose Scope::name matches\nquery.py callees <function> [depth]  what it calls, as a tree (default depth 1)\nquery.py callers <function> [depth]  who calls it, as a tree\nquery.py path <from> <to>          a shortest call path between two functions\nquery.py rank [n]                  the n functions (default 12) that rank above the most others\nquery.py state <member regex>      every function that writes, then reads, each matching member\n(from map/state.tsv, written by state.py; nothing is left out)\nA function is given as an id, as Scope::name, or as a regex matching exactly one Scope::name.\nVirtual calls are followed into the overriding methods of the object's class and its subclasses.\nrank: function A ranks above B when every call path from outside the DLL into B passes through A (A\ndominates B). Calls from outside enter at every function the exe or Python can call: exported functions,\nfunctions bound for Python, and functions with no caller in the DLL. A function's rank is the number of\nfunctions it dominates; it is shown under the function that dominates it most closely.",
+   "tracked": true,
+   "use_for": "Callers, callees and functions by name in the code map."
+  },
+  {
+   "path": "codemap/tool/render.py",
+   "group": "code map",
+   "purpose": "Render the map (map/*.tsv) as Markdown pages: an overview, the entry points, the Python side, and one outline page per source file.",
+   "usage": "usage: render.py <codemap dir> <source commit> <ctags tsv>",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/requires.py",
+   "group": "code map",
+   "purpose": "What the code requires for a question: the closure of the functions it starts from, with every branch.",
+   "usage": "usage: requires.py \"<question>\" --from F [F ...] [--depth N] [--callers N] [--print N]",
+   "tracked": true,
+   "use_for": "Record the closure of a question before reading DLL source (rules R11); the gate allows reads only inside recorded functions."
+  },
+  {
+   "path": "codemap/tool/state.py",
+   "group": "code map",
+   "purpose": "Map the DLL's shared state: every class member, and every function that reads or writes it.",
+   "usage": "usage: state.py <CvGameCoreDLL source dir> [map dir]\nWrites <map dir>/members.tsv (one row per member) and <map dir>/state.tsv (one row per function, member and kind of\naccess: a function that both reads and writes a member has two rows). Reads functions.tsv, calls.tsv, bases.tsv and overrides.tsv of the map through query.py.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/subsystems.py",
+   "group": "code map",
+   "purpose": "Group the AI classes' state into subsystems by who writes it, and write codemap/subsystems.md.",
+   "usage": "usage: subsystems.py [codemap dir]\nReads map/state.tsv (state.py). The members are those of the AI classes (CLASSES). Two members belong to the\nsame subsystem when one function writes both, directly, outside the lifecycle functions (constructors,\ndestructors, reset, init, uninit, read, write), which write every member and would join them all. A subsystem\nis a connected group under that rule. Every member is listed, with every function that writes it and every\nfunction that reads it (directly, or through an accessor, named after 'via'). Groups are ordered by the number\nof readers outside the group's writers, largest first; nothing is left out. The grouping is mechanical: it\nsays which state moves together, not what the state means. Names for groups are not given.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/systems.py",
+   "group": "code map",
+   "purpose": "Sort every function of the map into a category and a system, and measure each.",
+   "usage": "usage: systems.py [--tsv <out file>]\nReads codemap/map. A function's category comes from its file (first matching rule of CATEGORIES); its system,\nwithin the categories that hold game rules, from its name (first matching rule of SYSTEMS), otherwise from\nits class. Prints, for every category and system: functions, lines, calls out and in (own functions only),\nand the calls between categories. --tsv writes one row per function: id, category, system, name, file.\nThe rules are written out below; they sort by name and file, not by what the code does.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/build.sh",
+   "group": "code map",
+   "purpose": "Rebuild the code map from a checkout of the DLL repository (GitLab rise-of-mankind). usage: build.sh <rise-of-mankind checkout> <base game Python dir> <Python 2.4 dir> <original SDK dir> <XML dir>... base game Python dir: the Python folders the mod's Python falls back to, in the game's order, separated by ':' (Beyond the Sword's, then Civilization IV's): a module the mod does not ship comes from the first Python 2.4 dir: the Windows Python 2.4 the game embeds (python.exe), run under Wine to parse the Python original SDK dir: the CvGameCoreDLL folder of the BTS 3.19 SDK as Firaxis shipped it XML dirs: the XML folders the game falls back to after the mod's, in order (Beyond the Sword's, then Civilization IV's) JOBS (environment): units compiled at once, default 4 Needs: VCTOOLKIT_DIR PSDK_DIR BTS_SDK_DIR WINEPREFIX (toolchain/README.md), llvm-readobj-18, llvm-undname-18, universal-ctags, jq. Writes codemap/map/*.tsv and the pages codemap/*.md, codemap/files/.",
+   "usage": "usage: build.sh <rise-of-mankind checkout> <base game Python dir> <Python 2.4 dir> <original SDK dir> <XML dir>...\nbase game Python dir: the Python folders the mod's Python falls back to, in the game's order, separated by\n':' (Beyond the Sword's, then Civilization IV's): a module the mod does not ship comes from the first\nPython 2.4 dir: the Windows Python 2.4 the game embeds (python.exe), run under Wine to parse the Python\noriginal SDK dir: the CvGameCoreDLL folder of the BTS 3.19 SDK as Firaxis shipped it\nXML dirs: the XML folders the game falls back to after the mod's, in order (Beyond the Sword's, then\nCivilization IV's)\nJOBS (environment): units compiled at once, default 4\nNeeds: VCTOOLKIT_DIR PSDK_DIR BTS_SDK_DIR WINEPREFIX (toolchain/README.md), llvm-readobj-18,\nllvm-undname-18, universal-ctags, jq. Writes codemap/map/*.tsv and the pages codemap/*.md, codemap/files/.",
+   "tracked": true
+  },
+  {
+   "path": "codemap/tool/compile.sh",
+   "group": "code map",
+   "purpose": "Compile every .cpp of the DLL source with the real compiler (Visual C++ Toolkit 2003 under Wine) and keep, per file, the object (.obj) and the assembly listing with source lines (.asm, from /FAs), and the type records of every class in one probe object (codemap_types.obj). These are what the code map is read from; nothing is linked or run. usage: compile.sh <Assets/CvGameCoreDLL dir> <work dir> [jobs] Flags: those of the source's GNUmakefile release target, with the release defines (NDEBUG, FINAL_RELEASE) but /Od /Ob0 instead of /O2: no optimisation and no inlining, so every call written in the source stays a call in the listing. Environment: VCTOOLKIT_DIR PSDK_DIR BTS_SDK_DIR WINEPREFIX (toolchain/README.md).",
+   "usage": "usage: compile.sh <Assets/CvGameCoreDLL dir> <work dir> [jobs]\nFlags: those of the source's GNUmakefile release target, with the release defines (NDEBUG,\nFINAL_RELEASE) but /Od /Ob0 instead of /O2: no optimisation and no inlining, so every call written in\nthe source stays a call in the listing.\nEnvironment: VCTOOLKIT_DIR PSDK_DIR BTS_SDK_DIR WINEPREFIX (toolchain/README.md).",
+   "tracked": true
+  },
+  {
+   "path": "method/check_all.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "Check every document under the document roots (config.json: doc_roots) before a commit.",
+   "usage": "usage: check_all.py            all checks, exit 1 on any error\ncheck_all.py --render   render every template first, then check",
+   "tracked": true,
+   "use_for": "All checks before a commit, including plan/check.py."
+  },
+  {
+   "path": "method/codegate.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "The code map gate: DLL source is read through recorded code map queries, never line by line.",
+   "usage": null,
+   "tracked": false
+  },
+  {
+   "path": "method/docs.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "Render and check analysis documents written as templates (<name>.md.in -> <name>.md).",
+   "usage": "usage: docs.py render <template.md.in>     writes <name>.md next to it\ndocs.py check  <template.md.in>     errors on stderr, exit 1 if any",
+   "tracked": true,
+   "use_for": "Render and check .md.in templates."
+  },
+  {
+   "path": "method/exper.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "Compare two AI variants from independent seeded runs (framework.md, section 7).",
+   "usage": "usage: exper.py <a.txt> <b.txt> [--min-runs 30]     one result per line, one run per seed",
+   "tracked": true,
+   "use_for": "Compare two AI variants from seeded runs (rules R9)."
+  },
+  {
+   "path": "method/figlib.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "Figure registry: every figure an analysis document may state, with what it counts.",
+   "usage": null,
+   "tracked": true,
+   "use_for": "The figure registry every number of an analysis document comes from (rules R8); UNITS lists the allowed units."
+  },
+  {
+   "path": "method/ledger.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "Prediction register, evaluator and commit gate (method/mission/; paths and limits in method/config.json).",
+   "usage": "usage: ledger.py check                 register, history and ledger checks (check_all.py runs this)\nledger.py evaluate              write mission/ledger.json from the register and the evidence\nledger.py commit-msg <file>     commit-msg hook: the staged change against its trailers\nledger.py seeds <P> [n]         the seeds the evidence runs of P must use\nledger.py collect <P> <arm> <seat> <run dir>...   evidence values of harness runs (dirs s<seed>)\nledger.py game <P> <WarLog.log> <name>            evidence value of one logged game\nledger.py external <message file> <file>...       a commit in another repository (GitLab connector)\nledger.py --selftest",
+   "tracked": true,
+   "use_for": "The prediction register and the commit gate (rules R10)."
+  },
+  {
+   "path": "method/patchcheck.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "Refuse source patches that change line endings (fixes/*.patch).",
+   "usage": "usage: patchcheck.py <patch>...     errors on stderr, exit 1 if any\npatchcheck.py --selftest",
+   "tracked": true
+  },
+  {
+   "path": "method/stats.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "The rank-based Welch test without SciPy (framework.md, section 7; Luke, Essentials of Metaheuristics, 11.1.2, after Wineberg and Christensen), so the gate runs on python3 alone.",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "method/variables.py",
+   "group": "method: figures, checks, predictions",
+   "purpose": "The essential (and intermediate) variables of this project: what its predictions are about.",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "method/setup.sh",
+   "group": "method: figures, checks, predictions",
+   "purpose": "Enable the method in this clone; safe to run again. Run by the SessionStart hook in .claude/settings.json, or by hand after a fresh clone: sh method/setup.sh Needs only git and python3. The analysis toolkit (toolchain/analysis/setup.sh) is separate: check_all.py uses it to reproduce registries where their inputs exist on the machine.",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "method/hooks/claude_codemap_gate.py",
+   "group": "method: hooks",
+   "purpose": "Claude Code PreToolUse hook (Read, Grep, Bash, Write, Edit): DLL source is read through the code map.",
+   "usage": null,
+   "tracked": false
+  },
+  {
+   "path": "method/hooks/claude_codemap_stop.py",
+   "group": "method: hooks",
+   "purpose": "Claude Code Stop hook: a turn does not end while a changed document cites DLL source no query covers.",
+   "usage": null,
+   "tracked": false
+  },
+  {
+   "path": "method/hooks/claude_external.py",
+   "group": "method: hooks",
+   "purpose": "Claude Code PreToolUse hook for commits made in another repository through a connector (the GitLab connector's add_commit). Such a commit never passes this repository's git hooks, so it is checked here, before it is made: its message must carry \"Serves: P..\" for open predictions without evidence, on lines neither degenerating nor stalled, whose paths name every file it touches (as config.json \"external_prefix\" + path). A failure blocks the call (exit 2).",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "method/hooks/claude_precommit.py",
+   "group": "method: hooks",
+   "purpose": "Claude Code PreToolUse hook (Bash), before any git commit command:",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "method/hooks/test_codemap_gate.py",
+   "group": "method: hooks",
+   "purpose": "Tests of the code map gate (claude_codemap_gate.py): calls it must refuse, and calls it must let through.",
+   "usage": null,
+   "tracked": false
+  },
+  {
+   "path": "research/ai-warfare/tools/cases.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Decision cases of the human, each with the cues known before it (study/plan.md, section 3).",
+   "usage": "usage: cases.py <game.duckdb> <human id> <out dir> <registry.fig.json>\n(run with ~/.cache/rom-ana/bin/python; the database comes from extract.py)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/check_all.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Moved to method/check_all.py, the method's central folder. This forwarder keeps `import check_all` from this directory, the commands registries recorded, and old command lines working.",
+   "usage": null,
+   "tracked": true,
+   "forwarder": true
+  },
+  {
+   "path": "research/ai-warfare/tools/decisions.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "The human's decisions across logged games, from each game's generated tables.",
+   "usage": "usage: decisions.py <records.json> <games dir> game1:0 game2:2 game3:12 game4:3 > figures.md",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/defines.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Every define in GlobalDefines.xml and GlobalDefinesAlt.xml with its value, the comment above it, and where it is read (string-literal uses in the DLL, GC.getX() accessors, Python). The game's final value is the last file's (SetGlobalDefines order). usage: defines.py <Assets dir> <out.md>",
+   "usage": "usage: defines.py <Assets dir> <out.md>",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/divaudit.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Find integer percentage scalings in the DLL that can truncate a modifier to no effect.",
+   "usage": "usage: divaudit.py <CvGameCoreDLL source dir> [--all]",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/docs.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Moved to method/docs.py, the method's central folder. This forwarder keeps `import docs` from this directory, the commands registries recorded, and old command lines working.",
+   "usage": null,
+   "tracked": true,
+   "forwarder": true
+  },
+  {
+   "path": "research/ai-warfare/tools/exper.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Moved to method/exper.py, the method's central folder. This forwarder keeps `import exper` from this directory, the commands registries recorded, and old command lines working.",
+   "usage": null,
+   "tracked": true,
+   "forwarder": true
+  },
+  {
+   "path": "research/ai-warfare/tools/extract.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Every field of one game's sources into one DuckDB database, with a conservation check.",
+   "usage": "usage: extract.py <WarLog.log> <out.duckdb> [--state state0.json] [--oracle oracle.jsonl] [--records records.json]\n[--enums CvEnums.h] [--probe probe.json]\n[--manifest extract.json]",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/figlib.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Moved to method/figlib.py, the method's central folder. This forwarder keeps `import figlib` from this directory, the commands registries recorded, and old command lines working.",
+   "usage": null,
+   "tracked": true,
+   "forwarder": true
+  },
+  {
+   "path": "research/ai-warfare/tools/gamedata.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Turn one logged game into a fixed set of tables (the same for every game).",
+   "usage": "usage: gamedata.py <WarLog.log> <out dir> --human N --records records.json\n[--state state0.json] [--scenario map.CivBeyondSwordWBSave] [--init init.json]\n[--bbai BBAI.log] [--cuts 50,100,...]",
+   "tracked": true,
+   "use_for": "One logged game into the fixed tables (economy, techs, deals, wars, battles, the human's orders)."
+  },
+  {
+   "path": "research/ai-warfare/tools/growth.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "City growth at the save, computed with the game's own rules for every city.",
+   "usage": "usage: growth.py <registry.fig.json> <records.json> <game.duckdb> ...   (databases with a save dump)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/hmpolicy.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "The human model's policy (toolchain/harness/HarnessHuman.cpp), derived from the logged games.",
+   "usage": "usage: hmpolicy.py <policy out> <registry.fig.json> <records.json> <game.duckdb> ...",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/hmruns.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "The human-model experiment: one row per run, outcomes per arm, tests, and fidelity to the human.",
+   "usage": "usage: hmruns.py extract <campaign dir> <runs.json> <map>=<seat> ...\nhmruns.py report <registry.fig.json> <records.json> <runs.json> <map>=<game.duckdb>:<seat>:<turn> ...\ncampaign dir: one directory per run, <map>-<arm>-s<seed>, holding run.jsonl (harness telemetry, one\nrecord per turn) and done.txt; <map>-<arm>-s<seed>.hm.log beside it for model arms (HarnessHuman.cpp).\nextract reduces each run to the measures below at the turns in TURNS and the model's decision\nturns (hm.log); runs.json is that derived table (no telemetry). report computes the registry from it.\n<turn>: the human's last full turn in that game, where the runs are set against the human.",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/hmwar.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "The human's war decisions, each with the state the human saw (study/model.md).",
+   "usage": "usage: hmwar.py <out dir> <registry.fig.json> <game.duckdb>:<player> [...]\nhmwar.py --selftest\n(run with ~/.cache/rom-ana/bin/python; databases from extract.py, from logs written by the\nwar-log snapshot DLL: lines I L J O. A game without I lines for the player is skipped.)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/ledger.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Moved to method/ledger.py, the method's central folder. This forwarder keeps `import ledger` from this directory, the commands registries recorded, and old command lines working.",
+   "usage": null,
+   "tracked": true,
+   "forwarder": true
+  },
+  {
+   "path": "research/ai-warfare/tools/micro.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "The human's micro-decisions in one game, from its generated tables, the scenario and the save dump.",
+   "usage": "usage: micro.py <game dir> <human id> <scenario.CivBeyondSwordWBSave> <state0.json> <records.json> > micro.md",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/models.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Test models of one human decision class across games (framework.md, section 6).",
+   "usage": "usage: models.py <class> <registry.fig.json> <games dir> game3 game4 ...   (needs cases_<class>.csv)\nrun with ~/.cache/rom-ana/bin/python",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/phases.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Phases of the human's game: an exact segmentation of its per-turn activity.",
+   "usage": "usage: phases.py <registry.fig.json> <game.duckdb> ...   (run with ~/.cache/rom-ana/bin/python)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/production.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Units against buildings completed in the capital and elsewhere, human against AI.",
+   "usage": "usage: production.py <registry.fig.json> <game.duckdb>:<human id> ...\n(run with ~/.cache/rom-ana/bin/python; databases with a save dump)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/q.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Exact SQL over one game's tables (DuckDB), printed compactly.",
+   "usage": "usage: q.py <game dir | game.duckdb> \"<sql>\" [--limit 40]",
+   "tracked": true,
+   "use_for": "Exact SQL over one game's tables."
+  },
+  {
+   "path": "research/ai-warfare/tools/seedmetrics.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "One value per seeded run, from the oracle records of toolchain/analysis/seeds.sh.",
+   "usage": "usage: seedmetrics.py <seeds dir> <metric> [--exclude-player N] > values.txt   (input for exper.py)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/sqlfig.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Declared SQL queries over extract.py databases, as figure tables (tools/figlib.py).",
+   "usage": "usage: sqlfig.py <spec.json> <registry.fig.json> [records=<records.json>] <name>=<game.duckdb> ...\nrun with ~/.cache/rom-ana/bin/python",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/strategy.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Which rule picks the AI the human declares war on: maximum-likelihood strategy classification.",
+   "usage": "usage: strategy.py <registry.fig.json> <game.duckdb> ...   (databases with M lines and a save dump)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/tileyield.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "The exact yield of every worked plot at the save, rebuilt from the XML records and split by source.",
+   "usage": "usage: tileyield.py <registry.fig.json> <records.json> <game.duckdb> ...   (databases with a save dump)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/warstudy.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "The human's wars, one by one: build-up, staging, target choice, assaults and peace.",
+   "usage": "usage: warstudy.py <registry.fig.json> <records.json> <game.duckdb> ...   (games with Y lines)",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/wartables.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "War tables from xmlread.py's records.json (the resolved, loaded RoM XML).",
+   "usage": "usage: wartables.py <records.json> <out.md>",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/workers.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Worker figures for one game, into a figure registry (tools/figlib.py).",
+   "usage": "usage: workers.py <game dir> <human id> <state0.json> <records.json> <CvEnums.h> <out.fig.json>",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/xmlaudit.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Audit RoM's combat-relevant XML: land units (base file and every loaded module), promotions, buildings' defence, combat defines. Reads only. usage: xmlaudit.py <Assets dir> <out.md>",
+   "usage": "usage: xmlaudit.py <Assets dir> <out.md>",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/xmlprofile.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Profile every field of one or more record types from xmlread.py's records.json: records setting it (non-default), and its numeric range or most common values. usage: xmlprofile.py <records.json> <RecordType>...",
+   "usage": "usage: xmlprofile.py <records.json> <RecordType>...",
+   "tracked": true
+  },
+  {
+   "path": "research/ai-warfare/tools/xmlread.py",
+   "group": "game analysis (logged human games)",
+   "purpose": "Read every RoM XML file against its own XDR schema and write typed records.",
+   "usage": "usage: xmlread.py <Assets dir> <out dir>\nwrites <out>/records.json (per record type: resolved records) and <out>/files.json\n(every file: schema, record type, record count, loaded, load position).",
+   "tracked": true,
+   "use_for": "The typed XML records (records.json)."
+  },
+  {
+   "path": "research/ai-warfare/networks/netmodel.py",
+   "group": "network analysis",
+   "purpose": "The resource network of a saved harness state, by the DLL's rules (research/ai-warfare/networks/report.md.in).",
+   "usage": null,
+   "tracked": true,
+   "use_for": "A player's plot groups and the resources that reach them, by the DLL's rules; validated against connectedToCapital and the resource list in every exported state."
+  },
+  {
+   "path": "research/ai-warfare/networks/networks.py",
+   "group": "network analysis",
+   "purpose": "Figures for research/ai-warfare/networks/report.md.in: the resource and trade networks of the g10 line.",
+   "usage": null,
+   "tracked": true,
+   "use_for": "The network figures of the g10 line: single cuts, war cuts, vertex connectivity, rivals, fits."
+  },
+  {
+   "path": "toolchain/analysis/dump.sh",
+   "group": "analysis toolkit",
+   "purpose": "Dump one save with the full state (HARNESS_HISTORY_DIAG) and no turns played. usage: dump.sh <save dir> <out dir> <human player> [harness DLL] [turns, default 0] <save dir>: harness.exe, <name>.init, <name>.game and the game folders (see seeds.sh). The out dir is a hard-linked copy with its own logs/ and, if given, its own DLL. Writes <out dir>/run.jsonl.state0.json (and, after the turns played, run.jsonl.state1.json; every seat, the human's included, played by the AI), and probe.json: the human seat's counterfactual civics and the AIs' tech values. Needs WINEPREFIX (toolchain env.sh).",
+   "usage": "usage: dump.sh <save dir> <out dir> <human player> [harness DLL] [turns, default 0]\n<save dir>: harness.exe, <name>.init, <name>.game and the game folders (see seeds.sh).\nThe out dir is a hard-linked copy with its own logs/ and, if given, its own DLL.\nWrites <out dir>/run.jsonl.state0.json (and, after the turns played, run.jsonl.state1.json; every seat, the human's\nincluded, played by the AI), and probe.json: the human seat's counterfactual civics and the AIs' tech values. Needs WINEPREFIX (toolchain env.sh).",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/analysis/rebuild.sh",
+   "group": "analysis toolkit",
+   "purpose": "Rebuild every derived table and figure of the study, in dependency order, then render and check. usage: rebuild.sh [data dir = ~/.cache/rom-ana/data] data dir: records.json, CvEnums.h, and per game gameN/{WarLog.log, human, [state0.json, probe.json, t1.json, t10.json]} (t1/t10: the state after a harness continuation of 1 and 10 turns from the save, dump.sh with turns) (state0.json from toolchain/analysis/dump.sh). Databases go to ~/.cache/rom-ana/db.",
+   "usage": "usage: rebuild.sh [data dir = ~/.cache/rom-ana/data]\ndata dir: records.json, CvEnums.h, and per game gameN/{WarLog.log, human, [state0.json, probe.json, t1.json, t10.json]}\n(t1/t10: the state after a harness continuation of 1 and 10 turns from the save, dump.sh with turns)\n(state0.json from toolchain/analysis/dump.sh). Databases go to ~/.cache/rom-ana/db.",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/analysis/seeds.sh",
+   "group": "analysis toolkit",
+   "purpose": "Seeded continuations of one save, in parallel (framework.md, section 7). usage: seeds.sh <save dir> <out dir> <turns> <first seed> <last seed> [jobs=4] <save dir> holds harness.exe, CvGameCoreDLL.dll, <name>.init, <name>.game and the game folders. Each seed runs in <out dir>/s<seed>, a hard-linked copy (no extra disk for the inputs), with HARNESS_RESEED=<seed>, HARNESS_ORACLE=oracle.jsonl and HARNESS_HISTORY_DIAG=1; extra HARNESS_* variables in the environment are passed through. Needs WINEPREFIX (toolchain env.sh).",
+   "usage": "usage: seeds.sh <save dir> <out dir> <turns> <first seed> <last seed> [jobs=4]\n<save dir> holds harness.exe, CvGameCoreDLL.dll, <name>.init, <name>.game and the game folders.\nEach seed runs in <out dir>/s<seed>, a hard-linked copy (no extra disk for the inputs), with\nHARNESS_RESEED=<seed>, HARNESS_ORACLE=oracle.jsonl and HARNESS_HISTORY_DIAG=1; extra HARNESS_*\nvariables in the environment are passed through. Needs WINEPREFIX (toolchain env.sh).",
+   "tracked": true
+  },
+  {
+   "path": "toolchain/analysis/setup.sh",
+   "group": "analysis toolkit",
+   "purpose": "Analysis toolkit: Python packages (pinned) in ~/.cache/rom-ana, and command-line tools. Idempotent; run by the SessionStart hook in .claude/settings.json (in the background). Tools: research/ai-warfare/tools/{exper,q,divaudit}.py run with ~/.cache/rom-ana/bin/python.",
+   "usage": null,
+   "tracked": true
+  },
+  {
+   "path": "plan/check.py",
+   "group": "plan",
+   "purpose": "Check the plan folder (plan/*.json) against itself and the repository.",
+   "usage": "usage: check.py              validate; errors on stderr, exit 1 if any\ncheck.py --sync       first rewrite tools.json from the tools' own docstrings (purpose, usage, tracked),\nkeeping the hand-written fields (use_for, note), adding tools the scan finds and dropping\ntools whose file is gone; then validate",
+   "tracked": true,
+   "use_for": "Validate this folder; --sync keeps tools.json equal to the tools' docstrings."
+  },
+  {
+   "path": "plan/digest.py",
+   "group": "plan",
+   "purpose": "The plan's overview, as the hooks print it (.claude/settings.json: SessionStart and UserPromptSubmit).",
+   "usage": "usage: digest.py --full              mission, goals, phases, decision areas, stages, focus, open tasks, what waits on the\nuser, the rules, the uncommitted work, the plan's own check (session start)\ndigest.py --brief             focus, open tasks, what waits on the user, the rules' ids, the check (every prompt)\ndigest.py tools [word...]     the tools whose path, purpose or use_for holds every word (all tools without words)\ndigest.py task <id>           one task with everything recorded for it\ndigest.py facts               the rule facts gathered for the focus, with their sources",
+   "tracked": true,
+   "use_for": "The overview the hooks print: goals, focus, open tasks, what waits on the user, the rules."
+  }
+ ]
+}

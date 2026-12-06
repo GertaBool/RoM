@@ -1,0 +1,37 @@
+{
+  "source": "method/docs/mission.md",
+  "mission": "Make Rise of Mankind's AI opponents competent enough to beat an expert human at Noble (the AI gets no bonuses), while each leader keeps making plausible, personality-driven decisions. Every weakness is found, explained and fixed. War and the economy are both in scope. Ship reliable, documented changes to the RoM DLL on GitLab main.",
+  "benchmark": "The user's logged games, checked decision by decision against the engine's own mathematics. Self-play only checks safety, side effects and turn time; self-play outcomes are not goals.",
+  "done_when": "Every goal below has status 'met'. Until then the plan hooks show this folder at every session start and every prompt.",
+  "goals": [
+    {"id": "G1", "name": "No regressions", "judged_by": "Build with 0 errors and 0 warnings; regression suite; one deterministic game per change; replay identity where behaviour should not change", "status": "open"},
+    {"id": "G2", "name": "Decision quality", "judged_by": "A written rule chain per war decision (data -> mechanics -> correct decision), and a unit test that the code follows it", "status": "open"},
+    {"id": "G3", "name": "Character", "judged_by": "Personality inputs are kept and named in each design note", "status": "open"},
+    {"id": "G4", "name": "Turn time no worse", "judged_by": "Turn time of the deterministic game (essential variable turn_seconds)", "status": "open"},
+    {"id": "G5", "name": "Traceability", "judged_by": "Every change has its facts, rule, tests and provenance: design note, patch, manifest, DLL provenance", "status": "open"},
+    {"id": "G6", "name": "Closing the gap with the expert", "judged_by": "Measured in the user's logged games: hopeless attacks, cities defended against armies they can see, research compared with the human's", "status": "open"}
+  ],
+  "phases": [
+    {"id": "P0", "name": "Knowledge", "output": "The rules of the game", "gate": "Done; maintained as facts change", "status": "done",
+     "evidence": ["research/ai-warfare/xml-knowledge.md", "research/ai-warfare/xml-defines.md", "research/ai-warfare/xml-war-tables.md", "research/ai-warfare/strategy.md", "rulemap/README.md"]},
+    {"id": "P1", "name": "Diagnosis", "output": "For each decision area: what the AI does today (code path) against what the rules make correct; a ranked gap list", "gate": "The user reviews the gap list", "status": "in_progress",
+     "evidence": ["research/ai-warfare/diagnosis-1.md", "research/ai-warfare/networks/report.md"],
+     "note": "Rule-map Stage D item 11 (rule chains per decision area) is the planned route for the rest of P1."},
+    {"id": "P2", "name": "Design", "output": "Per gap, one note: facts -> rule -> decision -> code location -> personality inputs -> tests -> risk", "gate": "The user approves the note", "status": "open"},
+    {"id": "P3", "name": "Build", "output": "The smallest change that closes the gap; behaviour changes behind a switch until verified", "gate": "Suite passes, 0 warnings", "status": "in_progress",
+     "evidence": ["fixes/README.md"], "note": "Patches 0001-0024 exist; 0022, 0023 and 0024 are not on GitLab yet (fixes/README.md)."},
+    {"id": "P4", "name": "Verify", "output": "Unit test of the decision; build; one deterministic game; a scenario only where the rule cannot be unit-tested", "gate": "All pass", "status": "in_progress"},
+    {"id": "P5", "name": "Ship", "output": "GitLab MR; GitHub DLL, patch, manifest, docs", "gate": "Diff on GitLab equals the tested tree", "status": "open"}
+  ],
+  "decision_areas": [
+    {"id": "DA1", "name": "Siege", "scope": "sizing by the bombard arithmetic, no pauses, assault when the walls are down, the stop rule", "status": "open"},
+    {"id": "DA2", "name": "Defence", "scope": "interior-line reserve, striking parked stacks, city ranged strikes", "status": "open"},
+    {"id": "DA3", "name": "War timing and preparation", "scope": "tech windows, upgrades, XP buildings, civics before declaring", "status": "open"},
+    {"id": "DA4", "name": "Campaign rhythm", "scope": "base on captured cities, heal, continue; target distance counted in enemy tiles", "status": "open"},
+    {"id": "DA5", "name": "Formations", "scope": "combined-arms composition, escorts, homogeneous enemy-road stacks", "status": "open"},
+    {"id": "DA6", "name": "Resource denial and raids", "scope": "limited wars and raids for key resources; trade denial through third parties; raids on a developing rival (pillage, captured workers); defence against both", "status": "in_progress",
+     "evidence": ["research/ai-warfare/strategy.md", "research/ai-warfare/networks/report.md"],
+     "note": "The user's ideas (2026-12-06): cut a target's imports through diplomacy with its suppliers plus a coastal blockade; set a developing neighbour back with a small raiding force that pillages and captures workers. To be derived analytically from the game's formulas, for any pair of players, so the AI can use it and defend against it (task 39)."},
+    {"id": "DA7", "name": "IDW as a war aim", "scope": "fight where plots flip, then use the roads gained; pillage also moves influence", "status": "open"}
+  ]
+}

@@ -97,6 +97,13 @@ def main():
         p = reach(args[0], args[1], int(args[2]) if len(args) > 2 else 8)
         print(' -> '.join(p) if p else 'none')
     elif cmd == 'body':
+        # the code map gate (method/codegate.py): a function's lines are shown only once its closure is recorded
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'method'))
+        import codegate
+        unc = [qn(i) for i in ids(args[0]) if i not in codegate.covered()]
+        if unc:
+            sys.exit(f'claims.py body: {unc[0]} lies in no recorded code map query. Record the question first:\n  '
+                     + codegate.query_hint(unc))
         for f, n, l in body(args[0], args[1], int(args[2]) if len(args) > 2 else 0): print(f'{f}:{n}\t{l}')
     else:
         sys.exit(__doc__)

@@ -1,0 +1,387 @@
+{
+ "statuses": {
+  "pending": "defined, not started",
+  "in_progress": "being worked on",
+  "blocked": "waits on something outside the work; blocked_on says what",
+  "done": "finished and checked",
+  "superseded": "replaced by another task or artifact; superseded_by says which"
+ },
+ "focus": [
+  40,
+  36
+ ],
+ "tasks": [
+  {
+   "id": 1,
+   "title": "Combat odds model in Python (combat.py), verified exactly against the game's odds",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/combat.py"
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Army screen: units by role with odds against real enemy units, cost, turns, needs",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/army.py"
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Stacks and ships: groups, slowest mover, cargo, amphibious turns",
+   "group": "seat tooling",
+   "status": "pending",
+   "serves": [
+    "DA5"
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Conquest planner per target city",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/war.py"
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Register, commit, evidence runs for the military tooling (with the pending job and reach fixes)",
+   "group": "seat tooling",
+   "status": "done"
+  },
+  {
+   "id": 6,
+   "title": "Play g10 for conquest to turn 400",
+   "group": "play",
+   "status": "pending",
+   "note": "g10 is a real game: never modified; work on copies only (rules.json U2)."
+  },
+  {
+   "id": 7,
+   "title": "Supervision loop in the harness (autoplay.py) with tests",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/autoplay.py",
+    "toolchain/harness/test_autoplay.py"
+   ]
+  },
+  {
+   "id": 8,
+   "title": "Intelligence age: foreign city defenders remembered with the turn seen",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/memory.py"
+   ]
+  },
+  {
+   "id": 9,
+   "title": "Defence requirement per city",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/army.py"
+   ]
+  },
+  {
+   "id": 10,
+   "title": "Assault forecast (capture probability, expected losses), checked against the game",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/forecast.py"
+   ]
+  },
+  {
+   "id": 11,
+   "title": "Role scores against fieldable rival units, AI_unitValue per role, stack summaries, counter matrix",
+   "group": "seat tooling",
+   "status": "done",
+   "artifacts": [
+    "toolchain/harness/army.py"
+   ]
+  },
+  {
+   "id": 12,
+   "title": "General unit evaluator (choose.py): hammers to do each job, per unit and mix",
+   "group": "seat tooling",
+   "status": "superseded",
+   "superseded_by": "toolchain/harness/units.py (task 37)",
+   "note": "choose.py was set aside, then replaced by units.py; the deletion is staged, units.py is untracked."
+  },
+  {
+   "id": 13,
+   "title": "Rule map Stage A1: member matches checked against code lines",
+   "group": "rule map",
+   "status": "done",
+   "stage": "A1"
+  },
+  {
+   "id": 14,
+   "title": "Rule map Stage A2: completeness without holes",
+   "group": "rule map",
+   "status": "done",
+   "stage": "A2"
+  },
+  {
+   "id": 15,
+   "title": "Rule map Stage A3+A4: AI-only class; zero-valued edges as attributes",
+   "group": "rule map",
+   "status": "done",
+   "stage": "A3"
+  },
+  {
+   "id": 16,
+   "title": "Rule map Stage B5: question list with fields from the code closure of each question's functions",
+   "group": "rule map",
+   "status": "done",
+   "stage": "B5",
+   "artifacts": [
+    "rulemap/questions.tsv",
+    "rulemap/map/answers.tsv"
+   ]
+  },
+  {
+   "id": 17,
+   "title": "Rule map Stage B6: edge families for the fields the questions use, citing the reading function",
+   "group": "rule map",
+   "status": "done",
+   "stage": "B6",
+   "artifacts": [
+    "rulemap/map/families.tsv"
+   ]
+  },
+  {
+   "id": 18,
+   "title": "Value trace: one step through local variables",
+   "group": "rule map",
+   "status": "done"
+  },
+  {
+   "id": 19,
+   "title": "Rule map Stage C checks from the saved states, with coverage",
+   "group": "rule map",
+   "status": "done",
+   "stage": "C7",
+   "artifacts": [
+    "rulemap/tool/check.py"
+   ]
+  },
+  {
+   "id": 20,
+   "title": "Fix remaining rule-map issues (no game run)",
+   "group": "rule map",
+   "status": "done"
+  },
+  {
+   "id": 21,
+   "title": "Test runs with play-main23: t10 resumed, later-era starts, check.py over new states, refine",
+   "group": "rule map",
+   "status": "done"
+  },
+  {
+   "id": 22,
+   "title": "t10d: g10 turn 302 from the turn-300 snapshot",
+   "group": "rule map",
+   "status": "done"
+  },
+  {
+   "id": 23,
+   "title": "Combat scenario: odds for the untested fields",
+   "group": "rule map",
+   "status": "done"
+  },
+  {
+   "id": 24,
+   "title": "Charismatic scenario: readiness at the promotion levels",
+   "group": "rule map",
+   "status": "done"
+  },
+  {
+   "id": 25,
+   "title": "Era-rule scenarios: techs, state religion, civics, farms, colonies",
+   "group": "rule map",
+   "status": "done"
+  },
+  {
+   "id": 26,
+   "title": "Mod defect fixes: crash guards (divide by zero, null water area) and the CarrierUnitAIs tag",
+   "group": "fixes",
+   "status": "done",
+   "serves": [
+    "G1"
+   ],
+   "artifacts": [
+    "fixes/0023-ai-crash-guards.patch",
+    "fixes/0024-carrier-unitai-tag.patch"
+   ]
+  },
+  {
+   "id": 27,
+   "title": "Code map gate: hooks that force code map closure queries before reading DLL source and before stopping with uncited claims",
+   "group": "method",
+   "status": "done",
+   "artifacts": [
+    "method/hooks/claude_codemap_gate.py",
+    "method/hooks/claude_codemap_stop.py",
+    "method/codegate.py"
+   ]
+  },
+  {
+   "id": 28,
+   "title": "Review patches 0023/0024 against the code and their builds",
+   "group": "review",
+   "status": "done"
+  },
+  {
+   "id": 29,
+   "title": "Review the code map gate for holes and false refusals",
+   "group": "review",
+   "status": "done"
+  },
+  {
+   "id": 30,
+   "title": "Review rule map entries written in the session",
+   "group": "review",
+   "status": "done"
+  },
+  {
+   "id": 31,
+   "title": "Review uncommitted harness changes (units.py, HarnessPlay/RoM, engine, Python tools)",
+   "group": "review",
+   "status": "done"
+  },
+  {
+   "id": 32,
+   "title": "Network report: questions, sources, setup",
+   "group": "network report",
+   "status": "done",
+   "serves": [
+    "DA6"
+   ],
+   "artifacts": [
+    "research/ai-warfare/networks/report.md.in"
+   ]
+  },
+  {
+   "id": 33,
+   "title": "Network report: game rules via code map and XML",
+   "group": "network report",
+   "status": "done",
+   "serves": [
+    "DA6"
+   ],
+   "artifacts": [
+    "research/ai-warfare/networks/netmodel.py"
+   ]
+  },
+  {
+   "id": 34,
+   "title": "Network report: model, validation, statistics, registry",
+   "group": "network report",
+   "status": "done",
+   "serves": [
+    "DA6"
+   ],
+   "artifacts": [
+    "research/ai-warfare/networks/networks.py",
+    "research/ai-warfare/networks/networks.fig.json"
+   ]
+  },
+  {
+   "id": 35,
+   "title": "Network report: agency findings, use cases, play, write-up",
+   "group": "network report",
+   "status": "done",
+   "serves": [
+    "DA6"
+   ],
+   "artifacts": [
+    "research/ai-warfare/networks/report.md"
+   ]
+  },
+  {
+   "id": 36,
+   "title": "Rule map Stage D9: query.py with the queries the stage B questions need, then the state layer for ours and each rival",
+   "group": "rule map",
+   "status": "in_progress",
+   "stage": "D9"
+  },
+  {
+   "id": 37,
+   "title": "Rule map Stage D10: screens onto the map, units.py first; each compared with its current output before the switch",
+   "group": "rule map",
+   "status": "pending",
+   "stage": "D10",
+   "depends_on": [
+    36
+   ],
+   "artifacts": [
+    "toolchain/harness/units.py"
+   ]
+  },
+  {
+   "id": 38,
+   "title": "Rule map Stage D11: rule chains for the decision areas (data -> mechanics -> correct decision), for the P1 diagnosis",
+   "group": "rule map",
+   "status": "pending",
+   "stage": "D11",
+   "depends_on": [
+    36
+   ],
+   "serves": [
+    "P1",
+    "G2"
+   ]
+  },
+  {
+   "id": 39,
+   "title": "Decision area 6 rule chain: resource denial and raids, from the user's ideas (trade denial through third parties and blockade; raids that pillage and capture workers), derived analytically for any pair of players, with what the AI does today, then a design note",
+   "group": "decision areas",
+   "status": "in_progress",
+   "stage": "D11",
+   "serves": [
+    "DA6",
+    "P1",
+    "P2",
+    "G2",
+    "G6"
+   ],
+   "note": "Raiders and parameters come out of the records and the tools (units.py, army.fieldable, forecast/combat), never picked by hand. Rule facts gathered so far are in state.json (facts)."
+  },
+  {
+   "id": 40,
+   "title": "Rule map Stage C8: states that exercise the rest (run plan)",
+   "group": "rule map",
+   "status": "in_progress",
+   "stage": "C8",
+   "artifacts": [
+    "rulemap/RUNPLAN.md",
+    "rulemap/DRAFTS.md"
+   ],
+   "note": "User, 2026-12-06: do items 8 and 9 (C8, D9). For a proper test: start a NEW game on a compatible map with the seat's civilization at a start that makes sense; do not continue the earlier games (risk of overfitting on bad or limited data). Map and seat chosen by stated criteria from the data (rules U3), not by hand."
+  },
+  {
+   "id": 41,
+   "title": "Patches 0022, 0023, 0024 onto GitLab main",
+   "group": "fixes",
+   "status": "blocked",
+   "blocked_on": "user decision; not on GitLab yet (fixes/README.md)",
+   "serves": [
+    "P5"
+   ]
+  },
+  {
+   "id": 42,
+   "title": "Commit the uncommitted work (list in state.json working_tree)",
+   "group": "repository",
+   "status": "blocked",
+   "blocked_on": "the user asking for a commit"
+  }
+ ]
+}

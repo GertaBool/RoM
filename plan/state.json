@@ -1,0 +1,138 @@
+{
+ "updated": "2026-12-06",
+ "focus": {
+  "tasks": [
+   40,
+   36
+  ],
+  "what": "Rule-map stage C8 (states that exercise the rules the saved states never reached) through a NEW game on a compatible map with a sensible seat start; then stage D9 (query.py and the state layer).",
+  "next": [
+   "Map: every map the mod ships (PrivateMaps) through wbs2scn.py and check_scenario.py; choose by stated criteria (compatible, not used by earlier games, terrain the untested rules need: rivers, hills, peaks, desert, coast, a second landmass).",
+   "Seat: rank the starts by the game's own start rules where available, else by workable land, food and room per start; state the measure.",
+   "Play the seat with autoplay.py and the screens; states every turn; check.py over the new states; README Checks rewritten from its output; RUNPLAN.md done section replaced.",
+   "D9: rulemap/tool/query.py: can, needs, opens, promotions, counters, field, claim (DESIGN.md section 8), then the state layer (section 7)."
+  ]
+ },
+ "awaiting_user": [
+  {
+   "what": "Review of the drafts for gated code",
+   "where": "rulemap/DRAFTS.md",
+   "task": 40
+  },
+  {
+   "what": "Whether patches 0022-0024 go to GitLab main",
+   "where": "fixes/README.md",
+   "task": 41
+  },
+  {
+   "what": "A request to commit the uncommitted work",
+   "where": "git status; digest.py lists it with the trailer each part needs",
+   "task": 42
+  }
+ ],
+ "working_tree": {
+  "live": "digest.py lists the uncommitted files from git status at the time it runs, grouped by method/ledger.py kind_of.",
+  "trailers": {
+   "method": "Method: <reason> (method/, .claude/, the hooks)",
+   "gated": "Serves: P.. naming a registered prediction (toolchain/, builds/, fixes/, research/ai-warfare/tools/); the user registers predictions",
+   "free": "no trailer"
+  }
+ },
+ "data": [
+  {
+   "what": "The records the game loads (records.json)",
+   "path": "/root/play/records.json"
+  },
+  {
+   "what": "Harness game folders; state files are <game>/play/state.<n>.json. Real games (never modified): g10, g11 and the other game folders. Copies that may be run: t10, t10b, t10c, t10d.",
+   "path": "/root/play"
+  },
+  {
+   "what": "The g10 line's exported states: t10d 300-302, g10 302-304, t10b 304, t10c 303, t10 328-330",
+   "path": "/root/play/g10/play"
+  },
+  {
+   "what": "The user's logged games: tables per game (deals, battles, wars, the human's commands and orders)",
+   "path": "research/ai-warfare/games"
+  },
+  {
+   "what": "DLL source at the code map's commit ede81881b7de (read only through the code map)",
+   "path": "/root/src/rom/Assets/CvGameCoreDLL"
+  },
+  {
+   "what": "The logged games' DuckDB databases (not on this machine at the last check)",
+   "path": "~/.cache/rom-ana/data"
+  }
+ ],
+ "facts": [
+  {
+   "fact": "A resource deal is killed on the turn its exporter has no spare copy (getNumTradeableBonuses < 0) or canTradeNetworkWith fails; no cancellation delay applies.",
+   "source": "CvDeal::verify, CvDeal.cpp:336-384"
+  },
+  {
+   "fact": "canTradeNetworkWith: our capital is connected to the other player's capital; connected means the plot group of either owner holds both.",
+   "source": "CvPlayer::canTradeNetworkWith, CvPlayer.cpp:5805-5819; CvPlot::isConnectedTo, CvPlot.cpp:1195-1198"
+  },
+  {
+   "fact": "A ship on a plunder mission blockades the water plots of its own water area within SHIP_BLOCKADE_RANGE (records: 3) by path distance, for each team its owner is at war with; a third party not at war keeps its network there.",
+   "source": "CvUnit::updatePlunder, CvUnit.cpp:5650-5731; CvPlot::isTradeNetwork, CvPlot.cpp:4059-4082; records Define"
+  },
+  {
+   "fact": "An embargo (TRADE_EMBARGO) makes its signer stop trading with the target team: it kills only the signer's deals with that team that are cancelable and not peace deals, and the target's players remember it (MEMORY_STOPPED_TRADING, MEMORY_HIRED_TRADE_EMBARGO against the buyer).",
+   "source": "CvDeal::startTrade, CvDeal.cpp:940-952; CvPlayer::stopTradingWithTeam, CvPlayer.cpp:5961-5991"
+  },
+  {
+   "fact": "A deal becomes cancelable PEACE_TREATY_LENGTH turns after its initial turn.",
+   "source": "CvDeal::isCancelable and turnsToCancel, CvDeal.cpp:1280-1301"
+  },
+  {
+   "fact": "Pillage removes the improvement (it becomes its ImprovementPillage) or, with no improvement, the route; the gold comes from the Python function doPillageGold; at war, Influence Driven War moves tile influence; the pillage costs the unit one move (MOVE_DENOMINATOR).",
+   "source": "CvUnit::pillage, CvUnit.cpp:5420-5590"
+  },
+  {
+   "fact": "A unit killed with a capturing player becomes that player's unit of its capture type (UnitInfo Capture; the Worker and the Settler capture as UNITCLASS_WORKER).",
+   "source": "CvUnit::kill, CvUnit.cpp:747-767; records UnitInfo"
+  },
+  {
+   "fact": "Build time = (BuildInfo iTime + FeatureTime) x (100 + terrain iBuildModifier)% x game speed iBuildPercent% x start era iBuildPercent%.",
+   "source": "CvPlot::getBuildTime, CvPlot.cpp:2598-2620"
+  },
+  {
+   "fact": "Work rate = UnitInfo iWorkRate x max(10, 100 + worker speed modifier)%, and for an AI player also x max(10, 100 + handicap iAIWorkRateModifier)%; at least 1.",
+   "source": "CvUnit::workRate, CvUnit.cpp:8789-8805; AICivicPolicy::scaledWorkRate, AICivicPolicy.h:144-157"
+  },
+  {
+   "fact": "An improvement's yield change: YieldChange, plus RiverSide, Hills and Irrigated changes where they apply, the route's RouteYieldChanges, the player's and team's improvement yield changes, and ImprovementBonusYield for the plot's resource.",
+   "source": "CvPlot::calculateImprovementYieldChange, CvPlot.cpp:6370-6450"
+  },
+  {
+   "fact": "Improvement upgrade time = ImprovementInfo iUpgradeTime x game speed iImprovementPercent% x start era iImprovementPercent%; progress grows on a worked owned plot (or any owned plot for an improvement allowed outside borders), at a rate set by the player's upgrade rate modifier.",
+   "source": "CvGame::getImprovementUpgradeTime, CvGame.cpp:4391-4403; CvPlot::doImprovementUpgrade, CvPlot.cpp:710-730; AICivicPolicy::improvementUpgradeStep, AICivicPolicy.h:90-108"
+  },
+  {
+   "fact": "Angry population = unhappiness - happiness, kept within 0 and the population; happiness includes the city's bonus good happiness.",
+   "source": "CvCity::angryPopulation, unhappyLevel, happyLevel, CvCity.cpp:5091-5194"
+  },
+  {
+   "fact": "A building's free resources: FreeBonus x iNumFreeBonuses, or the world size's iNumFreeBuildingBonuses when that is -1.",
+   "source": "CvCity::processBuilding, CvCity.cpp:4449-4452; CvGame::getNumFreeBonuses, CvGame.cpp:4257-4266"
+  },
+  {
+   "fact": "AI_pillage considers only enemy plots worked by a city, not in the area's target city, without a visible enemy unit and not already targeted; it divides by path turns + 1. AI_pillageValue reads its neighbour terms around the unit's own position and doubles a bonus-trade improvement's term when it is the owner's only connected source.",
+   "source": "CvUnitAI::AI_pillage, CvUnitAI.cpp:16918-16942; CvUnitAI::AI_pillageValue, CvUnitAI.cpp:23622-23751"
+  },
+  {
+   "fact": "The network model reproduces connectedToCapital and every resource count of the capital's group in all exported states; in the g10 line no single plot cuts a seat city from the capital, and a war with player 18 cuts Pergamon.",
+   "source": "research/ai-warfare/networks/report.md"
+  }
+ ],
+ "open": [
+  "Whether an embargo also blocks new deals with the target (canTradeItem, getTradeDenial), and whether a declaration of war kills deals at once.",
+  "The pillage gold formula (Python doPillageGold) and whether pillage needs moves left (CvUnit::canPillage).",
+  "Whether and when the AI asks third parties for embargoes, and how it protects its workers and last-source improvements.",
+  "The worked radius in RoM, which bounds the plots AI_pillage considers."
+ ],
+ "focus_after": [
+  39
+ ]
+}

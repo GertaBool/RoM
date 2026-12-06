@@ -36,6 +36,10 @@ Hard rules (details in the protocol):
     the `commit-msg` hook). A commit to code, tools, builds or patches carries `Serves: P..` naming a
     registered prediction (`method/mission/register.json`, append-only) on an essential
     variable, made before its evidence; changes to the checks carry `Method: <reason>`.
+11. **Source through the code map.** Before reading or citing DLL source, record the closure of the
+    question with `codemap/tool/requires.py` and read its listing; find text with
+    `codemap/tool/locate.py`, not grep. Hooks refuse reads and turn ends that skip it, and
+    `method/check_all.py` refuses the commit (`method/README.md`, "The code map gate").
 
 Everything the checks and the gate need is in `method/` (see `method/README.md`); a new session or
 clone enables it with `sh method/setup.sh` (the SessionStart hook runs it).

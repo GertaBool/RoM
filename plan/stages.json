@@ -1,0 +1,100 @@
+{
+ "source": "rulemap/DESIGN.md",
+ "what": "The rule map: the game's rules as nodes and edges, every field tied to the DLL member it fills and the code that reads it. Its stages lead to Stage D, where it is used for the play screens and the decision areas' rule chains (P1 diagnosis).",
+ "stages": [
+  {
+   "id": "A",
+   "name": "Make what is built trustworthy",
+   "status": "done",
+   "items": [
+    {
+     "id": "A1",
+     "name": "Member matches checked against the code",
+     "status": "done",
+     "task": 13
+    },
+    {
+     "id": "A2",
+     "name": "Completeness without holes",
+     "status": "done",
+     "task": 14
+    },
+    {
+     "id": "A3",
+     "name": "AI-only fields apart",
+     "status": "done",
+     "task": 15
+    },
+    {
+     "id": "A4",
+     "name": "Zero-valued edges kept as attributes",
+     "status": "done",
+     "task": 15
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "name": "The questions, each with its source",
+   "status": "done",
+   "items": [
+    {
+     "id": "B5",
+     "name": "Question list per decision area and play screen (rulemap/questions.tsv)",
+     "status": "done",
+     "task": 16
+    },
+    {
+     "id": "B6",
+     "name": "Edge families for the fields those questions use",
+     "status": "done",
+     "task": 17
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "name": "Hold those parts to the game",
+   "status": "in_progress",
+   "items": [
+    {
+     "id": "C7",
+     "name": "Checks from the saved states (rulemap/tool/check.py)",
+     "status": "done",
+     "task": 19
+    },
+    {
+     "id": "C8",
+     "name": "States that exercise the rest: run plan RUNPLAN.md, export additions in DRAFTS.md",
+     "status": "in_progress",
+     "task": 40
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "name": "Use it",
+   "status": "in_progress",
+   "items": [
+    {
+     "id": "D9",
+     "name": "query.py with the queries the stage B questions need (can, needs, opens, promotions, counters), then the state layer for ours and each rival",
+     "status": "in_progress",
+     "task": 36
+    },
+    {
+     "id": "D10",
+     "name": "Screens onto the map one at a time, units.py first, then army, reach, picture, operations; each compared with its current output",
+     "status": "open",
+     "task": 37
+    },
+    {
+     "id": "D11",
+     "name": "Rule chains for the decision areas (data -> mechanics -> correct decision), every link citing edge, field, member and reader",
+     "status": "open",
+     "task": 38
+    }
+   ]
+  }
+ ]
+}

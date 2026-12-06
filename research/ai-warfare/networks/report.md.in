@@ -1,0 +1,421 @@
+<!-- registry: networks.fig.json as n -->
+# Resource and trade networks: what the game does, what the agencies offer, and what the AI could do with it
+
+Method: `method/docs/data-protocol.md`. Every number below comes from `networks.fig.json`, written by
+`networks.py` from the harness state files of the g10 line, `records.json` and the human's command logs. The network
+rules are in `netmodel.py`; each is cited to the DLL source through the code map (map commit `ede81881b7de`). Facts
+come first (section 1 to section 7). Readings come in section 8, each with the facts it rests on and what would
+contradict it. The research on agency and open-source tools is in section 9; the uses for the AI, the optimisations
+and how I would play are in section 10 to section 12. Unknowns are marked *open* and collected in section 13.
+
+## 1. Questions and their sources
+
+| Question | Source |
+|---|---|
+| Which plots carry a player's resources, and which links join them? | DLL: `CvPlot::isTradeNetwork`, `isBonusNetwork`, `isTradeNetworkConnected`, read through the code map (section 3) |
+| Does a model of those rules reproduce the game? | The state files: each city's `connectedToCapital` and the player's resource list `me.bonuses` (section 4) |
+| Which single plot, route or improvement, if lost, cuts a city or a resource from the capital? | The validated model on the state files (section 5) |
+| Which war with a third player would cut the network? | The same, with all of that player's plots removed (`isTradeNetwork` is false at war) |
+| How many plots must be lost before each city is cut? | Max flow on the model's graph (Menger's theorem) |
+| What do the rivals' networks look like, as far as the seat can see? | The model run for each rival over the revealed plots, with each rival's own war list |
+| How does the AI choose what to pillage? | DLL: `CvUnitAI::AI_pillage`, `AI_pillageValue` (section 3.4) |
+| How often does the human pillage, plunder or build routes? | `games/game*/human_commands.csv` (section 5.6) |
+| What have intelligence agencies and open-source investigators published for graphing resource and logistics networks? | Their code repositories and papers, and the operations-research literature (section 9) |
+
+No question needed a new DLL build. The state files were already exported; the model and the analysis are Python.
+
+## 2. Setup
+
+- **Game:** the harness game g10 and its copies: `t10d` replays it from its own snapshot, `t10` is a copy resumed
+  further. State files: {{n.n_states}} (turns {{n.turn_first}} to {{n.turn_last}}). The real games were only read.
+- **Settings:** {{n.world}}, {{n.speed}}, {{n.handicap}}; options {{n.options}}.
+- **Map:** {{n.map_plots}} plots, of which the seat had revealed {{n.plots_map_304}} at turn `304` and
+  {{n.plots_map}} at turn `330`. Plots never revealed are not in the state files.
+- **Seat:** player {{n.seat}}, capital {{n.capital}}, {{n.cities_last}} cities at turn `330`. At war with player
+  {{n.war_with_304}} at turn `304` and with player {{n.war_with}} at turn `330`.
+
+## 3. The game's rules
+
+### 3.1 Which plots carry the network
+
+For a team, a plot carries the trade network (`CvPlot::isTradeNetwork`, `CvPlot.cpp:4059-4082`) unless
+
+- the team is at war with the plot's owner,
+- an enemy ship blockades the plot,
+- the plot is impassable (a peak, or impassable terrain or feature: `CvPlot::isImpassable`, `CvPlot.cpp:4207-4217`)
+  and is not a river the team can trade along, or
+- the plot is unowned and the team has not revealed it.
+
+If none of these holds, the plot carries the network if it is a bonus network plot (`CvPlot::isBonusNetwork`,
+`CvPlot.cpp:4036-4051`): it has a route, or it is a river network plot (`isRiverNetwork`, `CvPlot.cpp:3994-4006`: a
+river, and the team has river trade or owns the plot), or it is network terrain (`isNetworkTerrain`,
+`CvPlot.cpp:4017-4026`: the team's techs open the terrain to trade, or it is water the team owns). River trade and
+terrain trade come from techs (`CvTeam::processTech`, `CvTeam.cpp:6886-6897`; TechInfo `bRiverTrade`,
+`TerrainTrades`). In the records, TECH_SAILING opens rivers and coast, TECH_NAVIGATION opens ocean.
+
+### 3.2 Which neighbours are linked
+
+`CvPlot::isTradeNetworkConnected` (`CvPlot.cpp:4090-4164`) links two adjacent plots when both have routes; when one
+is the team's city and the other is network terrain; when both are network terrain; and through a river connection
+(`CvPlot::isRiverConnection`, `CvPlot.cpp:1724-1756`) between river plots or between a river plot and network terrain.
+The plot groups are the connected sets these links make (`CvPlot::updatePlotGroup`, `CvPlot.cpp:7096-7175`).
+
+### 3.3 How resources reach a city
+
+- A resource counts in the group of its plot's owner (`CvPlot::updatePlotGroupBonus`, `CvPlot.cpp:1281-1323`) when the
+  owner has the resource's TechCityTrade, the plot is a city or carries an improvement that trades the resource
+  (ImprovementInfo `BonusTypeStructs`, `bBonusTrade`), and the plot is a bonus network plot.
+- A city's buildings add free resources (`CvCity::processBuilding`, `CvCity.cpp:4449-4452`): the building's FreeBonus,
+  times `CvGame::getNumFreeBonuses` (`CvGame.cpp:4257-4266`), which is the building's `iNumFreeBonuses`, or the world
+  size's `iNumFreeBuildingBonuses` ({{n.free_world}} here) when that is `-1`.
+- The player's resource list is the capital's group (`CvPlayer::getNumAvailableBonuses`, `CvPlayer.cpp:5826-5833`);
+  a city trains with what its own group holds (`CvPlot::canTrain` calls `pCity->hasBonus`, `CvPlot.cpp:10418-10431`).
+- A ship on a plunder mission blockades the water plots of its own water area within `SHIP_BLOCKADE_RANGE`
+  ({{n.blockade_range}} in the records) by path distance, for every team it is at war with
+  (`CvUnit::updatePlunder`, `CvUnit.cpp:5650-5731`), and the game then recomputes the plot groups.
+
+### 3.4 How the AI chooses what to pillage
+
+- `CvUnitAI::AI_pillage` (`CvUnitAI.cpp:16918-16942`) looks at every plot of the map, but only at enemy-owned plots
+  worked by a city (`getWorkingCity() != NULL`), never in the city the area's attack targets, never with a visible
+  enemy unit, and not if another of its groups already goes there. It divides the value by `iPathTurns + 1`.
+- `CvUnitAI::AI_pillageValue` (`CvUnitAI.cpp:23622-23751`):
+  - a route plot: `iValue++`, plus `iBonusValue * 4` for a resource on the plot (`iBonusValue` is the owner's
+    `AI_bonusVal`);
+  - `+= 10` for each adjacent city and `+= 2` for each adjacent land plot without a route, with the neighbours
+    taken around the *unit's* position (`plotDirection(getX_INLINE(), getY_INLINE(), …)`, `CvUnitAI.cpp:23679-23697`),
+    not around the candidate plot, so these terms add the same amount to every candidate;
+  - an improvement on a worked plot: its yield changes weighted `* 5` (food), `* 4` (production) and `* 3`
+    (commerce), plus its pillage gold, plus `iBonusValue * 4` if it trades the resource, and that term `*= 2` when the
+    plot is connected to the owner's capital and is the only connected source of that resource
+    (`getPlotGroupConnectedBonus == 1`, `CvUnitAI.cpp:23741`).
+- So the AI knows when an improvement is the last source of a resource. It does not know when a route plot is the
+  last link between two parts of a network. It never considers route plots outside every city's worked radius,
+  which is where the links between cities often run.
+
+## 4. The model and its check
+
+`netmodel.py` applies section 3.1 to section 3.3 to a state file. It takes blockades as none (the state files do
+not record them) and a fort-like improvement (`bActsAsCity`) as a city of its plot's team. The check compares, in
+every state file with cities, each city's `connectedToCapital` with the model's groups, and the count of each
+resource type in the capital's group with the game's list.
+
+{{table:n.validation}}
+
+Cities agreeing: {{n.val_city_ok}} of {{n.val_city_n}}. Resource counts equal: {{n.val_res_ok}} of
+{{n.val_res_n}}, over {{n.val_states}} states. Pairs of plots where the link test differs by direction:
+{{n.asym}}, so the network is an undirected graph.
+
+## 5. Description
+
+### 5.1 The seat's network, by turn
+
+{{table:n.seat_plots}}
+
+{{table:n.seat_links}}
+
+The groups outside the capital's are small sets of owned water or river plots that touch nothing else:
+{{n.groups_304}} groups in all at turn `304`, {{n.groups_last}} at turn `330`.
+
+### 5.2 Resources, and what single cuts take away
+
+{{table:n.seat_res}}
+
+{{table:n.base_last}}
+
+{{effects:n.base_last}}
+
+### 5.3 Every single cut that costs a city or a resource
+
+A *plot* cut takes the plot out of the network: a blockade of a water plot, a plot passing to an enemy, or a city
+taken. A *route* cut is a pillaged route. An *improvement* cut is a pillaged improvement. Only articulation plots
+(plots whose removal splits the graph) can cut anything as plot cuts; the table lists those that cut a city or a
+resource type. Turn `304`, during the war with player {{n.war_with_304}}:
+
+{{table:n.cuts_304}}
+
+Turn `330`:
+
+{{table:n.cuts_last}}
+
+{{table:n.cutres_last}}
+
+{{effects:n.cutres_last}}
+
+Water plots whose blockade alone cuts something: {{n.water_cut_304}} at turn `304`, {{n.water_cut_last}} at turn
+`330`. Route plots whose pillage alone cuts something: {{n.route_cut_304}} of {{n.route_plots_304}} at turn `304`,
+{{n.route_cut_last}} of {{n.route_plots_last}} at turn `330`. Improvements that are the only source of their type:
+{{n.imp_cut_304}} and {{n.imp_cut_last}}. No single cut at either turn takes a resource that a unit the seat's
+cities can train needs.
+
+### 5.4 Wars with third players
+
+A war removes all of that player's plots from the seat's network. Turn `304`:
+
+{{table:n.wars_304}}
+
+Turn `330`:
+
+{{table:n.wars_last}}
+
+A war with player {{n.war_cut_players_last}} cuts {{n.war_cut_cities_last}} from the capital at both turns. No single
+plot of that player is an articulation plot; the cut needs all of them.
+
+### 5.5 How many plots must fall before each city is cut
+
+The fewest plots whose loss cuts a city from the capital (vertex connectivity, by max flow), with one smallest set:
+
+{{table:n.kappa_304}}
+
+{{table:n.kappa_last}}
+
+The least is {{n.kappa_min_last}} ({{n.kappa_min_city_last}}), the most {{n.kappa_max_last}}. No city is cut by
+one plot at turn `304` ({{n.kappa1_304}}) or turn `330` ({{n.kappa1_last}}).
+
+### 5.6 The rivals, as far as the seat can see
+
+Each rival's network over the plots the seat has revealed, with its own war list from the state
+(`players[].warsWithTeams`). The main group is the one holding most of the rival's known cities.
+
+{{table:n.rivalcities_304}}
+
+{{table:n.rivals_304}}
+
+{{table:n.rivalcities_330}}
+
+{{table:n.rivals_330}}
+
+Rivals with a known city at turn `330`: {{n.rival_n_last}}, with {{n.rival_known_last}} known cities. Articulation
+plots that cut a known rival city from its others: {{n.rival_cut_aps_last}}. The main groups of most rivals share the
+same coastal plots: with coast trade every sea-going player's network runs along the same coast.
+
+The enemy's resources with a single source in its main group, as last seen:
+
+{{table:n.enemy_17_304}}
+
+{{effects:n.enemy_17_304}}
+
+{{table:n.enemy_17_330}}
+
+{{effects:n.enemy_17_330}}
+
+### 5.7 The human's network orders
+
+{{table:n.human}}
+
+Over the logged games with command files: pillage orders {{n.human_pillage}}, plunder orders {{n.human_plunder}}, route orders
+{{n.human_route_to}}, sea patrol orders {{n.human_seapatrol}}, of {{n.human_missions}} mission orders.
+
+## 6. Statistics and fits
+
+### 6.1 Distributions
+
+Links per plot of the capital's group:
+
+{{table:n.deg_304}}
+
+{{table:n.deg_last}}
+
+Plots each articulation plot separates from the capital:
+
+{{table:n.apsize_304}}
+
+{{table:n.apsize_last}}
+
+### 6.2 Least-squares fits
+
+{{table:n.fits}}
+
+Correlation of separated plots with steps from the capital, over the articulation plots at turn `330`:
+{{n.r_sep_steps}}. Each polynomial was fitted by the normal equations; the adjusted R squared charges each added
+term. The turn fits have only two clusters of turns (`300`-`304` and `328`-`330`), and the rival fits use cases that
+share most of their plots; section 8 reads them with that in mind.
+
+## 7. Cost of the computations
+
+| Task | Method | Cost |
+|---|---|---|
+| Plot groups | Breadth-first search | O(V + E) |
+| Articulation plots and bridges | Hopcroft-Tarjan, iterative | O(V + E) |
+| Every single route cut, brute force | A search per route plot | O(R (V + E)) |
+| Every single route cut, exact and faster | Tarjan, then a search only for route plots that are articulation plots, end a bridge, or hold a resource | O(V + E) plus O(C (V + E)) for C candidates |
+| Fewest plots to cut a city | Max flow on split plots (Menger) | O(k (V + E)) for connectivity k |
+| Cut sets of size k | Enumeration | O(V^k (V + E)) |
+| Best set of cuts under a budget (network interdiction) | Mixed-integer programming | NP-hard in general (Wood, `1993`) |
+
+Counted operations (plot and link visits) for the route-cut scans:
+
+{{table:n.times}}
+
+Both scans give the same cuts in every state: {{n.agree_all}}. At turn `330` the faster scan costs
+{{n.fast_share_last}} of the brute force. The brute force's operations fit O(R (V + E)) over {{n.n_time_states}}
+states (the fits table); the quadratic term adds nothing to the adjusted R squared. The whole analysis runs in
+seconds in plain Python on a map of this size.
+
+## 8. Readings
+
+1. **The seat's network is robust to single cuts, and its weak points are improvements, not links.** Facts: no
+   city is cut by one plot at either turn (section 5.5); no water plot's blockade cuts anything (section 5.3); the
+   single cuts that cost something are improvements that are the last source of their type, a city plot whose
+   capture strands a resource behind it, and at turn `304` a route plot whose pillage drops the resource on that same plot
+   (section 5.3). Rivers and coast carry most links, and neither can be pillaged. Contradiction: a state where an
+   enemy unit pillages a route and a city loses `connectedToCapital`.
+2. **The real threat to the network is diplomatic.** Facts: a war with player {{n.war_cut_players_last}} cuts
+   {{n.war_cut_cities_last}} and resources at both turns, though no single plot of that player does (section 5.4);
+   the city with the least connectivity is the same city (section 5.5). Contradiction: a state at war with that player
+   where the city stays connected, which would mean a path the model misses.
+3. **The AI's pillage choice cannot see network cuts, but in this game few exist.** Facts: section 3.4 (no
+   connectivity term for routes; neighbour terms read at the unit's own position; only worked plots); section 5.3 and
+   section 5.6 (few cut points on either side). So a cut-aware pillage value would change few choices against this
+   map's networks. It would matter more on maps with long road-only corridors. Contradiction: harness runs where a
+   cut-aware value changes many pillage targets.
+4. **What the AI already values, the last source of a resource, is where the cuts are.** Facts: the improvement
+   term doubles when the plot is the only connected source (`CvUnitAI.cpp:23741`); the seat's and the enemy's single
+   cuts are mostly single-source improvements (section 5.3, section 5.6). Contradiction: AI pillage orders logged in
+   runs that skip such plots when they are in reach.
+5. **The fits say little beyond the clusters.** Facts: the turn fits rest on two clusters of turns, so their high R
+   squared measures the difference between the clusters, not a trend; the articulation count falls as the network
+   grows, consistent with roads built between turn `304` and turn `328` closing loops (section 5.1: more route
+   plots, fewer articulation plots); separated plots hardly
+   depend on steps from the capital (adjusted R squared in the fits table). The run-cost fit is the one that holds:
+   operations follow R (V + E). Contradiction: more turns between the clusters that bend the curve.
+6. **The rivals' picture is partial and should be read as a lower bound on what the seat could know.** Facts: the
+   seat had revealed {{n.plots_map}} of {{n.map_plots}} plots at turn `330`; rivals' main groups mostly share the
+   same coastal plots (section 5.6). An earlier roads-only count had found single plots cutting rival cities; with
+   rivers and coast included, none remain among the revealed plots ({{n.rival_cut_aps_last}}). Contradiction: a
+   rival city that loses its connection when one plot changes hands.
+7. **The human hardly uses network warfare.** Facts: section 5.7. Pillage and plunder orders are rare against
+   route and patrol orders. So beating the human does not require defending against it; it may offer a gap the AI
+   could use if the human's networks have cut points. *Open:* the human's networks in those games (no map exports
+   exist for them).
+
+## 9. Agency and open-source findings, and where they meet the game
+
+### 9.1 What exists
+
+| Source | What it is | What it does with networks | Meets the game? |
+|---|---|---|---|
+| NSA LemonGraph | A Python graph engine on LMDB (released `2018`) | Stores and queries graphs of entities and links | A plain dict does the same at this size |
+| NSA DataWave, Accumulo, Timely | Ingest, a sorted key-value store, a time-series store | Index and query very large record sets | No: the map is small |
+| NSA NiFi, Emissary | Data-flow and workflow frameworks | Move and route data between processors | No |
+| GCHQ Gaffer | A graph database on Accumulo with access control (archived; last major version `2.0`, `2023`) | Stores large typed graphs, summarises edges | The idea of typed edges with summaries fits (route, river, coast links); the software does not |
+| CIA | No official open-source code found | | |
+| OCCRP Aleph (and its forks), FollowTheMoney, OpenSanctions nomenklatura | Investigative data platforms and an entity model | Link people, companies and money; match duplicate entities | The entity model is a schema for "who owns what"; the game's plots and owners are already exact |
+| C4ADS | Nothing found | | |
+| Network interdiction (Wood, `1993`) | Mathematics | Which links an attacker with a budget should cut to hurt a flow most | Yes: pillage and blockade are interdiction |
+| Defender-attacker-defender (Brown, Carlyle, Salmerón, Wood, `2006`); defender-attacker-operator (Brown and Craparo, `2023`) | Mathematics (Naval Postgraduate School) | What to protect, given that an attacker then cuts the best remaining links and the defender reroutes | Yes: where to station defenders and build redundant roads |
+| Contested Logistics (arXiv `2408.13057`, GameSec `2024`) | A game between a logistics planner and an interdictor, solved by double oracle | Plans that hold up when the opponent's cuts are modelled | Yes, as a model for planning troop and resource paths under raids |
+| Pyomo network interdiction example; PAO (Sandia) | Solvers | Bilevel and interdiction programs | Usable offline; not needed at this size |
+| CARVER (US Army Special Forces; CARVER plus Shock for food defence) | A target-ranking checklist | Criticality, accessibility, recuperability, vulnerability, effect, recognisability | Each factor maps to a computable term (section 10) |
+| Influence maps and influence graphs (game AI literature); sneak-attack path planning (real-time strategy research) | Game-AI methods | Spread of control over a map; paths that avoid detection | Yes: frontier and raid planning |
+
+### 9.2 The intersections
+
+- **Interdiction is pillage, blockade and war.** The game's three ways to cut a network are exactly the three
+  operations of interdiction models: remove a link (pillage a route), remove a node (blockade a water plot, take a
+  plot or a city), remove a set (a war with the owner of the plots). Section 5 measures them all.
+- **Defender-attacker-defender is road building and garrisons.** The defender's first move is to add links (roads
+  that close loops) and protect nodes; the attacker cuts; the defender reroutes. Section 5.1 shows the seat's network
+  losing articulation plots between the two clusters of turns as roads closed loops.
+- **Menger's theorem is the measure the AI lacks.** The fewest plots to cut a city (section 5.5) is the number a
+  defender should raise and an attacker should look for. It costs one max flow per city.
+- **Typed graphs (Gaffer) and entity models (FollowTheMoney) are the data model, not the analysis.** Their
+  lesson for the game is to keep link types (route, river, coast, city) and their owners, which `netmodel.py` does.
+- **CARVER is a scoring sheet a computed value already answers:** criticality is what a cut costs (section 5.3),
+  accessibility is path turns (the AI already divides by them), recuperability is the turns to rebuild an improvement
+  or a route, vulnerability is the defenders on the plot, effect is the cities and resources cut, recognisability is
+  whether the plot is revealed.
+- **Pattern-of-life analysis is the intelligence memory the harness already keeps** (foreign city defenders with
+  the turn seen). Applied to networks, it is the last-seen route, improvement and owner of each plot, which the state
+  files carry.
+
+## 10. Uses for the in-game AI
+
+Realistic uses first, then speculative ones. Each names the rule it uses and what it needs. None is built; each
+would need a registered prediction and the experiment of `method/docs/framework.md` (section 7).
+
+1. **Pillage by cut value.** Add to `AI_pillageValue` the resources and cities a route cut would disconnect, computed
+   from the plot groups the game already keeps. Fix the neighbour terms to read around the candidate plot. Consider
+   plots outside the worked radius when they are articulation plots. Cost: one Tarjan pass per enemy per turn.
+2. **Defence of articulation plots.** Garrison or road-loop the plots and cities with the least connectivity
+   (section 5.5). The AI's city defence counts threats; it could add the cost of the city being cut.
+3. **Blockade targeting.** Choose the plunder station whose blockade range removes the most enemy water links in
+   the enemy's network, by the same cut test over water plots in range.
+4. **War cost from network dependence.** Before declaring war, compute what the war removes from the AI's own
+   network (section 5.4). A war with a neighbour whose plots carry the AI's links costs cities and resources at once.
+5. **Road building for redundancy.** Workers' route choice could favour the routes that raise the least city
+   connectivity, the defender's first move in defender-attacker-defender.
+6. **Site selection.** Prefer city sites that join the existing network by more than one path (rivers, coast and
+   roads together).
+7. **Resource leverage in trade.** A resource whose only source can be cut is worth less in a deal; one the AI can
+   cut from a rival is leverage.
+8. **Reserves placed by graph centre.** Station mobile defenders at the plots that minimise the worst path time to
+   the articulation plots and cities with the least connectivity (a k-centre problem on the network graph).
+9. **Tech choice by network effect.** TECH_SAILING and TECH_NAVIGATION open river, coast and ocean trade (section 3.1);
+   the change in connectivity and resources they bring is computable before research.
+10. **Speculative: an interdiction planner.** Solve the budgeted interdiction program over an enemy's network for
+    a raiding force, or the double-oracle game of Contested Logistics for the AI's own supply under raids.
+11. **Speculative: a fused enemy picture.** Combine last-seen plots, foreign city defenders and unit sightings into
+    one graph with ages, and plan raids on the plots whose last sighting is oldest and least defended.
+12. **Speculative: diplomacy by network.** A graph of which players' plots carry which others' links; peace with
+    players whose plots carry the AI's links, wars on players whose links the AI's plots carry.
+
+## 11. Optimisations
+
+- Compute articulation plots and bridges once per player per turn (Tarjan); test only the candidates (section 7).
+- The game recomputes plot groups when a plot changes; an incremental cut test can reuse those groups and recompute
+  only the component that held the changed plot.
+- Cache each city's connectivity and recompute it only when a plot in its smallest cut changes.
+- Keep the analysis read-only and outside the turn loop until a prediction shows a gain worth the time
+  (`turn_seconds` is an essential variable).
+
+## 12. How I would play this position
+
+- **Hold the diplomatic cut.** Stay at peace with player {{n.war_cut_players_last}}, whose plots carry the links to
+  {{n.war_cut_cities_last}}, or build the road loop that frees the city from those plots before any war with that
+  player (section 5.4 and section 5.5).
+- **Protect the last sources.** Put a defender or a second source behind each improvement that is the only source of
+  its type (section 5.3), starting with the ones nearest the front with player {{n.war_with}}.
+- **Raid the enemy's last sources.** The enemy's single-source improvements (section 5.6) are pillage targets worth
+  more than any of its routes; take the ones within reach of the front first, and expect them to be rebuilt.
+- **Do not spend units on blockades or road cuts here.** No single water plot or route of either side cuts a city
+  (section 5.3, section 5.6); ships are worth more escorting or bombarding.
+- **Watch the human's map for corridors.** The human rarely pillages (section 5.7); where the human's cities hang on
+  single links, the AI's raids would cost the human more than the human's raids cost the AI.
+
+## 13. Open
+
+- Whether base BtS has the same neighbour lines in `AI_pillageValue` (the gate keeps the base source out of reach).
+- How often the AI pillages in the harness runs (no log line records it).
+- Blockades: the state files do not record them; the model takes none.
+- Plots never revealed: rivals' networks are measured only over revealed plots.
+- Cities' free resources for rivals: their buildings are not in the state, so rivals' counts leave them out.
+- Rival-to-rival wars beyond `warsWithTeams`, and whether those lists are complete for players the seat has not met.
+- The human's networks in the logged games: no map exports exist for them.
+- The worked radius in RoM, which bounds the plots `AI_pillage` considers.
+
+## 14. Sources
+
+- NSA: [code.nsa.gov](https://code.nsa.gov), [NSA on GitHub](https://github.com/nationalsecurityagency),
+  [NSA open-source booklet](https://www.nsa.gov/what-we-do/research/technology-transfer/assets/files/oss_booklet.pdf),
+  [NiFi release](https://www.nsa.gov/Research/Technology-Transfer-Program/Success-Stories/Article/3306190/nsa-releases-niagarafiles-to-open-source-software).
+- LemonGraph: [Simon Willison](https://simonwillison.net/2018/Jun/22/lemongraph/),
+  [Ayende's code review](https://ayende.net/blog/184066-C/reading-the-nsas-codebase-lemongraph-review-part-i-storing-nodes).
+- GCHQ Gaffer: [repository](https://www.github.com/gchq/Gaffer),
+  [Help Net Security](https://www.helpnetsecurity.com/2015/12/15/gchq-open-sources-gaffer-a-data-collection-and-mining-framework/).
+- OCCRP: [Aleph](https://docs.aleph.occrp.org/about),
+  [Aleph Pro announcement](https://occrp.org/en/announcement/occrp-announces-a-new-chapter-for-its-investigative-data-platform-aleph-pro),
+  [FollowTheMoney](https://knowledge.iadb.org/en/code-development/open-source-solutions/followthemoney).
+- Brown, Carlyle, Salmerón and Wood, *Defending Critical Infrastructure*, Interfaces (`2006`):
+  [PDF](https://faculty.nps.edu/jsalmero/docs/2006_INTERFACES.pdf). Brown and Craparo, *Implementing
+  Defender-Attacker-Operator* (`2023`): [PDF](https://faculty.nps.edu/gbrown/docs/Brown-ImplementingDefenderAttackerOperatorDAO-2023.pdf).
+  [NPS Center for Infrastructure Defense](https://nps.edu/web/cid/peer-reviewed-research).
+- Wood, *Deterministic network interdiction*, Mathematical and Computer Modelling (`1993`).
+- *Contested Logistics* (arXiv `2408.13057`): [PDF](https://arxiv.org/pdf/2408.13057).
+- Solvers: [Pyomo network interdiction](https://www.github.com/Pyomo/PyomoGallery/wiki/Network-Interdiction),
+  [PAO](https://www.github.com/whart222/pao).
+- CARVER: [overview](https://en.wikipedia.org/wiki/CARVER_matrix),
+  [FDA CARVER plus Shock primer](https://www.fda.gov/food/food-defense-programs/carver-shock-primer).
+- Game AI: [influence graphs (Utkin, UNR)](https://www.cse.unr.edu/~utkin/Paper.pdf),
+  [sneak-attack paths (Memorial University)](https://www.cs.mun.ca/~dchurchill/publications/pdf/cog2021sneak.pdf).
+- DLL source: the functions cited above, through the code map's recorded queries (`codemap/queries`).
