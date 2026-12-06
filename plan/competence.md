@@ -16,23 +16,136 @@ Concepts joined by `=` are one concept that the sources name differently.
 - discounting (Fisher 1930)
 - risk and variance (Markowitz 1952), minimax regret (Savage 1951)
 - uncertainty (Clausewitz, *On War* I.3; Knight 1921), including exogenous shocks: barbarians, animals, random events
-- value of information = information as a good (Howard 1966; Arrow 1962)
+- value of information = information as a good (Howard 1966; Arrow 1962). Information is worth what
+  it changes in a player's decisions, and perfect information is the most any information can be
+  worth (Howard). Once traded, it is an odd good: the seller keeps it, the buyer can pass it on at
+  almost no cost, and the buyer cannot judge it before having it (Arrow). In the mod only techs and
+  world maps can be traded, and unless brokering is switched off, a traded tech can be sold on from
+  the next turn. Other information is never handed over. Whether a player would go to war, and
+  against whom, shows in how an AI answers a request to declare war and in its power. Who trades
+  with whom shows in the attitudes players hold toward each other. Espionage reveals the area around
+  a city with its units, the city itself, current research and total power.
+  - *Ideal in play:* information is sought where what it changes is worth more than it costs. A tech
+    or map is sold knowing that it stays with the seller, can travel on, and cannot be judged in
+    advance. Who would go to war, against whom, and who trades with whom is read every turn from
+    these signals. One's own answers, trades and moves are chosen knowing what they reveal.
 - belief state under partial observability (Kaelbling, Littman and Cassandra 1998)
 
 **Accumulation: the economy over time.**
 - factors of production: land, labour, capital (Smith, *Wealth of Nations* I)
 - division of labour (*Wealth of Nations* I.1-3), comparative advantage (Ricardo 1817)
 - capital accumulation and growth (*Wealth of Nations* II; Solow 1956)
-- compounding = path dependence (David 1985)
-- labour regimes = productive and unproductive labour (*Wealth of Nations* II.3, III.2)
-- non-rival knowledge and spillovers (Romer 1990)
-- creative destruction and obsolescence (Schumpeter 1942)
-- races: innovation races (Loury 1979) = arms races (Richardson 1960)
+- compounding = path dependence (David 1985). What a player produces is put back into production, so
+  growth builds on growth and an early lead becomes a larger one later. Path dependence is what this
+  does when there are rival courses. In David's account, each choice of one course makes the next
+  choice more likely to fall the same way ("each stochastic decision in favor of QWERTY would raise
+  the probability (but not guarantee) that the next selector would favor QWERTY", p. 335). Small,
+  partly chance events near the beginning therefore have great leverage, and the course becomes
+  "locked in". He names three things that lock it (p. 334): technical interrelatedness, where parts
+  are worth something only together; economies of scale, where each user lowers the cost for the
+  next; and quasi-irreversibility of investment, where what has been put in cannot be converted
+  cheaply. Compounding gives early differences their weight, and path dependence settles early, and
+  hard to undo, which differences get it.
+  - *Ideal in play:* the early turns are valued by what they compound into, so an early lead is
+    pressed and an early deficit is closed before it grows. A course that will be hard to leave is
+    chosen knowing that it locks in, and while changing it is still cheap; one is never locked in by
+    accident. A rival's locked-in course is read as a commitment one can plan against. Which choices
+    lock in, and how dearly, depends on the mod's rules (candidates: city sites, a religion, a line of
+    techs or units; open).
+- productive and unproductive labour (*Wealth of Nations* II.3). "There is one sort of labour which
+  adds to the value of the subject upon which it is bestowed: there is another which has no such
+  effect." Productive labour fixes itself in something that lasts after the work is done;
+  unproductive labour (servants, the sovereign, the army) is used up as it is performed: "His
+  services generally perish in the very instant of their performance." Not "useless": the army may
+  be necessary. The proportion between the two decides whether the stock of a nation grows.
+  - *Ideal in play:* as much of the output as security allows goes into what lasts and compounds
+    (population, improvements, buildings that pay back, techs); what is used up every turn (unit
+    upkeep, maintenance, an army standing idle) is held to what is needed.
+- labour regimes (*Wealth of Nations* III.2). The arrangement under which work is done (slave,
+  sharecropper, free tenant) sets how much effort and improvement the worker puts in: "A person who
+  can acquire no property, can have no other interest but to eat as much, and to labour as little as
+  possible."
+  - *Ideal in play:* the organisation of labour (in the mod, the labour civics are the candidate;
+    open) is chosen by what it yields over the rest of the game, not only this turn.
+- non-rival knowledge and spillovers (Romer 1990). A non-rival good is one whose use by one user in
+  no way limits its use by another: an idea, once made, can be used everywhere at once and is not
+  used up. Spillover: knowledge already found makes finding more cheaper, also for others than the
+  one who found it.
+  - *Ideal in play:* a tech is valued by its use across all cities for the rest of the game; giving a
+    tech costs the giver nothing, so a tech trade is valued by what it does for the receiver
+    relative to oneself; whom one is in contact with, and what they know, is part of what one's own
+    research costs.
+- creative destruction and obsolescence (Schumpeter 1942, ch. 7). The new "incessantly
+  revolutionizes the economic structure from within, incessantly destroying the old one, incessantly
+  creating a new one." What counts is not competition in price but competition from the new good or
+  method, which strikes at the foundations of the old position; existing capital loses its value
+  when the new arrives.
+  - *Ideal in play:* investments are timed against what coming techs will outclass: no heavy
+    production into units, buildings or a plan about to be made obsolete; the window where one has
+    the new and a rival the old is used, and the same window against oneself is expected.
+- innovation races (Loury 1979). Rivals spend to be first to one discovery; the first takes the
+  whole prize and the others' spending is lost. Each one's chance of success over time rises with
+  its spending, so how much is worth spending depends on what the rivals spend.
+  - *Ideal in play:* a race is entered where being first is what is rewarded (candidates in the mod:
+    world wonders, religions founded by the first to a tech; open) and only when the chance of
+    winning, given what the rivals are doing, pays for the cost; a race being lost is left early.
+- arms races (Richardson 1960). Two sides arm in reaction to each other: each one's rate of arming
+  rises with the other's arms (the threat), falls with the burden of its own arms (fatigue), and
+  carries a standing grievance. With weak reactions and strong fatigue the race settles at a level;
+  otherwise it escalates without limit. There is no finish line: it is a continuous mutual reaction
+  of stocks, not a race to a prize.
+  - *Ideal in play:* the military is sized to the threat actually faced; one's own arming is
+    expected to provoke the rival's; a race the economy cannot sustain is avoided, and one the
+    rival cannot sustain can be used against it.
 
 **Force: the use of military power.**
-- concentration = interior lines = economy of force (Jomini 1838; Lanchester 1916; principles of war)
-- the defence as the stronger form (Clausewitz VI.1)
-- culminating point of the attack (Clausewitz VII.5) = loss-of-strength gradient (Boulding 1962)
+- concentration (Jomini 1838; Lanchester 1916). Jomini: throw the mass of the army successively on
+  the decisive points, and engage fractions of the enemy with the bulk of one's own force. Lanchester:
+  where each side can aim at the whole of the other, fighting strength grows with the square of
+  numbers, so a concentrated force beats the same numbers met piecemeal by more than its share
+  (defeat in detail).
+  - *Ideal in play:* superior force at the point and time that decide (a city, a stack, a
+    crossing) rather than spread evenly; one's own forces are not fed in piecemeal. How much
+    concentration pays in the mod follows from its combat rules (open).
+- interior lines (Jomini 1838). A force between separated enemies, moving on the shorter lines inside,
+  can shift between them faster than they can support each other, and beat them one after another;
+  the side on exterior lines must coordinate converging forces. A matter of position and movement,
+  which makes concentration possible; not concentration itself.
+  - *Ideal in play:* between several enemies or fronts, the shorter internal paths (roads, rivers,
+    one's own territory) are used to beat one before the others act; on exterior lines, attacks are
+    timed so the enemy cannot shift.
+- economy of force (Clausewitz III.14; the principles of war). Clausewitz: no part of the force is
+  left idle. The principles of war: the least force that suffices goes to secondary efforts, so that
+  the most can be concentrated on the main one; the risk elsewhere is accepted deliberately.
+  - *Ideal in play:* secondary fronts and quiet cities get what holds them and no more; no units
+    stand idle; risk is taken where it costs least.
+- the defence as the stronger form (Clausewitz VI.1). The defence is the parrying of a blow; its
+  feature is awaiting the blow. Its object, holding on, is easier than taking; time left unused works
+  for the defender, and so do position and prepared ground. The defensive form is therefore
+  "intrinsically stronger", but its object is negative: it is used only as long as weakness forces
+  it and given up once strong enough for a positive aim. Even then it is no mere shield but "a
+  shield made up of well-directed blows", and the switch to the counterattack is its best moment.
+  - *Ideal in play:* the weaker side lets the enemy come and break on ground that favours it, then
+    counterattacks at the right moment; the attacker expects to pay more than the defender and
+    attacks only with enough superiority, or after removing the defender's advantages (siege).
+- culminating point of the attack (Clausewitz VII.5) = loss-of-strength gradient (Boulding 1962). An
+  attack wins through a present superiority of force, and that superiority wears down as the attack
+  advances. Clausewitz lists the causes (VII.4): occupying the enemy's country, guarding the country
+  behind to keep the lines of supply open, losses in action and to sickness, distance from depots and
+  reinforcements, sieges, the relaxing of effort, and allies falling away. Most attacks therefore
+  reach a point where "the forces remaining are just sufficient to maintain a defensive, and to wait
+  for peace". Beyond it "the scale turns, there is a reaction; the violence of such a reaction is
+  commonly much greater than the force of the blow" (VII.5). Boulding gives one of these causes,
+  distance, a form of its own: the strength a power can bring to bear falls the further the target is
+  from home, and forward positions reduce the loss (from secondary accounts; the book itself not
+  read). The gradient is one of the reasons an attack culminates.
+  - *Ideal in play:* an offensive is planned to stop with what it has taken before its superiority
+    runs out, and goes no further than it can hold. What wears it down (distance from home, garrisons
+    for what is taken, losses, sieges) is counted before it starts and watched while it runs. Forward
+    bases are taken to flatten the gradient. An enemy offensive is allowed to run out and is answered
+    once it has passed its culminating point. Which of these wearing forces the mod has, and how
+    strong each is, depends on its rules (candidates: distance from one's own cities, healing in enemy
+    territory, war weariness; open).
 - base and lines of operation, decisive points (Jomini)
 - tempo and the decision cycle (Boyd, OODA)
 - deception (Sun Tzu, ch. 1)
@@ -257,3 +370,6 @@ Concepts joined by `=` are one concept that the sources name differently.
 - The layer from game systems to concepts (each game system once, with the concepts it touches)
   is not written yet.
 - Whether trades, refusals and the AI's strategy flags are logged anywhere today.
+- The AI reads war plans, power and units in the fog straight from the game state
+  (`plan/information.md`, section 5). Whether the ideal for the AI is set at what a human can learn
+  or at what the AI reads directly is a decision for the user.
