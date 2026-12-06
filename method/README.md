@@ -50,6 +50,60 @@ registries whose inputs exist on the machine.
 6. **A missed trailer** is linked in `mission/late-links.json` (commit, what it served, why), never
    repaired by rewriting history. The ledger counts late links.
 
+## The code map gate: DLL source is read through the code map
+
+Source read a few lines at a time, found by grep, gives claims about one line while the conditions around it
+go unseen (the record of this: `fixes/carrier-unitai-tag/README.md`, the AI_unitValue entry corrected in
+`rulemap/README.md`). The gate makes the closure come first.
+
+1. **Ask.** `python3 codemap/tool/requires.py "<question>" --from <functions> [--depth N] [--callers N]`
+   lists every function in the closure with every deciding line (if, switch, case, loops, return), names the
+   functions at the cut with how much lies below them, and records the closure in
+   `codemap/queries/index.jsonl` (the listing beside it). It always prints the starting functions' decisions.
+   `codemap/tool/locate.py <regex>` finds which functions hold a text (comments removed), without printing
+   source.
+2. **Read** (`method/hooks/claude_codemap_gate.py`, PreToolUse on Read, Grep, Bash, Write and Edit).
+   - The Read tool reads DLL source only inside the functions of a recorded closure, or outside every function.
+     Another tree's file counts only when it has as many lines as the map tree's.
+   - Grep over a folder holding, below or above source (a worktree too) is refused.
+   - Bash is refused by default once a command segment touches source: only verbs that print no contents pass
+     (ls, wc, the checksums, rm and mkdir, cp and mv into a source tree or build folder, git apply/status/diff
+     and the other plumbing, diff between trees, `sed -i`, the repo's own tools under `codemap/tool/`,
+     `toolchain/` and `method/`). `bash -c`, `$(...)`, backticks, xargs, `find -exec`, loops over source
+     names and interpreter code (`python -c`, heredocs, script files) are unpacked and checked as commands.
+     Variables assigned in the command are expanded. Interpreter code that names source may edit it (it
+     writes and calls no print); otherwise it is refused. A diff against nothing (`/dev/null`, `-N`, the empty
+     tree) and `git show rev:file`, `git grep`, `git log -L` in a source repository are refused.
+   - The game's rule XML (anything under an `Assets/XML` or `Assets/Modules` tree, any `.xml` under `/root/`,
+     and the folders above such a tree) is read only through the resolved records:
+     `research/ai-warfare/tools/xmlread.py <Assets dir> <out dir>` writes `records.json` as the DLL loads the
+     files, and `toolchain/harness/pedia.py` reads it. Read, Grep (unless its glob or type names other files),
+     Bash verbs that print contents, interpreter code that opens the files and copies outside a game tree are
+     refused. A retry that narrows the path, glob or tool to get past a refusal is the same read and is refused
+     too (the record of this: a refused grep over the mod's Assets re-run over `Assets/XML` alone, 2026-12-06).
+   - `claims.py body` shows only functions of a recorded closure.
+   - The records themselves (`codemap/queries/`) are written only by `requires.py`: Write, Edit and Bash
+     writes there are refused, and a record whose listing file is missing does not count.
+   - If the hook fails, a call that looks like it reaches source is refused and any other is allowed, with
+     the failure shown.
+3. **Claim** (`method/hooks/claude_codemap_stop.py`, Stop; `check_all.py` check 7 before a commit). Every
+   citation in the added lines of a changed document must lie in a recorded closure or outside every
+   function; a turn does not end, and a commit is refused, until it does. Citations are `File.cpp:N`,
+   `File.cpp:N-M`, `File.cpp line N`, the lists after one (`File.cpp:12, 40-44 and 90`) and, in the same
+   paragraph, line numbers in brackets (`(11440)`, `(from 11447)`). A count in brackets in such a paragraph
+   is read as a line too; write it with its unit outside the brackets or in another paragraph. A path naming
+   another tree (the base SDK, a build copy) is not the map's and is not checked.
+
+`method/hooks/test_codemap_gate.py` holds the calls the gate must refuse and those it must let through;
+`check_all.py` runs it. Records count for the map's commit only (`codemap/skeleton.md`); the source tree is
+`CODEMAP_SRC` (default `/root/src/rom/Assets/CvGameCoreDLL`), which `requires.py` checks is at that commit
+and unchanged.
+
+What it does not stop: a determined workaround (code that builds a path from pieces, a copy made by a tool it
+does not know, `exec` of generated text). It is built against habit, not against an adversary: every route
+it knows of that prints source lines outside a recorded closure is refused, and a new one found is added to
+its tests.
+
 ## Edge cases it handles
 
 - **Evidence before the claim:** run seeds come from the SHA-256 of the prediction's own text.

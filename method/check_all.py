@@ -15,6 +15,10 @@ usage: check_all.py            all checks, exit 1 on any error
    UNCHECKED gains no entry against the last commit: a new document goes through a template.
 5. The prediction register and commit gate (ledger.py): its self-test passes, the register and
    variables are valid and append-only, and every commit since the anchor keeps the commit rules.
+6. Source patches keep their files' line endings (patchcheck.py).
+7. The code map gate (codegate.py): its self-test passes, and every File.cpp:N cited in the added lines
+   of a changed document lies outside every function or in a closure recorded with
+   codemap/tool/requires.py (codemap/queries/index.jsonl).
 The document roots and the analysis Python come from method/config.json. Run by
 method/hooks/claude_precommit.py (Claude's Bash hook) and method/hooks/pre-commit (git).
 """
@@ -167,6 +171,20 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(HERE, 'patchcheck.py')] + args, capture_output=True, text=True)
         if r.returncode:
             errs += [l for l in r.stderr.splitlines() if l.strip()] or [f'patchcheck.py: exit {r.returncode}']
+    # 7. The code map gate: source cited in a changed document is read through a recorded query.
+    import codegate
+    errs += [f'codegate self-test: {x}' for x in codegate.selftest()]
+    if os.path.isdir(codegate.SRC):   # the hook's own tests: calls it must refuse and calls it must let through
+        t = subprocess.run([sys.executable, os.path.join(REPO, 'method', 'hooks', 'test_codemap_gate.py')], capture_output=True, text=True)
+        if t.returncode: errs.append('code map gate tests (method/hooks/test_codemap_gate.py): ' + (t.stdout + t.stderr).strip()[-600:])
+    errs += [f'{d}: {c} lies in {n} [{i}], which no recorded code map query covers (codemap/tool/requires.py)'
+             for d, c, n, i in codegate.uncited()]
+    # 8. The plan (plan/*.json): tasks, stages, rules and tools resolve, and every tool's spec equals its docstring.
+    plan = os.path.join(REPO, 'plan', 'check.py')
+    if os.path.exists(plan):
+        r = subprocess.run([sys.executable, plan], capture_output=True, text=True)
+        if r.returncode:
+            errs += [l for l in r.stderr.splitlines() if l.startswith('plan: ') and 'note:' not in l and 'error(s)' not in l]
     for e in errs: print(e, file=sys.stderr)
     if SKIPPED:
         print(f'check_all: {len(SKIPPED)} registries not reproduced here (their inputs are not on this machine): '

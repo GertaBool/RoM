@@ -48,6 +48,12 @@ UNITS = {
     'game score': ('metric', 'the score the game gives a player (CvGame::getPlayerScore)'),
     'war declarations': ('metric', 'declarations of war (war events of the harness telemetry or W lines)'),
     'log score': ('metric', 'sum over cases of the natural log of the chance a model gave to what happened; higher is better'),
+    'plot groups': ('metric', 'connected sets of plots carrying one player\'s trade network (CvPlotGroup; CvPlot::updatePlotGroup)'),
+    'links': ('metric', 'pairs of adjacent plots the trade network joins (CvPlot::isTradeNetworkConnected), each pair once'),
+    'resources': ('metric', 'resource counts in a plot group (CvPlotGroup::getNumBonuses), or resource types where the table says so'),
+    'unit types': ('metric', 'unit types (UnitInfo records)'),
+    'operations': ('metric', 'plot and link visits a graph algorithm makes, counted by the analysis (deterministic, unlike seconds)'),
+    'fit statistic': ('metric', 'a least-squares coefficient, adjusted R squared or correlation of a stated model over n cases'),
 }
 
 

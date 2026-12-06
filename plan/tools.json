@@ -542,7 +542,7 @@
    "group": "method: figures, checks, predictions",
    "purpose": "The code map gate: DLL source is read through recorded code map queries, never line by line.",
    "usage": null,
-   "tracked": false
+   "tracked": true
   },
   {
    "path": "method/docs.py",
@@ -609,14 +609,14 @@
    "group": "method: hooks",
    "purpose": "Claude Code PreToolUse hook (Read, Grep, Bash, Write, Edit): DLL source is read through the code map.",
    "usage": null,
-   "tracked": false
+   "tracked": true
   },
   {
    "path": "method/hooks/claude_codemap_stop.py",
    "group": "method: hooks",
    "purpose": "Claude Code Stop hook: a turn does not end while a changed document cites DLL source no query covers.",
    "usage": null,
-   "tracked": false
+   "tracked": true
   },
   {
    "path": "method/hooks/claude_external.py",
@@ -637,7 +637,7 @@
    "group": "method: hooks",
    "purpose": "Tests of the code map gate (claude_codemap_gate.py): calls it must refuse, and calls it must let through.",
    "usage": null,
-   "tracked": false
+   "tracked": true
   },
   {
    "path": "research/ai-warfare/tools/cases.py",

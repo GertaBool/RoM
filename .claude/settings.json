@@ -18,6 +18,15 @@
             "command": "python3 \"${CLAUDE_PROJECT_DIR}/method/hooks/claude_external.py\""
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Bash|Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/method/hooks/claude_codemap_gate.py\""
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -34,6 +43,34 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PROJECT_DIR}/method/setup.sh\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/plan/digest.py\" --full"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/method/hooks/claude_codemap_stop.py\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/plan/digest.py\" --brief"
           }
         ]
       }
