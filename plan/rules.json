@@ -102,14 +102,14 @@
    "source": "session"
   },
   {
-   "id": "U10",
-   "rule": "rulemap/ stays untracked until the user decides otherwise.",
-   "source": "session"
-  },
-  {
    "id": "U11",
    "rule": "Test games are new games: a map the mod accepts (check_scenario.py) and the seat at a start that makes sense, both chosen by stated criteria from the data. Do not build tests on continuations of the earlier games (overfitting on bad or limited data).",
    "source": "user, 2026-12-06"
+  },
+  {
+   "id": "U12",
+   "rule": "plan/competence.md states the ideal of competent play. Do not add hedges or 'open' notes about the game's own systems to it; what the mod does is looked up elsewhere, not written into the ideal as uncertainty.",
+   "source": "user, 2026-12-07"
   }
  ]
 }

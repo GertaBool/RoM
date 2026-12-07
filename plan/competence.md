@@ -156,7 +156,43 @@ Concepts joined by `=` are one concept that the sources name differently.
 - exchange and money (*Wealth of Nations* I.2, I.4)
 - gains from trade (Ricardo)
 - bargaining over a deal or over war and peace (Nash 1950; Rubinstein 1982; Fearon 1995)
-- relative gains (Grieco 1988; Powell 1991) = security dilemma (Jervis 1978)
+- relative gains (Grieco 1988; Powell 1991). A player that works with another can count its gain in
+  two ways: absolutely, by what it gets, or relatively, by how it does against the partner.
+  Mearsheimer: states concerned about the balance of power "must be motivated primarily by relative
+  gains concerns when considering cooperation"; it is "more important to make sure that it does
+  better, or at least no worse, than the other state in any agreement", and fear of cheating adds a
+  "special peril of defection" in the military realm, because weapons allow rapid shifts in the
+  balance of power ("The False Promise of International Institutions", pp. 12-13). Grieco: a state
+  may refuse, leave or limit an arrangement that would leave it better off, because the partner would
+  gain more. Powell: whether a state weighs absolute or relative gains follows from the constraints it
+  faces, above all whether force between the two is a real possibility; where it is not, the absolute
+  gain decides (Grieco and Powell from the abstracts and secondary accounts).
+  - *Ideal in play:* a deal (a tech, a resource, gold, open borders) is valued by what it gives
+    oneself against what it gives the partner, and the partner's share counts for as much as the
+    partner could turn it against oneself: a lot for a neighbour who may attack, little for a distant
+    partner with no way to reach one, nothing where force between the two is not in question. What a
+    partner gains may also pass on to a third player.
+- the security dilemma (Jervis 1978): "many of the means by which a state tries to increase its
+  security decrease the security of others" (p. 169). Two things set how strongly it works (pp.
+  186-187): whether defensive weapons and policies can be told apart from offensive ones, and whether
+  the offence or the defence has the advantage; where defence can be told apart and has the advantage,
+  "it is possible for a state to make itself more secure without making others less secure". His
+  ways of easing it (raise what mutual cooperation pays, lower the cost of being exploited, p. 171)
+  assume players who want only security. Mearsheimer rejects the way out: intentions "cannot be
+  empirically verified ... talk is cheap and leaders have been known to lie"; "the capabilities that
+  states develop to defend themselves often have significant offensive potential"; past behaviour does
+  not predict future behaviour ("The Gathering Storm", pp. 383-385). States have "incentives to
+  misrepresent their own strength or weakness and to conceal their true aims" ("False Promise", p.
+  10); each aims to gain power at its rivals' expense, and states cooperate to gang up on a third. A
+  further strategy is to induce two rivals into a long war "so that they bleed each other white" while
+  staying out ("bait and bleed", *The Tragedy of Great Power Politics*, pp. 153-155, from secondary
+  accounts). In the mod, a war bought from an AI is remembered by its target against the buyer, and an
+  AI's attitude has no term for another player's military strength.
+  - *Ideal in play:* rivals are judged by their capabilities, not by their attitude or their words,
+    which say nothing reliable about intentions; that holds for friends too. One's own aims and
+    build-up are concealed, under pleasant relations where that helps. A rival's strength is spent
+    against others where possible: by drawing it into a war with another rival, by prolonging a war it
+    is already in, or by joining others against a third.
 - trade dependence and sanctions (Hirschman 1945)
 - deterrence and commitment (Schelling 1960)
 - reciprocity and reputation (Axelrod 1984; Kreps and Wilson 1982)
