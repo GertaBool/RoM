@@ -1,0 +1,90 @@
+diff --git a/Assets/CvGameCoreDLL/CvGame.cpp b/Assets/CvGameCoreDLL/CvGame.cpp
+index 888e340..fef3a20 100644
+--- a/Assets/CvGameCoreDLL/CvGame.cpp
++++ b/Assets/CvGameCoreDLL/CvGame.cpp
+@@ -533,6 +533,8 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
+ 	m_dwPagingTime = 0;
+ 	m_dwPagingCameraTime = 0;
+ 	m_dwPagingShrinkSince = 0;
++	m_uiPagingFirstFrame = 0;
++	m_bPagingFirstFrameValid = false;
+ 	m_ePagingActivePlayer = NO_PLAYER;
+ 	m_bPagingPending = false;
+ 	m_bPagingPendingOut = false;
+@@ -2514,6 +2516,28 @@ void CvGame::updateGraphicsPaging()
+ 		m_bGraphicsPaging = false;
+ 		m_bPagingPending = false;
+ 		m_bPagingPendingOut = false;
++		m_bPagingFirstFrameValid = false;
++		return;
++	}
++
++	// Graphics initialization completes before the scenario's first frame is drawn. Do not
++	// destroy native entities or feature symbols during that interval, and let one ordinary
++	// frame finish before the first cold-load page-out. Besides protecting renderer setup,
++	// this gives the camera one frame to leave its transient loading position.
++	if (gDLL->isGameInitializing())
++	{
++		m_bPagingFirstFrameValid = false;
++		return;
++	}
++	const uint uiFrame = gDLL->getFrameCounter();
++	if (!m_bPagingFirstFrameValid)
++	{
++		m_uiPagingFirstFrame = uiFrame;
++		m_bPagingFirstFrameValid = true;
++		return;
++	}
++	if (uiFrame == m_uiPagingFirstFrame)
++	{
+ 		return;
+ 	}
+ 
+@@ -2716,13 +2740,33 @@ int CvGame::graphicsWindowFromCamera(const CvPlot* pLookAt, int* aiRange)
+ 	const float fPlotSize = GC.getPLOT_SIZE();
+ 	const float fLookAtX = kMap.plotXToPointX(pLookAt->getX_INLINE());
+ 	const float fLookAtY = kMap.plotYToPointY(pLookAt->getY_INLINE());
+-	const float afEye[3] = {(float)aiView[0], (float)aiView[1], (float)aiView[2]};
++	float afEye[3] = {(float)aiView[0], (float)aiView[1], (float)aiView[2]};
+ 	float afTarget[3] = {fLookAtX, fLookAtY, 0.0f};
+ 	if (aiView[6] != 0)
+ 	{
+ 		afTarget[0] = (float)aiView[3];
+ 		afTarget[1] = (float)aiView[4];
+ 		afTarget[2] = (float)aiView[5];
++
++		// The camera and getLookAtPlot may use different copies of a wrapped map at a
++		// seam. Move both camera points together onto the look-at plot's copy before
++		// measuring the centre ray. Their relative geometry is unchanged; without this,
++		// a legal seam crossing is rejected and the screen is replaced by the much
++		// smaller fixed fallback window while visible graphics are being paged out.
++		const float fWidth = kMap.getWidthCoords();
++		if (kMap.isWrapXINLINE() && fWidth > 0.0f)
++		{
++			const float fShift = floor((afTarget[0] - fLookAtX + fWidth * 0.5f) / fWidth) * fWidth;
++			afEye[0] -= fShift;
++			afTarget[0] -= fShift;
++		}
++		const float fHeight = kMap.getHeightCoords();
++		if (kMap.isWrapYINLINE() && fHeight > 0.0f)
++		{
++			const float fShift = floor((afTarget[1] - fLookAtY + fHeight * 0.5f) / fHeight) * fHeight;
++			afEye[1] -= fShift;
++			afTarget[1] -= fShift;
++		}
+ 	}
+ 
+ 	float afF[3] = {afTarget[0] - afEye[0], afTarget[1] - afEye[1], afTarget[2] - afEye[2]};
+diff --git a/Assets/CvGameCoreDLL/CvGame.h b/Assets/CvGameCoreDLL/CvGame.h
+index 31cd705..0b82cf4 100644
+--- a/Assets/CvGameCoreDLL/CvGame.h
++++ b/Assets/CvGameCoreDLL/CvGame.h
+@@ -681,6 +681,8 @@ protected:
+ 	DWORD m_dwPagingTime;
+ 	DWORD m_dwPagingCameraTime;
+ 	DWORD m_dwPagingShrinkSince;
++	uint m_uiPagingFirstFrame;
++	bool m_bPagingFirstFrameValid;
+ 	PlayerTypes m_ePagingActivePlayer;
+ 	bool m_bPagingPending;	// visible page-ins remain; the next update continues them before reading the camera
+ 	bool m_bPagingPendingOut;	// background page-outs remain; they continue without holding the camera window
