@@ -1,0 +1,116 @@
+# Query: How is the per-area power count kept, and is a unit counted regardless of who can see it? What does an espionage mission require?
+
+From CvArea::changePower(PlayerTypes, int), CvUnit::setXY(int, int, bool, bool, bool, bool), CvPlayer::canDoEspionageMission(EspionageMissionTypes, PlayerTypes, CvPlot const*, int, CvUnit const*) const; callees to depth 0. Source: /root/src/rom/Assets/CvGameCoreDLL at ede81881b7de (the map's commit). 3 functions.
+
+Not expanded (calls below depth 0): CvUnit::setXY(int, int, bool, bool, bool, bool) [9781] (5006 below); CvPlayer::canDoEspionageMission(EspionageMissionTypes, PlayerTypes, CvPlot const*, int, CvUnit const*) const [7387] (288 below)
+
+## CvArea::changePower(PlayerTypes, int) [166] CvArea.cpp:628-633 (depth 0)
+
+## CvUnit::setXY(int, int, bool, bool, bool, bool) [9781] CvUnit.cpp:10665-11126 (depth 0)
+    10680: if (isGraphicsPagedOut() && plot() != NULL && iX != INVALID_PLOT_COORD)
+    10683: if (pToPlot != NULL && (bShow || GC.getGameINLINE().isInGraphicsWindow(iX, iY, false) || (bCheckPlotVisible && pToPlot->isVisibleToWatchingHuman())))
+    10690: if (!isGraphicsPagedOut() && iX != INVALID_PLOT_COORD)
+    10693: if (pToPlot != NULL)
+    10700: if (GC.getLogging())
+    10702: if (gDLL->getChtLvl() > 0)
+    10715: if (getGroup() != NULL)
+    10719: else
+    10726: if (!bGroup || isCargo())
+    10734: if (pNewPlot != NULL)
+    10738: if (pTransportUnit != NULL)
+    10740: if (!(pTransportUnit->atPlot(pNewPlot)))
+    10746: if (canFight())
+    10752: while (pUnitNode != NULL)
+    10760: while (pUnitNode != NULL)
+    10765: if (pLoopUnit != NULL)
+    10767: if (isEnemy(pLoopUnit->getTeam(), pNewPlot) || pLoopUnit->isEnemy(getTeam()))
+    10769: if (!pLoopUnit->canCoexistWithEnemyUnit(getTeam()))
+    10771: if (NO_UNITCLASS == pLoopUnit->getUnitInfo().getUnitCaptureClassType() && pLoopUnit->canDefend(pNewPlot))
+    10775: else
+    10777: if (!m_pUnitInfo->isHiddenNationality() && !pLoopUnit->getUnitInfo().isHiddenNationality())
+    10784: if (!isNoCapture())
+    10797: if (pNewPlot->isGoody(getTeam()))
+    10805: if (pOldPlot != NULL)
+    10814: if (AI_getUnitAIType() != NO_UNITAI)
+    10819: if (isAnimal())
+    10824: if (pOldPlot->getTeam() != getTeam() && (pOldPlot->getTeam() == NO_TEAM || !GET_TEAM(pOldPlot->getTeam()).isVassal(getTeam())))
+    10833: if (pOldCity != NULL)
+    10835: if (isMilitaryHappiness())
+    10843: if (pWorkingCity != NULL)
+    10845: if (canSiege(pWorkingCity->getTeam()))
+    10851: if (pOldPlot->isWater())
+    10853: for (iI = 0; iI < NUM_DIRECTION_TYPES; iI++)
+    10857: if (pLoopPlot != NULL)
+    10859: if (pLoopPlot->isWater())
+    10863: if (pWorkingCity != NULL)
+    10865: if (canSiege(pWorkingCity->getTeam()))
+    10875: if (pOldPlot->isActiveVisible(true))
+    10880: if (pOldPlot == gDLL->getInterfaceIFace()->getSelectionPlot())
+    10888: if (pNewPlot != NULL)
+    10893: else
+    10901: if (pNewPlot != NULL)
+    10905: if (pNewCity != NULL)
+    10907: if (isEnemy(pNewCity->getTeam()) && !canCoexistWithEnemyUnit(pNewCity->getTeam()) && canFight())
+    10920: GET_TEAM(getTeam()).AI_changeWarSuccess(pNewCity->getTeam(), (pNewCity->isCapital() ? 2 : 1)*GC.getWAR_SUCCESS_CITY_CAPTURING());
+    10927: if (NO_PLAYER != eNewOwner)
+    10936: if(pOldPlot != NULL)
+    10939: if(newDirection != NO_DIRECTION)
+    10944: if (isCargo())
+    10946: if (eOldActivityType != ACTIVITY_MISSION)
+    10961: if (AI_getUnitAIType() != NO_UNITAI)
+    10966: if (isAnimal())
+    10971: if (pNewPlot->getTeam() != getTeam() && (pNewPlot->getTeam() == NO_TEAM || !GET_TEAM(pNewPlot->getTeam()).isVassal(getTeam())))
+    10976: if (shouldLoadOnMove(pNewPlot))
+    10981: for (iI = 0; iI < MAX_CIV_TEAMS; iI++)
+    10983: if (GET_TEAM((TeamTypes)iI).isAlive())
+    10985: if (!isInvisible(((TeamTypes)iI), false))
+    10987: if (pNewPlot->isVisible((TeamTypes)iI, false))
+    10997: if (pNewCity != NULL)
+    10999: if (isMilitaryHappiness())
+    11007: if (pWorkingCity != NULL)
+    11009: if (canSiege(pWorkingCity->getTeam()))
+    11015: if (pNewPlot->isWater())
+    11017: for (iI = 0; iI < NUM_DIRECTION_TYPES; iI++)
+    11021: if (pLoopPlot != NULL)
+    11023: if (pLoopPlot->isWater())
+    11027: if (pWorkingCity != NULL)
+    11029: if (canSiege(pWorkingCity->getTeam()))
+    11039: if (pNewPlot->isActiveVisible(true))
+    11044: if (GC.IsGraphicsInitialized())
+    11047: if(bCheckPlotVisible && pNewPlot->isVisibleToWatchingHuman())
+    11050: if (bShow)
+    11054: else
+    11060: if (pNewPlot == gDLL->getInterfaceIFace()->getSelectionPlot())
+    11068: if (pOldPlot != NULL)
+    11070: if (hasCargo())
+    11074: while (pUnitNode != NULL)
+    11079: if (pLoopUnit->getTransportUnit() == this)
+    11087: if (bUpdate && hasCargo())
+    11089: if (pOldPlot != NULL)
+    11095: if (pNewPlot != NULL)
+    11107: if (IsSelected())
+    11109: if (isFound())
+    11119: if (pNewPlot != NULL && !isGraphicsPagedOut())
+    calls: CLinkList<IDInfo>::CLinkList<struct IDInfo>(); CvDLLEntity::isGraphicsPagedOut() const; CvUnit::plot() const; CvGlobals::getInstance(); CvGlobals::getMapINLINE(); CvMap::plotINLINE(int, int) const; CvGame::isInGraphicsWindow(int, int, bool) const; CvGlobals::getGameINLINE(); CvPlot::isVisibleToWatchingHuman() const; CvUnit::pageGraphics(bool); CvPlot::pageGraphics(bool); CvGlobals::getLogging(); CvDLLUtilityIFaceBase::getChtLvl(…); CvGlobals::getDLLIFace(); CvPlayer::getNameKey() const; CvPlayerAI::getPlayer(PlayerTypes); CvWString::~CvWString(); CvWString::GetCString() const; CvUnit::getID() const; CvUnit::getName(unsigned int) const; CvUnit::getX_INLINE() const; CvUnit::getY_INLINE() const; CvUnit::getOwnerINLINE() const; CvDLLUtilityIFaceBase::messageControlLog(…); CvUnit::getGroup() const; CvSelectionGroup::getActivityType() const; CvUnit::setBlockading(bool); CvUnit::isCargo() const; CvUnit::joinGroup(CvSelectionGroup*, bool, bool); CvUnit::getTransportUnit() const; CvUnit::atPlot(CvPlot const*) const; CvUnit::setTransportUnit(CvUnit*); CvUnit::canFight() const; CLinkList<IDInfo>::clear(); CvPlot::headUnitNode() const; CLinkList<IDInfo>::insertAtEnd(IDInfo const&); CvPlot::nextUnitNode(CLLNode<IDInfo>*) const; CLinkList<IDInfo>::head() const; getUnit(IDInfo); CLinkList<IDInfo>::next(CLLNode<IDInfo>*) const; CvUnit::getTeam() const; CvUnit::isEnemy(TeamTypes, CvPlot const*) const; CvUnit::canCoexistWithEnemyUnit(TeamTypes) const; CvUnitInfo::getUnitCaptureClassType() const; CvUnit::getUnitInfo() const; CvUnit::canDefend(CvPlot const*) const; CvUnit::jumpToNearestValidPlot(); CvUnitInfo::isHiddenNationality() const; CvGlobals::getDefineINT(char const*) const; CvTeam::changeWarWeariness(TeamTypes, CvPlot const&, int); CvTeamAI::getTeam(TeamTypes); CvTeamAI::AI_changeWarSuccess(TeamTypes, int); CvUnit::isNoCapture() const; CvUnit::setCapturingPlayer(PlayerTypes); CvUnit::kill(bool, PlayerTypes); CvPlot::isGoody(TeamTypes) const; CvPlayer::doGoody(CvPlot*, CvUnit*); CvPlot::removeUnit(CvUnit*, bool); CvUnit::hasCargo() const; CvPlot::changeAdjacentSight(TeamTypes, int, bool, CvUnit*, bool); CvUnit::visibilityRange() const; CvArea::changeUnitsPerPlayer(PlayerTypes, int); CvPlot::area() const; CvArea::changePower(PlayerTypes, int); CvUnitInfo::getPowerValue() const; CvUnit::AI_getUnitAIType(…); CvArea::changeNumAIUnits(PlayerTypes, UnitAITypes, int); CvUnit::isAnimal() const; CvArea::changeAnimalsPerPlayer(PlayerTypes, int); CvPlot::getTeam() const; CvTeam::isVassal(TeamTypes) const; CvPlayer::changeNumOutsideUnits(int); CvGame::getTurnSlice() const; CvUnit::setLastMoveTurn(int); CvPlot::getPlotCity() const; CvUnit::isMilitaryHappiness() const; CvCity::changeMilitaryHappinessUnits(int); CvPlot::getWorkingCity() const; CvCity::getTeam() const; CvUnit::canSiege(TeamTypes) const; CvCity::AI_setAssignWorkDirty(…); CvPlot::isWater() const; plotDirection(int, int, DirectionTypes); CvPlot::getX_INLINE() const; CvPlot::getY_INLINE() const; CvPlot::isActiveVisible(bool) const; CvPlot::updateMinimapColor(); CvDLLInterfaceIFaceBase::getSelectionPlot(…); CvDLLUtilityIFaceBase::getInterfaceIFace(…); CvDLLInterfaceIFaceBase::verifyPlotListColumn(…); CvDLLInterfaceIFaceBase::setDirty(…); CvCity::isCapital() const; CvGlobals::getWAR_SUCCESS_CITY_CAPTURING(); CvPlayer::pickConqueredCityOwner(CvCity const&) const; CvPlayer::acquireCity(CvCity*, bool, bool, bool); estimateDirection(CvPlot const*, CvPlot const*); CvSelectionGroup::setActivityType(ActivityTypes); CvUnit::setFortifyTurns(int); CvPlot::addUnit(CvUnit*, bool); CvUnit::shouldLoadOnMove(CvPlot const*) const; CvUnit::load(); CvTeam::isAlive() const; CvUnit::isInvisible(TeamTypes, bool, bool) const; CvPlot::isVisible(TeamTypes, bool) const; CvTeam::meet(TeamTypes, bool); CvCity::getCityPlotIndex(CvPlot const*) const; CvCity::verifyWorkingPlot(int); CvGlobals::IsGraphicsInitialized() const; CvDLLEntity::QueueMove(CvPlot const*); CvDLLEntity::SetPosition(CvPlot const*); CvUnit::setXY(int, int, bool, bool, bool, bool); CvPlot::updateCenterUnit(); CvPlot::setFlagDirty(bool); CvPlayer::updateGroupCycle(CvUnit*); CvUnit::setInfoBarDirty(bool); CvDLLEntity::IsSelected() const; CvUnit::isFound() const; CvDLLEngineIFaceBase::updateFoundingBorder(…); CvDLLUtilityIFaceBase::getEngineIFace(…); CvDLLEntity::getUnitEntity(); CvDLLEntityIFaceBase::updateEnemyGlow(…); CvDLLUtilityIFaceBase::getEntityIFace(…); CvEventReporter::getInstance(); CvEventReporter::unitSetXY(CvPlot*, CvUnit*); CLinkList<IDInfo>::~CLinkList<struct IDInfo>(); CvUnitAI::AI_getUnitAIType() const; CvCityAI::AI_setAssignWorkDirty(bool)
+
+## CvPlayer::canDoEspionageMission(EspionageMissionTypes, PlayerTypes, CvPlot const*, int, CvUnit const*) const [7387] CvPlayer.cpp:15557-15625 (depth 0)
+    15558: if (getID() == eTargetPlayer || NO_PLAYER == eTargetPlayer)
+    15560: return false;
+    15563: if (!GET_PLAYER(eTargetPlayer).isAlive() || !GET_TEAM(getTeam()).isHasMet(GET_PLAYER(eTargetPlayer).getTeam()))
+    15565: return false;
+    15571: if (kMission.getTechPrereq() != NO_TECH)
+    15573: if (!GET_TEAM(getTeam()).isHasTech((TechTypes)kMission.getTechPrereq()))
+    15575: return false;
+    15580: if (iCost < 0)
+    15582: return false;
+    15585: if (NO_PLAYER != eTargetPlayer)
+    15589: if (iEspionagePoints < iCost)
+    15591: return false;
+    15594: if (iEspionagePoints <= 0)
+    15596: return false;
+    15609: if (kMissionInfo.getBuyUnitCostFactor() > 0 && !GC.getDefineINT("SS_BRIBE"))
+    15611: return false;
+    15614: if (kMissionInfo.getDestroyUnitCostFactor() > 0 && !GC.getDefineINT("SS_ASSASSINATE"))
+    15616: return false;
+    15624: return true;
+    calls: CvPlayer::getID() const; CvPlayer::isAlive() const; CvPlayer::getTeam() const; CvPlayerAI::getPlayer(PlayerTypes); CvTeam::isHasMet(TeamTypes) const; CvTeamAI::getTeam(TeamTypes); CvGlobals::getEspionageMissionInfo(EspionageMissionTypes); CvGlobals::getInstance(); CvEspionageMissionInfo::getTechPrereq() const; CvTeam::isHasTech(TechTypes) const; CvPlayer::getEspionageMissionCost(EspionageMissionTypes, PlayerTypes, CvPlot const*, int, CvUnit const*) const; CvTeam::getEspionagePointsAgainstTeam(TeamTypes) const; CvGlobals::getDefineINT(char const*) const; CvEspionageMissionInfo::getBuyUnitCostFactor() const; CvEspionageMissionInfo::getDestroyUnitCostFactor() const

@@ -47,11 +47,17 @@ Concepts joined by `=` are one concept that the sources name differently.
   cheaply. Compounding gives early differences their weight, and path dependence settles early, and
   hard to undo, which differences get it.
   - *Ideal in play:* the early turns are valued by what they compound into, so an early lead is
-    pressed and an early deficit is closed before it grows. A course that will be hard to leave is
-    chosen knowing that it locks in, and while changing it is still cheap; one is never locked in by
-    accident. A rival's locked-in course is read as a commitment one can plan against. Which choices
-    lock in, and how dearly, depends on the mod's rules (candidates: city sites, a religion, a line of
-    techs or units; open).
+    pressed and an early deficit is closed before it grows. The game's large commitments (where to
+    found cities, which religion to adopt, which line of units to build the army on, which branch of
+    research to follow, which civics to run) are made as commitments: each is chosen knowing what it
+    will tie down, and early, while the choice is still cheap. A strong player makes them fit
+    together, so that sites, buildings, resources, units and research reinforce one another and each
+    further step along the course costs less, and follows that course rather than diluting it with
+    half-measures in other directions. What has matured along it (a town grown from a cottage, a
+    veteran army, the goodwill of co-religionists) is not thrown away for a small gain, and when a
+    change of course is worth it, it is made at the moment it costs least. A rival's commitments are
+    read the same way, as a course it cannot easily leave, and one plans against them: the army it
+    will field, the research it will pursue, the friends and enemies its religion will make for it.
 - productive and unproductive labour (*Wealth of Nations* II.3). "There is one sort of labour which
   adds to the value of the subject upon which it is bestowed: there is another which has no such
   effect." Productive labour fixes itself in something that lasts after the work is done;
@@ -86,9 +92,13 @@ Concepts joined by `=` are one concept that the sources name differently.
 - innovation races (Loury 1979). Rivals spend to be first to one discovery; the first takes the
   whole prize and the others' spending is lost. Each one's chance of success over time rises with
   its spending, so how much is worth spending depends on what the rivals spend.
-  - *Ideal in play:* a race is entered where being first is what is rewarded (candidates in the mod:
-    world wonders, religions founded by the first to a tech; open) and only when the chance of
-    winning, given what the rivals are doing, pays for the cost; a race being lost is left early.
+  - *Ideal in play:* a strong player recognises the prizes that go to the first and only to the
+    first, such as a world wonder, a religion or a choice city site, and treats each as a race
+    against particular rivals rather than as an ordinary build. How much to put into a race depends
+    on who else is running and how far along they are, which can be read from their research, their
+    production and what they have already built. Effort goes where the field is thin or one already
+    leads, prizes that no one else is contesting are taken cheaply, and a race that is clearly being
+    lost is abandoned early, before more is spent on it.
 - arms races (Richardson 1960). Two sides arm in reaction to each other: each one's rate of arming
   rises with the other's arms (the threat), falls with the burden of its own arms (fatigue), and
   carries a standing grievance. With weak reactions and strong fatigue the race settles at a level;
@@ -99,14 +109,27 @@ Concepts joined by `=` are one concept that the sources name differently.
     rival cannot sustain can be used against it.
 
 **Force: the use of military power.**
-- concentration (Jomini 1838; Lanchester 1916). Jomini: throw the mass of the army successively on
-  the decisive points, and engage fractions of the enemy with the bulk of one's own force. Lanchester:
-  where each side can aim at the whole of the other, fighting strength grows with the square of
-  numbers, so a concentrated force beats the same numbers met piecemeal by more than its share
-  (defeat in detail).
-  - *Ideal in play:* superior force at the point and time that decide (a city, a stack, a
-    crossing) rather than spread evenly; one's own forces are not fed in piecemeal. How much
-    concentration pays in the mod follows from its combat rules (open).
+- concentration (Jomini 1838; Lanchester 1916). Jomini's principle of war is to throw "the mass of
+  an army, successively, upon the decisive points", and to "engage fractions of the hostile army with
+  the bulk of one's forces". Lanchester puts it in equations. Where each side can aim at individuals
+  in the whole of the other, each loses men at a rate proportional to the other's numbers. Two forces
+  are then equal when the square of each one's numbers, multiplied by the fighting value of its
+  units, is the same. A force that meets an equal enemy in two halves, one after the other, destroys
+  it for a small part of what a single battle would cost. The square law holds only where fire can be
+  concentrated on individuals. Where "man is opposed to man" in a series of duels, or fire is aimed
+  at an area, strength is proportional to numbers times fighting value, and there is "no direct
+  value in concentration, qua concentration". Even then the advantage returns when the last of a
+  force are "attacked by more than their own number".
+  - *Ideal in play:* superior force is brought to the point and time that decide (a city, the
+    enemy's main stack, a crossing), and one's own forces are never fed in piecemeal. In the mod
+    every attack is a single duel, so concentration pays through what carries from one duel to the
+    next, not through numbers alone. The strong player computes from the odds of each matchup how
+    many attackers it takes to break a stack, and brings that many within reach in the same turn. It
+    attacks in the order that uses them best: collateral damage first, to wear the whole stack, then
+    the attackers with the best odds against the weakened defenders, before the stack can heal or be
+    reinforced. Its own units are not left where the enemy can take them one at a time, and battle
+    is sought when the enemy is divided, so that each part can be destroyed before the others come
+    to its aid.
 - interior lines (Jomini 1838). A force between separated enemies, moving on the shorter lines inside,
   can shift between them faster than they can support each other, and beat them one after another;
   the side on exterior lines must coordinate converging forces. A matter of position and movement,

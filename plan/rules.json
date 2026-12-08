@@ -110,6 +110,11 @@
    "id": "U12",
    "rule": "plan/competence.md states the ideal of competent play. Do not add hedges or 'open' notes about the game's own systems to it; what the mod does is looked up elsewhere, not written into the ideal as uncertainty.",
    "source": "user, 2026-12-07"
+  },
+  {
+   "id": "U13",
+   "rule": "Every change is structured so that the user understands all of it before it is made: one change at a time, explained in plain terms, with its sources shown rather than summarised, and applied only after the user's approval. Work done before this rule is treated as unreviewed.",
+   "source": "user, 2026-12-07"
   }
  ]
 }
