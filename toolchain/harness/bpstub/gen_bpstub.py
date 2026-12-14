@@ -22,6 +22,7 @@ for n in names:
 #              e.g. the CyCity* of makePythonObject), so the harness can evaluate callbacks
 #   this_get:  return this->m_p                   ret_this0 / ret0 / ret_inert / ret_arg0 / ret_reg / ret_alloc
 rules = [
+    ('api::object::object(class boost::python::handle<struct _object> const &)', 'copy', 4, True),
     ('handle<struct _object>::handle<struct _object>(void)', 'ctor_null', 0, True),
     ('handle<struct _object>::handle<struct _object>(class boost::python::handle<struct _object> const &)', 'copy', 4, True),
     ('handle<struct _object>::get(void)', 'this_get', 0, True),

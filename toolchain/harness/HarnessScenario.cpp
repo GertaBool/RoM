@@ -654,6 +654,48 @@ extern "C" __declspec(dllexport) int HH_telemetry(char* szBuf, int iSize, int iD
 			for (int g = 0; g < 10; ++g) o << (g ? "," : "") << aiGov[g];
 			o << "]";
 		}
+		// Opt-in snapshot. Never run pathfinding or policy evaluation from this reader.
+		if (getenv("HARNESS_CITY_AUDIT") != NULL)
+		{
+			o << ",\"naval\":" << k.AI_getNavalPriority() << ",\"logistics\":" << k.AI_getLogisticsPriority()
+			  << ",\"horizon\":" << k.AI_getExpansionHorizon() << ",\"budget\":[";
+			for (int b = 0; b < NUM_AI_BUDGET_TYPES; ++b)
+				o << (b ? "," : "") << k.AI_getAgendaBudget((AIAgendaBudgetTypes)b);
+			o << "],\"shortlist\":[";
+			const std::vector<int>& sites = HarnessPeek::sites(k);
+			for (size_t z = 0; z < sites.size(); ++z) o << (z ? "," : "") << sites[z];
+			o << "],\"candidateCount\":" << HarnessPeek::candidateCount(k);
+			o << ",\"cityAudit\":[";
+			int index, count = 0;
+			for (CvCity* c = k.firstCity(&index); c; c = k.nextCity(&index))
+			{
+				int queued = 0;
+				for (int q = 0; q < c->getOrderQueueLength(); ++q)
+				{
+					const OrderData* order = c->getOrderFromQueue(q);
+					if (order && order->eOrderType == ORDER_TRAIN && order->iData2 == UNITAI_SETTLE) ++queued;
+				}
+				const CvCityAI& city = *static_cast<CvCityAI*>(c);
+				o << (count++ ? "," : "") << "{\"city\":" << c->getID() << ",\"area\":" << c->getArea()
+				  << ",\"governor\":" << city.AI_getGovernorType() << ",\"terms\":" << city.AI_getGovernorCompletedTerms()
+				  << ",\"reputation\":" << city.AI_getGovernorReputation() << ",\"start\":" << HarnessPeek::govStart(city)
+				  << ",\"end\":" << HarnessPeek::govEnd(city) << ",\"baselineQ\":" << HarnessPeek::govBaseline(city)
+				  << ",\"disrupted\":" << HarnessPeek::govDisrupted(city) << ",\"queuedSettlers\":" << queued << "}";
+			}
+			o << "],\"settlerAudit\":[";
+			count = 0;
+			for (CvUnit* u = k.firstUnit(&index); u; u = k.nextUnit(&index))
+			{
+				if (u->AI_getUnitAIType() != UNITAI_SETTLE) continue;
+				CvSelectionGroup* group = u->getGroup();
+				CvPlot* target = group ? group->AI_getMissionAIPlot() : NULL;
+				o << (count++ ? "," : "") << "{\"unit\":" << u->getID() << ",\"area\":" << u->getArea()
+				  << ",\"foundMission\":" << (group && group->AI_getMissionAIType() == MISSIONAI_FOUND ? 1 : 0)
+				  << ",\"targetX\":" << (target ? target->getX_INLINE() : -1)
+				  << ",\"targetY\":" << (target ? target->getY_INLINE() : -1) << "}";
+			}
+			o << "]";
+		}
 		o << ",\"att\":[";
 		for (size_t b = 0; b < aiP.size(); ++b)
 		{
@@ -1306,4 +1348,25 @@ extern "C" __declspec(dllexport) int HH_autoPlayHumans(int iTurns)
 		}
 	}
 	return iCount;
+}
+
+#include <cstdarg>
+#include <cstdio>
+void HH_auditLine(const char* fmt,...)
+{
+    static FILE* f = fopen("decisions.txt","wb");
+    if (!f) { fprintf(stderr,"audit open failed\n"); abort(); }
+    fprintf(f,"%d ",GC.getGameINLINE().getGameTurn());
+    va_list args;
+    va_start(args,fmt);
+    vfprintf(f,fmt,args);
+    va_end(args);
+    fputc('\n',f);
+    if (ferror(f)) { fprintf(stderr,"audit write failed\n"); abort(); }
+}
+int HH_weight(int sourceLine,int player,int city,int commerce,int result)
+{
+    static const bool enabled = getenv("HARNESS_CITY_AUDIT") != NULL;
+    if (enabled) HH_auditLine("weight %d %d %d %d %d", player,city,sourceLine,commerce,result);
+    return result;
 }

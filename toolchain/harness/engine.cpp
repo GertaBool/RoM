@@ -370,6 +370,7 @@ public:
 		if (p.empty()) { harnessLog("XML missing: %s\n", file); return false; }
 		std::string err;
 		if (!x->load(p, err)) { harnessLog("XML parse error in %s: %s\n", p.c_str(), err.c_str()); return false; }
+		if (getenv("HARNESS_INPUTS")) harnessLog("XML_SOURCE\t%s\t%s\n", file, p.c_str());
 		return true;
 	}
 	bool Validate(FXml*, TCHAR*) { return true; }
@@ -901,6 +902,8 @@ public:
 	void logMsg(const TCHAR* file, const TCHAR* buf, bool, bool)
 	{
 		std::string name(file);
+		static const bool compact = getenv("HARNESS_COMPACT_LOGS") != NULL;
+		if (compact && (name == "xml.log" || name == "CvXMLLoadUtilitySetMod_MLFEnumerateFiles.log")) return;
 		FILE*& f = logs[name];
 		if (!f) f = fopen((g_cfg.logDir + "\\" + name).c_str(), "w");
 		if (f) { fputs(buf, f); size_t n = strlen(buf); if (!n || buf[n - 1] != '\n') fputc('\n', f); fflush(f); }

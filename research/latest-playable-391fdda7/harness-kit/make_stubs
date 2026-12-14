@@ -1,0 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+kit=$PWD
+cd ../build
+source prerequisites/environment
+cd "$kit"
+mkdir -p native/stubs
+cd native/stubs
+export LD_LIBRARY_PATH="$HOME/local/usr/lib/x86_64-linux-gnu"
+objdump -p ../dll/release/CvGameCoreDLL.dll | awk '/DLL Name: boost/{f=1;next} /DLL Name/{f=0} f' | awk '{print $NF}' | grep '^?' > bp_imports.txt
+python3 "$kit/snapshot/toolchain/harness/bpstub/gen_bpstub.py" bp_imports.txt bpstub.c boost_python.def
+cp "$kit/snapshot/toolchain/harness/pystub/python24.c" .
+wine "$VC\bin\cl.exe" /nologo /O2 /MD /c python24.c bpstub.c
+wine "$VC\bin\link.exe" /nologo /dll python24.obj /out:python24.dll
+lld-link /nologo /dll /machine:x86 /def:boost_python.def bpstub.obj /out:boost_python-vc71-mt-1_32.dll /nodefaultlib "$VCTOOLKIT_DIR/lib/msvcrt.lib" "$VCTOOLKIT_DIR/lib/oldnames.lib" "$VCTOOLKIT_DIR/lib/kernel32.lib"

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+out=$(mktemp -d "$PWD/replay.XXXXXXXX")
+printf 'Replay directory %s\n' "$out"
+python3 manifest.py >"$out/manifest.txt"
+python3 launch.py "$out/campaign" live 200 --audit >"$out/campaign-check.txt" 2>&1 &
+long=$!
+python3 launch.py "$out/control200" live 200 >"$out/control200-check.txt" 2>&1 &
+short=$!
+result=0
+wait "$short" || result=1
+wait "$long" || result=1
+cat "$out/"*-check.txt
+if [ "$result" != 0 ]; then exit 1; fi
+python3 verify.py "$out/campaign/turns.jsonl" "$out/control200/turns.jsonl" | tee "$out/match200.txt"
+python3 measure.py "$out/campaign" >"$out/measure.txt"
+python3 sources.py "$out/campaign" >"$out/inputs.txt"
+python3 sources.py "$out/control200" >"$out/control-inputs.txt"
+cmp "$out/campaign/sources.tsv" "$out/control200/sources.tsv"
+python3 trend.py "$out/campaign" >"$out/trend.txt"
+(cd "$out" && python3 ../reviews.py >review-results.txt)

@@ -155,8 +155,14 @@ static void maybeSnapshot(const char* szOut, int iTurn)
 	const char* szRandFrom = getenv("HARNESS_RAND_LOG");
 	if (szRandFrom != NULL && iTurn >= atoi(szRandFrom))
 	{
-		GC.getLogging() = true;
-		GC.getRandLogging() = true;
+		const char* stop = getenv("HARNESS_RAND_STOP");
+		if (stop == NULL || iTurn < atoi(stop)) {
+			GC.getLogging() = true;
+			GC.getRandLogging() = true;
+		} else if (iTurn == atoi(stop)) {
+			GC.getRandLogging() = false;
+			GC.getLogging() = false;
+		}
 	}
 	const char* szList = getenv("HARNESS_SNAPSHOT");
 	if (szList == NULL) return;

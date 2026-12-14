@@ -1,0 +1,275 @@
+--- a/toolchain/harness/HarnessPlay.cpp
++++ b/toolchain/harness/HarnessPlay.cpp
+@@ -1443,7 +1443,7 @@
+ 	// An improvement and every stage it grows into, on this plot, for the seat: each stage's yield (the plot's
+ 	// nature yield, without the feature if the build removes it, plus CvPlot::calculateImprovementYieldChange, which
+ 	// counts the seat's civics and techs) and the worked turns to the next stage (the DLL's own upgrade clock,
+-	// AICivicPolicy::improvementUpgradeTurnsLeft, at the seat's upgrade-rate modifier). City yield modifiers
++	// CvPlot::getUpgradeTimeLeft, at the seat's upgrade rate). City yield modifiers
+ 	// (capital, civics' YieldModifiers) come on top, in the city.
+ 	std::string improvementChain(CvPlot* pPlot, ImprovementTypes eImp, bool bRemoveFeature, int iProgress)
+ 	{
+@@ -1458,8 +1458,21 @@
+ 			s.add("yield", yy.str());
+ 			const ImprovementTypes eNext = (ImprovementTypes)GC.getImprovementInfo(eImp).getImprovementUpgrade();
+ 			if (eNext != NO_IMPROVEMENT)
+-				s.n("turnsToNext", AICivicPolicy::improvementUpgradeTurnsLeft(guard == 0 ? iProgress : 0, GC.getGameINLINE().getImprovementUpgradeTime(eImp),
+-				                                                                 GC.getGameINLINE().getGameTurn(), k.getImprovementUpgradeRateModifier()));
++			{
++				// A hypothetical new build must start at zero even if the existing
++				// plot has accumulated progress on this same type.
++				const int progress = guard == 0 ? iProgress : 0;
++				const int left = GC.getGameINLINE().getImprovementUpgradeTime(eImp) - progress;
++				const int rate = k.getImprovementUpgradeRate();
++				int turns = left;
++				if (rate != 0)
++				{
++					turns = left / rate;
++					if (turns * rate < left) ++turns;
++					turns = std::max(1, turns);
++				}
++				s.n("turnsToNext", turns);
++			}
+ 			st.add(s.str());
+ 			eImp = eNext;
+ 		}
+--- a/toolchain/harness/main.cpp
++++ b/toolchain/harness/main.cpp
+@@ -155,8 +155,14 @@
+ 	const char* szRandFrom = getenv("HARNESS_RAND_LOG");
+ 	if (szRandFrom != NULL && iTurn >= atoi(szRandFrom))
+ 	{
+-		GC.getLogging() = true;
+-		GC.getRandLogging() = true;
++		const char* stop = getenv("HARNESS_RAND_STOP");
++		if (stop == NULL || iTurn < atoi(stop)) {
++			GC.getLogging() = true;
++			GC.getRandLogging() = true;
++		} else if (iTurn == atoi(stop)) {
++			GC.getRandLogging() = false;
++			GC.getLogging() = false;
++		}
+ 	}
+ 	const char* szList = getenv("HARNESS_SNAPSHOT");
+ 	if (szList == NULL) return;
+--- a/toolchain/harness/engine.cpp
++++ b/toolchain/harness/engine.cpp
+@@ -370,6 +370,7 @@
+ 		if (p.empty()) { harnessLog("XML missing: %s\n", file); return false; }
+ 		std::string err;
+ 		if (!x->load(p, err)) { harnessLog("XML parse error in %s: %s\n", p.c_str(), err.c_str()); return false; }
++		if (getenv("HARNESS_INPUTS")) harnessLog("XML_SOURCE\t%s\t%s\n", file, p.c_str());
+ 		return true;
+ 	}
+ 	bool Validate(FXml*, TCHAR*) { return true; }
+@@ -901,6 +902,8 @@
+ 	void logMsg(const TCHAR* file, const TCHAR* buf, bool, bool)
+ 	{
+ 		std::string name(file);
++		static const bool compact = getenv("HARNESS_COMPACT_LOGS") != NULL;
++		if (compact && (name == "xml.log" || name == "CvXMLLoadUtilitySetMod_MLFEnumerateFiles.log")) return;
+ 		FILE*& f = logs[name];
+ 		if (!f) f = fopen((g_cfg.logDir + "\\" + name).c_str(), "w");
+ 		if (f) { fputs(buf, f); size_t n = strlen(buf); if (!n || buf[n - 1] != '\n') fputc('\n', f); fflush(f); }
+--- a/toolchain/harness/build_harness.sh
++++ b/toolchain/harness/build_harness.sh
+@@ -1,8 +1,8 @@
+ #!/bin/bash
+ # Build harness.exe against a harness DLL build (headers + import library).
+ # usage: build_harness.sh <build dir from build_dll.sh>
+-set -e
+-B=$1
++set -eo pipefail
++B=$(realpath "$1")
+ source "$(dirname "$0")/env.sh"
+ mkdir -p "$WORK/obj/inc"
+ cd "$WORK/obj"
+@@ -12,13 +12,13 @@
+ cp "$B"/*.h "$B"/*.inl inc/
+ sed -i 's|^#define DllExport   __declspec( dllexport )|#define DllExport   __declspec( dllimport )|' inc/CvGameCoreDLL.h
+ grep -q "dllimport" inc/CvGameCoreDLL.h
+-INC="/I$(winpath inc) /I$(winpath "$BTS_SDK_DIR/Boost-1.32.0/include") /I$(winpath "$BTS_SDK_DIR/Python24/include") /I$(winpath "$H") /I$(winpath "$WORK")"
++INC=("/I$(winpath inc)" "/I$(winpath "$BTS_SDK_DIR/Boost-1.32.0/include")" "/I$(winpath "$BTS_SDK_DIR/Python24/include")" "/I$(winpath "$H")" "/I$(winpath "$WORK")")
+ FLAGS="/nologo /MD /GR /EHsc /O2 /DWIN32 /D_WINDOWS /D_USRDLL /DNDEBUG /DFINAL_RELEASE /W3 /wd4100"
+ for f in engine xmldom main; do
+-  wine "$CL" $FLAGS $INC /c "$(winpath "$H/$f.cpp")" /Fo$f.obj 2>&1 | grep -E "error|warning C4(700|715|172|6)" || true
++  wine "$CL" $FLAGS "${INC[@]}" /c "$(winpath "$H/$f.cpp")" /Fo$f.obj
+ done
+ wine "$LINK" /NOLOGO /SUBSYSTEM:CONSOLE /LARGEADDRESSAWARE engine.obj xmldom.obj main.obj \
+   "$(winpath "$B/release/CvGameCoreDLL.lib")" \
+   /LIBPATH:"$(winpath "$BTS_SDK_DIR/Boost-1.32.0/libs")" /LIBPATH:"$(winpath "$BTS_SDK_DIR/Python24/libs")" \
+-  boost_python-vc71-mt-1_32.lib python24.lib user32.lib msvcprt.lib msvcrt.lib /OUT:harness.exe 2>&1 | grep -v "^$" || true
++  boost_python-vc71-mt-1_32.lib python24.lib user32.lib msvcprt.lib msvcrt.lib /OUT:harness.exe
+ ls -la harness.exe
+--- a/toolchain/harness/setup.sh
++++ b/toolchain/harness/setup.sh
+@@ -6,7 +6,7 @@
+ #   The DLL only supplies the list of Boost.Python imports to provide. With the
+ #   game's two XML folders, their files replace the generated ones.
+ # needs: python3, objdump, llvm-undname, lld-link
+-set -e
++set -eo pipefail
+ src=$1; advciv=$2; refdll=$3; basexml=$4; btsxml=$5
+ source "$(dirname "$0")/env.sh"
+ python3 "$H/gen_stubs.py" "$BTS_SDK_DIR" "$WORK/engine_stubs.h"
+@@ -17,8 +17,8 @@
+ python3 "$H/bpstub/gen_bpstub.py" "$WORK/bp_imports.txt" "$WORK/bpstub.c" "$WORK/boost_python.def"
+ mkdir -p "$WORK/out" "$WORK/obj"
+ cd "$WORK/obj"
+-wine "$CL" /nologo /O2 /MD /LD "$(winpath "$H/pystub/python24.c")" /Fe..\\out\\python24.dll /link /NOLOGO 2>&1 | grep -iE "error|warning" || true
+-wine "$CL" /nologo /O2 /MD /c "$(winpath "$WORK/bpstub.c")" /Fobpstub.obj 2>&1 | grep -iE "error|warning" || true
++wine "$CL" /nologo /O2 /MD /LD "$(winpath "$H/pystub/python24.c")" /Fe..\\out\\python24.dll /link /NOLOGO
++wine "$CL" /nologo /O2 /MD /c "$(winpath "$WORK/bpstub.c")" /Fobpstub.obj
+ # MSVC 7.1's linker truncates exported names at '@'; lld-link keeps decorated names intact.
+ lld-link /nologo /dll /machine:x86 /def:"$WORK/boost_python.def" bpstub.obj /out:../out/boost_python-vc71-mt-1_32.dll \
+   /nodefaultlib "$VCTOOLKIT_DIR/lib/msvcrt.lib" "$VCTOOLKIT_DIR/lib/oldnames.lib" "$VCTOOLKIT_DIR/lib/kernel32.lib"
+--- a/toolchain/harness/bpstub/gen_bpstub.py
++++ b/toolchain/harness/bpstub/gen_bpstub.py
+@@ -22,6 +22,7 @@
+ #              e.g. the CyCity* of makePythonObject), so the harness can evaluate callbacks
+ #   this_get:  return this->m_p                   ret_this0 / ret0 / ret_inert / ret_arg0 / ret_reg / ret_alloc
+ rules = [
++    ('api::object::object(class boost::python::handle<struct _object> const &)', 'copy', 4, True),
+     ('handle<struct _object>::handle<struct _object>(void)', 'ctor_null', 0, True),
+     ('handle<struct _object>::handle<struct _object>(class boost::python::handle<struct _object> const &)', 'copy', 4, True),
+     ('handle<struct _object>::get(void)', 'this_get', 0, True),
+--- a/toolchain/harness/HarnessScenario.cpp
++++ b/toolchain/harness/HarnessScenario.cpp
+@@ -654,6 +654,48 @@
+ 			for (int g = 0; g < 10; ++g) o << (g ? "," : "") << aiGov[g];
+ 			o << "]";
+ 		}
++		// Opt-in snapshot. Never run pathfinding or policy evaluation from this reader.
++		if (getenv("HARNESS_CITY_AUDIT") != NULL)
++		{
++			o << ",\"naval\":" << k.AI_getNavalPriority() << ",\"logistics\":" << k.AI_getLogisticsPriority()
++			  << ",\"horizon\":" << k.AI_getExpansionHorizon() << ",\"budget\":[";
++			for (int b = 0; b < NUM_AI_BUDGET_TYPES; ++b)
++				o << (b ? "," : "") << k.AI_getAgendaBudget((AIAgendaBudgetTypes)b);
++			o << "],\"shortlist\":[";
++			const std::vector<int>& sites = HarnessPeek::sites(k);
++			for (size_t z = 0; z < sites.size(); ++z) o << (z ? "," : "") << sites[z];
++			o << "],\"candidateCount\":" << HarnessPeek::candidateCount(k);
++			o << ",\"cityAudit\":[";
++			int index, count = 0;
++			for (CvCity* c = k.firstCity(&index); c; c = k.nextCity(&index))
++			{
++				int queued = 0;
++				for (int q = 0; q < c->getOrderQueueLength(); ++q)
++				{
++					const OrderData* order = c->getOrderFromQueue(q);
++					if (order && order->eOrderType == ORDER_TRAIN && order->iData2 == UNITAI_SETTLE) ++queued;
++				}
++				const CvCityAI& city = *static_cast<CvCityAI*>(c);
++				o << (count++ ? "," : "") << "{\"city\":" << c->getID() << ",\"area\":" << c->getArea()
++				  << ",\"governor\":" << city.AI_getGovernorType() << ",\"terms\":" << city.AI_getGovernorCompletedTerms()
++				  << ",\"reputation\":" << city.AI_getGovernorReputation() << ",\"start\":" << HarnessPeek::govStart(city)
++				  << ",\"end\":" << HarnessPeek::govEnd(city) << ",\"baselineQ\":" << HarnessPeek::govBaseline(city)
++				  << ",\"disrupted\":" << HarnessPeek::govDisrupted(city) << ",\"queuedSettlers\":" << queued << "}";
++			}
++			o << "],\"settlerAudit\":[";
++			count = 0;
++			for (CvUnit* u = k.firstUnit(&index); u; u = k.nextUnit(&index))
++			{
++				if (u->AI_getUnitAIType() != UNITAI_SETTLE) continue;
++				CvSelectionGroup* group = u->getGroup();
++				CvPlot* target = group ? group->AI_getMissionAIPlot() : NULL;
++				o << (count++ ? "," : "") << "{\"unit\":" << u->getID() << ",\"area\":" << u->getArea()
++				  << ",\"foundMission\":" << (group && group->AI_getMissionAIType() == MISSIONAI_FOUND ? 1 : 0)
++				  << ",\"targetX\":" << (target ? target->getX_INLINE() : -1)
++				  << ",\"targetY\":" << (target ? target->getY_INLINE() : -1) << "}";
++			}
++			o << "]";
++		}
+ 		o << ",\"att\":[";
+ 		for (size_t b = 0; b < aiP.size(); ++b)
+ 		{
+@@ -1307,3 +1349,24 @@
+ 	}
+ 	return iCount;
+ }
++
++#include <cstdarg>
++#include <cstdio>
++void HH_auditLine(const char* fmt,...)
++{
++    static FILE* f = fopen("decisions.txt","wb");
++    if (!f) { fprintf(stderr,"audit open failed\n"); abort(); }
++    fprintf(f,"%d ",GC.getGameINLINE().getGameTurn());
++    va_list args;
++    va_start(args,fmt);
++    vfprintf(f,fmt,args);
++    va_end(args);
++    fputc('\n',f);
++    if (ferror(f)) { fprintf(stderr,"audit write failed\n"); abort(); }
++}
++int HH_weight(int sourceLine,int player,int city,int commerce,int result)
++{
++    static const bool enabled = getenv("HARNESS_CITY_AUDIT") != NULL;
++    if (enabled) HH_auditLine("weight %d %d %d %d %d", player,city,sourceLine,commerce,result);
++    return result;
++}
+--- a/toolchain/harness/HarnessPeek.h
++++ b/toolchain/harness/HarnessPeek.h
+@@ -20,6 +20,12 @@
+ 
+ struct HarnessPeek
+ {
++	static const std::vector<int>& sites(const CvPlayerAI& p) { return p.m_aiAICitySites; }
++	static int candidateCount(const CvPlayerAI& p) { return (int)p.m_aSettlementCandidates.size(); }
++	static int govStart(const CvCityAI& c) { return c.m_iGovernorTermStart; }
++	static int govEnd(const CvCityAI& c) { return c.m_iGovernorTermEnd; }
++	static int govBaseline(const CvCityAI& c) { return c.m_iGovernorBaselineProsperity; }
++	static int govDisrupted(const CvCityAI& c) { return c.m_iGovernorDisruptionTurns; }
+ 	// The AI's active military operations (CvPlayerAI::m_aiMilitaryOperations is private). Reads only.
+ 	static int operations(const CvPlayerAI& k) { return (int)k.m_aiMilitaryOperations.size(); }
+ 	// CvTeamAI::AI_noWarAttitudeProb is protected; the war diagnostics report it. Reads only.
+--- a/toolchain/harness/harness_boot.py
++++ b/toolchain/harness/harness_boot.py
+@@ -154,6 +154,10 @@
+ sys.stderr = _log
+ print 'harness python: %d folders on the path, %d text entries' % (len(path), len(_TEXT))
+ 
++# BUG InputUtil snapshots InputTypes.__dict__ on first import.
++for _key in list('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') + ['F%d' % i for i in range(1,13)] + ['LALT','RALT','LCONTROL','RCONTROL','LSHIFT','RSHIFT']:
++    getattr(_ext.InputTypes, 'KB_' + _key)
++
+ import CvAppInterface
+ CvAppInterface.init()
+ # init redirects output to the game's debug window; send it to the log instead
+@@ -210,3 +214,35 @@
+ # HARNESS_PY_PROBE=<file>: run that file now (diagnostics: wrap mod functions, count events).
+ if os.environ.get('HARNESS_PY_PROBE'):
+     execfile(os.environ['HARNESS_PY_PROBE'], {})
++
++_probe_gc = _ext.CyGlobalContext()
++_probe_file = open(os.path.join(ROOT, 'xml-bridge.tsv'), 'w')
++try:
++    _probe_file.write('FOOD_CONSUMPTION_PER_POPULATION\t%d\n' % _probe_gc.getFOOD_CONSUMPTION_PER_POPULATION())
++    for _i in range(4):
++        _info = _probe_gc.getCommerceInfo(_i)
++        _probe_file.write('%s.AIWeightPercent\t%d\n' % (_info.getType(), _info.getAIWeightPercent()))
++finally:
++    _probe_file.close()
++
++# The headless display has no glyph atlas. Use distinct private-use ordinals
++# for BUG's display-only table, allowing signed XML offsets from HAPPY.
++import FontUtil
++def _harness_builtin(key, symbol):
++    ordinal = FontUtil.gc.getGame().getSymbolID(symbol)
++    if ordinal == 0:
++        ordinal = 0xe100 + int(symbol)
++    FontUtil.registerSymbol(key, symbol, ordinal)
++FontUtil.addBuiltinSymbol = _harness_builtin
++
++if os.environ.get('HARNESS_INPUTS'):
++    def _record_modules():
++        out = open(os.path.join(ROOT, 'python-imports.tsv'), 'w')
++        try:
++            for name in sorted(sys.modules):
++                filename = getattr(sys.modules[name], '__file__', None)
++                if filename:
++                    out.write('%s\t%s\n' % (name, filename))
++        finally:
++            out.close()
++    _record_modules()

@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/native/dll"
+test -s release/CvGameCoreDLL.dll
+test -s release/CvGameCoreDLL.lib
+test -s ../obj/inc/CvGameCoreDLL.h
+python3 - <<'PY'
+from pathlib import Path
+src=Path('.')
+a={p.stem for p in src.glob('*.cpp')}
+b={p.stem for p in (src/'release').glob('*.obj')}
+c={Path(p).stem for p in (src/'.sources').read_text().splitlines()[0].split()[2:]}
+assert a==b==c
+assert all((src/(x+'.cpp')).stat().st_mtime<=(src/'release'/(x+'.obj')).stat().st_mtime for x in a)
+print('source, make list and object set matched',len(a))
+PY
+gzip -3 release/*.obj
+if [ -e release/CvGameCoreDLL.pch ]; then gzip -1 release/CvGameCoreDLL.pch; fi

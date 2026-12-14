@@ -1443,7 +1443,7 @@ namespace
 	// An improvement and every stage it grows into, on this plot, for the seat: each stage's yield (the plot's
 	// nature yield, without the feature if the build removes it, plus CvPlot::calculateImprovementYieldChange, which
 	// counts the seat's civics and techs) and the worked turns to the next stage (the DLL's own upgrade clock,
-	// AICivicPolicy::improvementUpgradeTurnsLeft, at the seat's upgrade-rate modifier). City yield modifiers
+	// CvPlot::getUpgradeTimeLeft, at the seat's upgrade rate). City yield modifiers
 	// (capital, civics' YieldModifiers) come on top, in the city.
 	std::string improvementChain(CvPlot* pPlot, ImprovementTypes eImp, bool bRemoveFeature, int iProgress)
 	{
@@ -1458,8 +1458,21 @@ namespace
 			s.add("yield", yy.str());
 			const ImprovementTypes eNext = (ImprovementTypes)GC.getImprovementInfo(eImp).getImprovementUpgrade();
 			if (eNext != NO_IMPROVEMENT)
-				s.n("turnsToNext", AICivicPolicy::improvementUpgradeTurnsLeft(guard == 0 ? iProgress : 0, GC.getGameINLINE().getImprovementUpgradeTime(eImp),
-				                                                                 GC.getGameINLINE().getGameTurn(), k.getImprovementUpgradeRateModifier()));
+			{
+				// A hypothetical new build must start at zero even if the existing
+				// plot has accumulated progress on this same type.
+				const int progress = guard == 0 ? iProgress : 0;
+				const int left = GC.getGameINLINE().getImprovementUpgradeTime(eImp) - progress;
+				const int rate = k.getImprovementUpgradeRate();
+				int turns = left;
+				if (rate != 0)
+				{
+					turns = left / rate;
+					if (turns * rate < left) ++turns;
+					turns = std::max(1, turns);
+				}
+				s.n("turnsToNext", turns);
+			}
 			st.add(s.str());
 			eImp = eNext;
 		}

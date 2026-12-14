@@ -20,6 +20,12 @@
 
 struct HarnessPeek
 {
+	static const std::vector<int>& sites(const CvPlayerAI& p) { return p.m_aiAICitySites; }
+	static int candidateCount(const CvPlayerAI& p) { return (int)p.m_aSettlementCandidates.size(); }
+	static int govStart(const CvCityAI& c) { return c.m_iGovernorTermStart; }
+	static int govEnd(const CvCityAI& c) { return c.m_iGovernorTermEnd; }
+	static int govBaseline(const CvCityAI& c) { return c.m_iGovernorBaselineProsperity; }
+	static int govDisrupted(const CvCityAI& c) { return c.m_iGovernorDisruptionTurns; }
 	// The AI's active military operations (CvPlayerAI::m_aiMilitaryOperations is private). Reads only.
 	static int operations(const CvPlayerAI& k) { return (int)k.m_aiMilitaryOperations.size(); }
 	// CvTeamAI::AI_noWarAttitudeProb is protected; the war diagnostics report it. Reads only.

@@ -1,0 +1,43 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(dirname "$0")"
+kit=$PWD
+cd ../build
+source prerequisites/environment
+export HARNESS_WORK="$kit/native"
+unset CL _CL_ LINK _LINK_
+cd "$kit"
+src=$(realpath ../playable/Assets/CvGameCoreDLL)
+test "$(git -C "$src" rev-parse HEAD)" = 391fdda70e8f94903976947752a991c86835d883
+git -C "$src" diff --exit-code HEAD -- .
+H=$PWD/snapshot/toolchain/harness
+if [[ -f native/verified.json ]]; then
+ python3 seal.py
+ exit 0
+fi
+"$HOME/ia/server" -p300 || test $? = 2
+mkdir -p native
+python3 "$H/gen_stubs.py" "$BTS_SDK_DIR" "$HARNESS_WORK/engine_stubs.h"
+if [[ ! -e native/dll ]]; then
+ sed '/^"\$H\/\.\.\/build_dll.sh"/,$d' "$H/build_dll.sh" >"$H/prepare.sh"
+ bash "$H/prepare.sh" "$src" unused ''
+ mv native/dllsrc.* native/dll
+ cd native/dll
+ cp ../../../build/baseline/.settings .
+ ln -s "$BTS_SDK_DIR"/{Boost-1.32.0,Python24} .
+ ln -s "$HOME/baseline/bin" .
+ sh gensourcelist
+ cd "$kit"
+fi
+python3 record.py native/dll
+cd native/dll
+for cache in release/*.obj.gz release/*.pch.gz; do
+ if [[ -f "$cache" ]]; then gzip -d "$cache"; fi
+done
+export CFLAGS=/DHARNESS_SETTLE_REACH
+grep -q AI_canDeliverSettler CvPlayerAI.h
+if grep -q AI_balanceNoWarProb CvTeamAI.h || grep -q AI_stagedForecast CvCityAI.h; then exit 2; fi
+make -j2 release/CvGameCoreDLL.dll
+bash "$H/build_harness.sh" "$PWD"
+cd "$kit"
+python3 seal.py --save

@@ -154,6 +154,10 @@ sys.stdout = _log
 sys.stderr = _log
 print 'harness python: %d folders on the path, %d text entries' % (len(path), len(_TEXT))
 
+# BUG InputUtil snapshots InputTypes.__dict__ on first import.
+for _key in list('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') + ['F%d' % i for i in range(1,13)] + ['LALT','RALT','LCONTROL','RCONTROL','LSHIFT','RSHIFT']:
+    getattr(_ext.InputTypes, 'KB_' + _key)
+
 import CvAppInterface
 CvAppInterface.init()
 # init redirects output to the game's debug window; send it to the log instead
@@ -210,3 +214,35 @@ CvAppInterface.harness_on_load = harness_on_load
 # HARNESS_PY_PROBE=<file>: run that file now (diagnostics: wrap mod functions, count events).
 if os.environ.get('HARNESS_PY_PROBE'):
     execfile(os.environ['HARNESS_PY_PROBE'], {})
+
+_probe_gc = _ext.CyGlobalContext()
+_probe_file = open(os.path.join(ROOT, 'xml-bridge.tsv'), 'w')
+try:
+    _probe_file.write('FOOD_CONSUMPTION_PER_POPULATION\t%d\n' % _probe_gc.getFOOD_CONSUMPTION_PER_POPULATION())
+    for _i in range(4):
+        _info = _probe_gc.getCommerceInfo(_i)
+        _probe_file.write('%s.AIWeightPercent\t%d\n' % (_info.getType(), _info.getAIWeightPercent()))
+finally:
+    _probe_file.close()
+
+# The headless display has no glyph atlas. Use distinct private-use ordinals
+# for BUG's display-only table, allowing signed XML offsets from HAPPY.
+import FontUtil
+def _harness_builtin(key, symbol):
+    ordinal = FontUtil.gc.getGame().getSymbolID(symbol)
+    if ordinal == 0:
+        ordinal = 0xe100 + int(symbol)
+    FontUtil.registerSymbol(key, symbol, ordinal)
+FontUtil.addBuiltinSymbol = _harness_builtin
+
+if os.environ.get('HARNESS_INPUTS'):
+    def _record_modules():
+        out = open(os.path.join(ROOT, 'python-imports.tsv'), 'w')
+        try:
+            for name in sorted(sys.modules):
+                filename = getattr(sys.modules[name], '__file__', None)
+                if filename:
+                    out.write('%s\t%s\n' % (name, filename))
+        finally:
+            out.close()
+    _record_modules()
